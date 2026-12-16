@@ -1,0 +1,52 @@
+export const CHAPTER_CONTENT = {
+  hero: {
+    title: 'Hi',
+    label: 'SOFTWARE & AI APPLICATION ENGINEER',
+    name: '[YOUR NAME]',
+    line: 'I build full-stack and AI-powered apps that work under real load.',
+    primaryCta: 'Set sail',
+    secondaryCta: 'Resume',
+  },
+  about: {
+    title: 'About',
+    heading: 'Engineering student, builder',
+    body: 'B.Tech student building full-stack and AI-powered apps. I care most about systems where the logic has to be right: payments, game state, real-time sync.',
+    nextLabel: 'Next: Stack',
+  },
+  stack: {
+    title: 'Stack',
+    heading: 'What I build with',
+    chips: [
+      'React',
+      'Node.js',
+      'Flutter',
+      'Dart',
+      'Python',
+      'JavaScript',
+      'MongoDB',
+      'Git',
+      'AI-assisted workflows',
+    ],
+    nextLabel: 'Next: Projects',
+  },
+  projects: {
+    title: 'Projects',
+    heading: 'Five builds',
+    items: [
+      { num: '01', title: 'Eco Plastic', note: '' },
+      { num: '02', title: 'Algo Visual Pro', note: '' },
+      { num: '03', title: 'Phone Pay', note: 'fintech clone' },
+      { num: '04', title: 'Show', note: 'card game' },
+      { num: '05', title: 'Pulse Music Player', note: '' },
+    ],
+    nextLabel: 'Next: Contact',
+  },
+  contact: {
+    title: 'Contact',
+    heading: "Let's talk",
+    emailLabel: 'Email',
+    githubLabel: 'GitHub',
+    linkedinLabel: 'LinkedIn',
+    resumeLabel: 'Resume',
+  },
+};

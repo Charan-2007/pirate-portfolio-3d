@@ -9,43 +9,52 @@
   --text: #ededed;
   --muted: #8a8a8a;
   --accent: #7c5cff;
+  --sea-deep: #0b1f3a;
+  --sea-mid: #123a66;
+  --sand: #e8d9b0;
+  --grass: #5baf7a;
+  --coral: #e2684a;
+  --teal: #3fb8af;
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-snap-type: y proximity;
-    background-color: var(--bg);
+  html,
+  body {
+    height: 100svh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: var(--sea-deep);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
       Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
       sans-serif;
   }
 
-  body {
-    background-color: var(--bg);
-    color: var(--text);
-    overflow-x: hidden;
+  #root {
+    height: 100svh;
+    overflow: hidden;
   }
 }
 
-.snap-section {
-  min-height: 100svh;
-  scroll-snap-align: start;
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
 
-[data-dock] {
-  transition: opacity 0.2s ease;
-}
-
-body[data-drawer='open'] [data-dock] {
-  opacity: 0;
-  pointer-events: none;
+.star-twinkle {
+  animation: star-twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .star-twinkle {
+    animation: none !important;
+    opacity: 0.45 !important;
   }
 
   *,

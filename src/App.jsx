@@ -1,99 +1,107 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { gsap } from './lib/gsap';
-import Hero from './components/Hero';
-import Chapter2 from './components/Chapter2';
-import Projects from './components/Projects';
-import Dock from './components/Dock';
-import ProgressIndicator from './components/ProgressIndicator';
-import { CHAPTERS } from './data/links';
+import { Observer } from './lib/gsap';
+import { ISLANDS } from './data/world';
+import { ChapterProvider, useChapter } from './lib/ChapterContext';
+import World from './components/World';
+import ChapterCard from './components/ChapterCard';
+import Timeline from './components/Timeline';
+import TopBar from './components/TopBar';
 
-function ScrollProgressLine() {
-  const lineRef = useRef(null);
+function Stage() {
+  const stageRef = useRef(null);
+  const { goTo, next, prev } = useChapter();
 
   useEffect(() => {
-    const line = lineRef.current;
-    if (!line) return undefined;
+    const stage = stageRef.current;
+    if (!stage) return undefined;
 
-    const mm = gsap.matchMedia();
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          line,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: document.documentElement,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: true,
-            },
-          }
-        );
-      }, line);
-
-      return () => ctx.revert();
+    const observer = Observer.create({
+      target: stage,
+      type: 'wheel,touch,pointer',
+      tolerance: 45,
+      preventDefault: true,
+      ignore: '.no-nav',
+      onWheel: (self) => {
+        if (self.deltaY > 0) {
+          next();
+        } else if (self.deltaY < 0) {
+          prev();
+        }
+      },
+      onLeft: () => next(),
+      onRight: () => prev(),
+      onUp: (self) => {
+        if (self.event?.type !== 'wheel') {
+          next();
+        }
+      },
+      onDown: (self) => {
+        if (self.event?.type !== 'wheel') {
+          prev();
+        }
+      },
     });
 
-    return () => mm.revert();
-  }, []);
+    const handleKeyDown = (event) => {
+      const tag = event.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      switch (event.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case 'PageDown':
+        case ' ':
+          event.preventDefault();
+          next();
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'PageUp':
+          event.preventDefault();
+          prev();
+          break;
+        case 'Home':
+          event.preventDefault();
+          goTo(0);
+          break;
+        case 'End':
+          event.preventDefault();
+          goTo(ISLANDS.length - 1);
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      observer.kill();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [goTo, next, prev]);
 
   return (
-    <div
-      ref={lineRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-accent motion-reduce:hidden"
-      style={{ transform: 'scaleX(0)' }}
-    />
+    <main
+      ref={stageRef}
+      className="relative h-[100svh] w-full overflow-hidden select-none"
+    >
+      <World />
+      <TopBar />
+      <ChapterCard />
+      <Timeline />
+    </main>
   );
 }
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState(CHAPTERS[0].id);
-
-  useEffect(() => {
-    const sections = CHAPTERS.map((chapter) =>
-      document.getElementById(chapter.id)
-    ).filter(Boolean);
-
-    if (sections.length === 0) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-20% 0px -20% 0px',
-        threshold: [0.25, 0.5, 0.75],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100svh] bg-bg text-text">
-        <ScrollProgressLine />
-        <main>
-          <Hero />
-          <Chapter2 />
-          <Projects />
-        </main>
-        <ProgressIndicator activeSection={activeSection} />
-        <Dock activeSection={activeSection} />
-      </div>
+      <ChapterProvider>
+        <Stage />
+      </ChapterProvider>
     </MotionConfig>
   );
 }
