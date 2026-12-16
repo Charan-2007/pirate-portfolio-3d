@@ -34,6 +34,7 @@ export default function Dock({ activeSection }) {
 
   return (
     <div
+      data-dock=""
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center"
       style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom, 0px))' }}
     >

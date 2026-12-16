@@ -34,6 +34,15 @@
   scroll-snap-align: start;
 }
 
+[data-dock] {
+  transition: opacity 0.2s ease;
+}
+
+body[data-drawer='open'] [data-dock] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
