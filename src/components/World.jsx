@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { gsap } from '../lib/gsap';
 import { CHAPTERS } from '../data/world';
+import { LINKS } from '../data/links';
 import { useChapter } from '../lib/ChapterContext';
 import Sea, { SEA_TILE_SIZES } from './Sea';
 import Island from './Island';
@@ -34,6 +35,7 @@ export default function World() {
   const isletsRef = useRef(null);
   const boatRef = useRef(null);
   const flipRef = useRef(null);
+  const activeTlRef = useRef(null);
 
   const initialChapter = CHAPTERS[initialIndex] ?? CHAPTERS[0];
   const viewportRef = useRef({
@@ -116,6 +118,7 @@ export default function World() {
     window.addEventListener('resize', syncInitial);
 
     return () => {
+      activeTlRef.current?.kill();
       gsap.ticker.remove(tickerCb);
       window.removeEventListener('resize', syncInitial);
     };
@@ -124,6 +127,11 @@ export default function World() {
   useLayoutEffect(() => {
     const fromIndex = prevTargetRef.current;
     if (fromIndex === target) return undefined;
+
+    if (activeTlRef.current) {
+      activeTlRef.current.kill();
+      activeTlRef.current = null;
+    }
 
     const fromChapter = CHAPTERS[fromIndex] ?? CHAPTERS[0];
     const toChapter = CHAPTERS[target] ?? CHAPTERS[0];
@@ -156,8 +164,14 @@ export default function World() {
     }
 
     const distance = Math.abs(target - fromIndex);
-    const dipRatio = Math.max(0.6, 0.82 - Math.max(0, distance - 1) * 0.06);
-    const dipZoom = baseZoom * dipRatio;
+    const totalDuration = Math.min(
+      3.2,
+      Math.max(3.0, 3.0 + 0.1 * Math.max(0, distance - 1))
+    );
+    const camDelay = 0.12;
+    const camDuration = totalDuration;
+    const camHalf = camDuration * 0.5;
+    const dipZoom = baseZoom * 0.9;
 
     const p0 = boatRef.current
       ? {
@@ -177,7 +191,7 @@ export default function World() {
     for (let idx = minIdx; idx <= maxIdx; idx += 1) {
       const ch = CHAPTERS[idx];
       const bottomY =
-        ch.type === 'island' ? ch.cy + 1.7 * ch.r : ch.cy + 220;
+        ch.type === 'island' ? ch.cy + 1.7 * ch.r : ch.cy + 200;
       if (bottomY > safeSeaY) {
         safeSeaY = bottomY;
       }
@@ -185,157 +199,148 @@ export default function World() {
 
     const dx = pEnd.x - p0.x;
     const movingLeft = dx < 0;
-    const wp1 = movingLeft
-      ? { x: p0.x + dx * 0.25, y: safeSeaY }
-      : { x: p0.x, y: safeSeaY };
-    const wpMid = { x: p0.x + dx * 0.5, y: safeSeaY + 70 };
-    const wp2 = movingLeft
-      ? { x: pEnd.x - 80, y: safeSeaY }
-      : { x: p0.x + dx * 0.75, y: safeSeaY };
+    const stepEdge = Math.min(60, Math.abs(dx) * 0.12);
+    const wp1 = { x: p0.x + Math.sign(dx) * stepEdge, y: safeSeaY };
+    const wpMid = { x: p0.x + dx * 0.5, y: safeSeaY + 85 };
+    const wp2 = { x: pEnd.x - Math.sign(dx) * stepEdge, y: safeSeaY };
     const waypoints = [p0, wp1, wpMid, wp2, pEnd];
 
+    prevTargetRef.current = target;
     let settledFired = false;
     let unlockedFired = false;
 
-    const ctx = gsap.context(() => {
-      const totalDuration = 1.15;
-      const halfDuration = totalDuration * 0.5;
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          prevTargetRef.current = target;
-          if (!settledFired) {
-            settledFired = true;
-            markSettled(target);
-          }
-          if (!unlockedFired) {
-            unlockedFired = true;
-            unlock();
-          }
-        },
-      });
-
-      tl.to(
-        cameraRef.current,
-        {
-          fx: toChapter.cx,
-          fy: toChapter.cy,
-          ax: toAx,
-          ay: toAy,
-          duration: totalDuration,
-          ease: 'power3.inOut',
-          onUpdate: () => {
-            cameraDirtyRef.current = true;
-          },
-        },
-        0
-      );
-
-      tl.to(
-        cameraRef.current,
-        {
-          s: dipZoom,
-          duration: halfDuration,
-          ease: 'power2.out',
-          onUpdate: () => {
-            cameraDirtyRef.current = true;
-          },
-        },
-        0
-      );
-
-      tl.to(
-        cameraRef.current,
-        {
-          s: baseZoom,
-          duration: halfDuration,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            cameraDirtyRef.current = true;
-          },
-        },
-        halfDuration
-      );
-
-      if (flipRef.current) {
-        gsap.set(flipRef.current, { scaleX: movingLeft ? -1 : 1 });
-      }
-
-      if (boatRef.current) {
-        let lastX = p0.x;
-        let lastY = p0.y;
-
-        tl.to(
-          boatRef.current,
-          {
-            motionPath: {
-              path: waypoints,
-              curviness: 0.35,
-              autoRotate: false,
-            },
-            duration: totalDuration,
-            ease: 'power3.inOut',
-            onUpdate: () => {
-              if (!boatRef.current) return;
-              const curX = Number(gsap.getProperty(boatRef.current, 'x'));
-              const curY = Number(gsap.getProperty(boatRef.current, 'y'));
-              const stepX = curX - lastX;
-              const stepY = curY - lastY;
-              lastX = curX;
-              lastY = curY;
-
-              if (Math.abs(stepX) > 0.05 || Math.abs(stepY) > 0.05) {
-                const rawAngle =
-                  (Math.atan2(stepY, Math.abs(stepX) || 0.01) * 180) / Math.PI;
-                const clamped = clampBoatAngle(
-                  movingLeft ? -rawAngle : rawAngle
-                );
-                gsap.set(boatRef.current, { rotation: clamped });
-              }
-            },
-          },
-          0
-        );
-
-        tl.to(
-          boatRef.current,
-          {
-            rotation: 0,
-            duration: 0.22,
-            ease: 'power2.out',
-          },
-          totalDuration - 0.22
-        );
-      }
-
-      tl.call(
-        () => {
-          prevTargetRef.current = target;
-          if (!settledFired) {
-            settledFired = true;
-            markSettled(target);
-          }
-        },
-        null,
-        totalDuration * 0.7
-      );
-
-      tl.call(
-        () => {
-          if (!unlockedFired) {
-            unlockedFired = true;
-            unlock();
-          }
-        },
-        null,
-        totalDuration * 0.8
-      );
+    const tl = gsap.timeline({
+      onComplete: () => {
+        activeTlRef.current = null;
+        if (!settledFired) {
+          settledFired = true;
+          markSettled(target);
+        }
+        if (!unlockedFired) {
+          unlockedFired = true;
+          unlock();
+        }
+      },
     });
+    activeTlRef.current = tl;
 
-    return () => {
-      ctx.revert();
-    };
+    tl.to(
+      cameraRef.current,
+      {
+        fx: toChapter.cx,
+        fy: toChapter.cy,
+        ax: toAx,
+        ay: toAy,
+        duration: camDuration,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          cameraDirtyRef.current = true;
+        },
+      },
+      camDelay
+    );
+
+    tl.to(
+      cameraRef.current,
+      {
+        s: dipZoom,
+        duration: camHalf,
+        ease: 'power2.out',
+        onUpdate: () => {
+          cameraDirtyRef.current = true;
+        },
+      },
+      camDelay
+    );
+
+    tl.to(
+      cameraRef.current,
+      {
+        s: baseZoom,
+        duration: camHalf,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          cameraDirtyRef.current = true;
+        },
+      },
+      camDelay + camHalf
+    );
+
+    if (flipRef.current) {
+      gsap.set(flipRef.current, { scaleX: movingLeft ? -1 : 1 });
+    }
+
+    if (boatRef.current) {
+      let lastX = p0.x;
+      let lastY = p0.y;
+
+      tl.to(
+        boatRef.current,
+        {
+          motionPath: {
+            path: waypoints,
+            curviness: 0.25,
+            autoRotate: false,
+          },
+          duration: totalDuration,
+          ease: 'sine.inOut',
+          onUpdate: () => {
+            if (!boatRef.current) return;
+            const curX = Number(gsap.getProperty(boatRef.current, 'x'));
+            const curY = Number(gsap.getProperty(boatRef.current, 'y'));
+            const stepX = curX - lastX;
+            const stepY = curY - lastY;
+            lastX = curX;
+            lastY = curY;
+
+            if (Math.abs(stepX) > 0.05 || Math.abs(stepY) > 0.05) {
+              const rawAngle =
+                (Math.atan2(stepY, Math.abs(stepX) || 0.01) * 180) / Math.PI;
+              const clamped = clampBoatAngle(movingLeft ? -rawAngle : rawAngle);
+              gsap.set(boatRef.current, { rotation: clamped });
+            }
+          },
+        },
+        0
+      );
+
+      tl.to(
+        boatRef.current,
+        {
+          rotation: 0,
+          duration: 0.25,
+          ease: 'power2.out',
+        },
+        totalDuration - 0.25
+      );
+    }
+
+    tl.call(
+      () => {
+        if (!settledFired) {
+          settledFired = true;
+          markSettled(target);
+        }
+      },
+      null,
+      totalDuration * 0.7
+    );
+
+    tl.call(
+      () => {
+        if (!unlockedFired) {
+          unlockedFired = true;
+          unlock();
+        }
+      },
+      null,
+      totalDuration * 0.85
+    );
+
+    return undefined;
   }, [target, flushCamera, snapBoatToDock, markSettled, unlock]);
+
+  const contactEmail = LINKS.email.replace(/^mailto:/i, '');
 
   return (
     <>
@@ -370,14 +375,20 @@ export default function World() {
             );
           }
 
+          const hintText =
+            chapter.id === 'contact'
+              ? 'Say hello. Grab a bubble and throw it.'
+              : chapter.hint;
+
           return (
             <div
               key={chapter.id}
+              data-sea-label={chapter.id}
               style={{
                 position: 'absolute',
-                left: `${chapter.cx - 220}px`,
-                top: `${chapter.cy - 230}px`,
-                width: '440px',
+                left: `${chapter.cx - 260}px`,
+                top: `${chapter.cy - 245}px`,
+                width: '520px',
                 visibility: !locked || isNear ? 'visible' : 'hidden',
               }}
               className="pointer-events-none select-none text-center"
@@ -385,9 +396,14 @@ export default function World() {
               <p className="text-6xl font-bold tracking-tight text-white/90 md:text-5xl">
                 {chapter.label}
               </p>
-              <p className="mt-3 font-mono text-[26px] tracking-wide text-white/75 md:mt-2 md:text-sm md:text-white/60">
-                {chapter.hint}
+              <p className="mt-3 font-mono text-[24px] tracking-wide text-white/75 md:mt-2 md:text-sm md:text-white/60">
+                {hintText}
               </p>
+              {chapter.id === 'contact' && contactEmail && (
+                <p className="mt-1.5 font-mono text-[20px] tracking-wide text-white/50 md:text-xs">
+                  {contactEmail}
+                </p>
+              )}
             </div>
           );
         })}

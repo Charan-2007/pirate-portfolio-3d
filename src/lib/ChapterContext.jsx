@@ -52,7 +52,7 @@ export function ChapterProvider({ children }) {
       lockRef.current = false;
       setLocked(false);
       failsafeRef.current = null;
-    }, 3000);
+    }, 5000);
   }, [clearFailsafe]);
 
   const goTo = useCallback(
