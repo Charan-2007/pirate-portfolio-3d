@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { gsap } from '../lib/gsap';
-import { ISLANDS } from '../data/world';
+import { CHAPTERS } from '../data/world';
 import { useChapter } from '../lib/ChapterContext';
-import Sea from './Sea';
+import Sea, { SEA_TILE_SIZES } from './Sea';
 import Island from './Island';
 import Boat from './Boat';
+import FloatLayer from './FloatLayer';
 
-function getViewportLayout() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+function computeViewport(w, h, chapterType) {
   const isDesktop = w >= 768;
-  const anchorX = isDesktop ? w * 0.36 : w * 0.5;
-  const anchorY = isDesktop ? h * 0.55 : h * 0.36;
-  const baseZoom = Math.min(1.1, Math.max(0.55, w / 1280));
+  const isSea = chapterType === 'sea';
+  const anchorX = isSea ? w * 0.5 : isDesktop ? w * 0.36 : w * 0.5;
+  const anchorY = isSea ? h * 0.5 : isDesktop ? h * 0.55 : h * 0.36;
+  const baseZoom = Math.min(1.1, Math.max(0.4, w / 1280));
   return { anchorX, anchorY, baseZoom };
 }
 
@@ -20,47 +20,69 @@ function clampBoatAngle(deg) {
   return Math.max(-30, Math.min(30, deg));
 }
 
+function wrapMod(val, period) {
+  return ((val % period) + period) % period - period;
+}
+
 export default function World() {
-  const { target, locked, unlock, markSettled, initialIndex } = useChapter();
+  const { target, settled, locked, unlock, markSettled, initialIndex } =
+    useChapter();
 
   const worldRef = useRef(null);
   const wave1Ref = useRef(null);
   const wave2Ref = useRef(null);
+  const isletsRef = useRef(null);
   const boatRef = useRef(null);
   const flipRef = useRef(null);
 
-  const initialIsland = ISLANDS[initialIndex] ?? ISLANDS[0];
-  const cameraRef = useRef({
-    fx: initialIsland.cx,
-    fy: initialIsland.cy,
-    s: 1,
+  const initialChapter = CHAPTERS[initialIndex] ?? CHAPTERS[0];
+  const viewportRef = useRef({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 720,
   });
+  const cameraRef = useRef({
+    fx: initialChapter.cx,
+    fy: initialChapter.cy,
+    s: 1,
+    ax: 460,
+    ay: 396,
+  });
+  const cameraDirtyRef = useRef(true);
   const prevTargetRef = useRef(initialIndex);
 
-  const applyCamera = useCallback(() => {
+  const flushCamera = useCallback(() => {
+    if (!cameraDirtyRef.current) return;
+    cameraDirtyRef.current = false;
+
     const worldEl = worldRef.current;
     if (!worldEl) return;
 
-    const { anchorX, anchorY } = getViewportLayout();
-    const { fx, fy, s } = cameraRef.current;
-    const tx = anchorX - fx * s;
-    const ty = anchorY - fy * s;
+    const { fx, fy, s, ax, ay } = cameraRef.current;
+    const tx = ax - fx * s;
+    const ty = ay - fy * s;
 
     worldEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
 
     if (wave1Ref.current) {
-      wave1Ref.current.style.backgroundPosition = `${tx * 0.5}px ${ty * 0.5}px`;
+      const wx1 = wrapMod(tx * 0.5, SEA_TILE_SIZES.w1);
+      const wy1 = wrapMod(ty * 0.5, SEA_TILE_SIZES.h1);
+      wave1Ref.current.style.transform = `translate3d(${wx1}px, ${wy1}px, 0)`;
     }
     if (wave2Ref.current) {
-      wave2Ref.current.style.backgroundPosition = `${tx * 0.75}px ${ty * 0.75}px`;
+      const wx2 = wrapMod(tx * 0.75, SEA_TILE_SIZES.w2);
+      const wy2 = wrapMod(ty * 0.75, SEA_TILE_SIZES.h2);
+      wave2Ref.current.style.transform = `translate3d(${wx2}px, ${wy2}px, 0)`;
+    }
+    if (isletsRef.current) {
+      isletsRef.current.style.transform = `translate3d(${tx * 0.5}px, ${ty * 0.5}px, 0)`;
     }
   }, []);
 
-  const snapBoatToDock = useCallback((island) => {
+  const snapBoatToDock = useCallback((chapter) => {
     if (!boatRef.current) return;
     gsap.set(boatRef.current, {
-      x: island.dock.x,
-      y: island.dock.y,
+      x: chapter.dock.x,
+      y: chapter.dock.y,
       rotation: 0,
     });
     if (flipRef.current) {
@@ -69,37 +91,48 @@ export default function World() {
   }, []);
 
   useEffect(() => {
-    const { baseZoom } = getViewportLayout();
-    const startIsland = ISLANDS[prevTargetRef.current] ?? ISLANDS[0];
-    cameraRef.current = {
-      fx: startIsland.cx,
-      fy: startIsland.cy,
-      s: baseZoom,
-    };
-    applyCamera();
-    snapBoatToDock(startIsland);
-
-    const handleResize = () => {
-      const { baseZoom: nextZoom } = getViewportLayout();
-      const currentIsland = ISLANDS[prevTargetRef.current] ?? ISLANDS[0];
-      cameraRef.current.fx = currentIsland.cx;
-      cameraRef.current.fy = currentIsland.cy;
-      cameraRef.current.s = nextZoom;
-      applyCamera();
-      snapBoatToDock(currentIsland);
+    const syncInitial = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      viewportRef.current = { w, h };
+      const ch = CHAPTERS[prevTargetRef.current] ?? CHAPTERS[0];
+      const { anchorX, anchorY, baseZoom } = computeViewport(w, h, ch.type);
+      cameraRef.current = {
+        fx: ch.cx,
+        fy: ch.cy,
+        s: baseZoom,
+        ax: anchorX,
+        ay: anchorY,
+      };
+      cameraDirtyRef.current = true;
+      flushCamera();
+      snapBoatToDock(ch);
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [applyCamera, snapBoatToDock]);
+    syncInitial();
+
+    const tickerCb = () => flushCamera();
+    gsap.ticker.add(tickerCb);
+    window.addEventListener('resize', syncInitial);
+
+    return () => {
+      gsap.ticker.remove(tickerCb);
+      window.removeEventListener('resize', syncInitial);
+    };
+  }, [flushCamera, snapBoatToDock]);
 
   useLayoutEffect(() => {
     const fromIndex = prevTargetRef.current;
     if (fromIndex === target) return undefined;
 
-    const fromIsland = ISLANDS[fromIndex] ?? ISLANDS[0];
-    const toIsland = ISLANDS[target] ?? ISLANDS[0];
-    const { baseZoom } = getViewportLayout();
+    const fromChapter = CHAPTERS[fromIndex] ?? CHAPTERS[0];
+    const toChapter = CHAPTERS[target] ?? CHAPTERS[0];
+    const { w, h } = viewportRef.current;
+    const {
+      anchorX: toAx,
+      anchorY: toAy,
+      baseZoom,
+    } = computeViewport(w, h, toChapter.type);
 
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
@@ -107,12 +140,15 @@ export default function World() {
 
     if (reducedMotion) {
       cameraRef.current = {
-        fx: toIsland.cx,
-        fy: toIsland.cy,
+        fx: toChapter.cx,
+        fy: toChapter.cy,
         s: baseZoom,
+        ax: toAx,
+        ay: toAy,
       };
-      applyCamera();
-      snapBoatToDock(toIsland);
+      cameraDirtyRef.current = true;
+      flushCamera();
+      snapBoatToDock(toChapter);
       prevTargetRef.current = target;
       markSettled(target);
       unlock();
@@ -120,29 +156,49 @@ export default function World() {
     }
 
     const distance = Math.abs(target - fromIndex);
-    const dipRatio = Math.max(0.35, 0.62 - Math.max(0, distance - 1) * 0.08);
+    const dipRatio = Math.max(0.6, 0.82 - Math.max(0, distance - 1) * 0.06);
     const dipZoom = baseZoom * dipRatio;
 
     const p0 = boatRef.current
       ? {
-          x: Number(gsap.getProperty(boatRef.current, 'x')) || fromIsland.dock.x,
-          y: Number(gsap.getProperty(boatRef.current, 'y')) || fromIsland.dock.y,
+          x:
+            Number(gsap.getProperty(boatRef.current, 'x')) ||
+            fromChapter.dock.x,
+          y:
+            Number(gsap.getProperty(boatRef.current, 'y')) ||
+            fromChapter.dock.y,
         }
-      : fromIsland.dock;
-    const p3 = toIsland.dock;
-    const seaFloorY = Math.max(p0.y, p3.y) + 140;
-    const dx = p3.x - p0.x;
-    const c1 = { x: p0.x + dx * 0.3, y: seaFloorY };
-    const c2 = { x: p0.x + dx * 0.7, y: seaFloorY };
+      : fromChapter.dock;
+    const pEnd = toChapter.dock;
 
-    const pathD = `M ${p0.x} ${p0.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${p3.x} ${p3.y}`;
+    const minIdx = Math.min(fromIndex, target);
+    const maxIdx = Math.max(fromIndex, target);
+    let safeSeaY = Math.max(p0.y, pEnd.y) + 140;
+    for (let idx = minIdx; idx <= maxIdx; idx += 1) {
+      const ch = CHAPTERS[idx];
+      const bottomY =
+        ch.type === 'island' ? ch.cy + 1.7 * ch.r : ch.cy + 220;
+      if (bottomY > safeSeaY) {
+        safeSeaY = bottomY;
+      }
+    }
+
+    const dx = pEnd.x - p0.x;
     const movingLeft = dx < 0;
+    const wp1 = movingLeft
+      ? { x: p0.x + dx * 0.25, y: safeSeaY }
+      : { x: p0.x, y: safeSeaY };
+    const wpMid = { x: p0.x + dx * 0.5, y: safeSeaY + 70 };
+    const wp2 = movingLeft
+      ? { x: pEnd.x - 80, y: safeSeaY }
+      : { x: p0.x + dx * 0.75, y: safeSeaY };
+    const waypoints = [p0, wp1, wpMid, wp2, pEnd];
 
     let settledFired = false;
     let unlockedFired = false;
 
     const ctx = gsap.context(() => {
-      const totalDuration = 1.3;
+      const totalDuration = 1.15;
       const halfDuration = totalDuration * 0.5;
 
       const tl = gsap.timeline({
@@ -162,11 +218,15 @@ export default function World() {
       tl.to(
         cameraRef.current,
         {
-          fx: toIsland.cx,
-          fy: toIsland.cy,
+          fx: toChapter.cx,
+          fy: toChapter.cy,
+          ax: toAx,
+          ay: toAy,
           duration: totalDuration,
           ease: 'power3.inOut',
-          onUpdate: applyCamera,
+          onUpdate: () => {
+            cameraDirtyRef.current = true;
+          },
         },
         0
       );
@@ -177,7 +237,9 @@ export default function World() {
           s: dipZoom,
           duration: halfDuration,
           ease: 'power2.out',
-          onUpdate: applyCamera,
+          onUpdate: () => {
+            cameraDirtyRef.current = true;
+          },
         },
         0
       );
@@ -188,7 +250,9 @@ export default function World() {
           s: baseZoom,
           duration: halfDuration,
           ease: 'power2.inOut',
-          onUpdate: applyCamera,
+          onUpdate: () => {
+            cameraDirtyRef.current = true;
+          },
         },
         halfDuration
       );
@@ -205,11 +269,12 @@ export default function World() {
           boatRef.current,
           {
             motionPath: {
-              path: pathD,
+              path: waypoints,
+              curviness: 0.35,
               autoRotate: false,
             },
             duration: totalDuration,
-            ease: 'power2.inOut',
+            ease: 'power3.inOut',
             onUpdate: () => {
               if (!boatRef.current) return;
               const curX = Number(gsap.getProperty(boatRef.current, 'x'));
@@ -222,7 +287,9 @@ export default function World() {
               if (Math.abs(stepX) > 0.05 || Math.abs(stepY) > 0.05) {
                 const rawAngle =
                   (Math.atan2(stepY, Math.abs(stepX) || 0.01) * 180) / Math.PI;
-                const clamped = clampBoatAngle(movingLeft ? -rawAngle : rawAngle);
+                const clamped = clampBoatAngle(
+                  movingLeft ? -rawAngle : rawAngle
+                );
                 gsap.set(boatRef.current, { rotation: clamped });
               }
             },
@@ -234,10 +301,10 @@ export default function World() {
           boatRef.current,
           {
             rotation: 0,
-            duration: 0.25,
+            duration: 0.22,
             ease: 'power2.out',
           },
-          totalDuration - 0.25
+          totalDuration - 0.22
         );
       }
 
@@ -268,11 +335,11 @@ export default function World() {
     return () => {
       ctx.revert();
     };
-  }, [target, applyCamera, snapBoatToDock, markSettled, unlock]);
+  }, [target, flushCamera, snapBoatToDock, markSettled, unlock]);
 
   return (
     <>
-      <Sea wave1Ref={wave1Ref} wave2Ref={wave2Ref} />
+      <Sea wave1Ref={wave1Ref} wave2Ref={wave2Ref} isletsRef={isletsRef} />
 
       <div
         ref={worldRef}
@@ -287,17 +354,53 @@ export default function World() {
         }}
         className="pointer-events-none z-0"
       >
-        {ISLANDS.map((island) => (
-          <Island key={island.id} island={island} />
-        ))}
+        {CHAPTERS.map((chapter) => {
+          const isNear =
+            Math.abs(chapter.index - settled) <= 1 ||
+            Math.abs(chapter.index - target) <= 1;
+
+          if (chapter.type === 'island') {
+            return (
+              <Island
+                key={chapter.id}
+                island={chapter}
+                isTraveling={locked}
+                isVisible={!locked || isNear}
+              />
+            );
+          }
+
+          return (
+            <div
+              key={chapter.id}
+              style={{
+                position: 'absolute',
+                left: `${chapter.cx - 220}px`,
+                top: `${chapter.cy - 230}px`,
+                width: '440px',
+                visibility: !locked || isNear ? 'visible' : 'hidden',
+              }}
+              className="pointer-events-none select-none text-center"
+            >
+              <p className="text-6xl font-bold tracking-tight text-white/90 md:text-5xl">
+                {chapter.label}
+              </p>
+              <p className="mt-3 font-mono text-[26px] tracking-wide text-white/75 md:mt-2 md:text-sm md:text-white/60">
+                {chapter.hint}
+              </p>
+            </div>
+          );
+        })}
+
         <Boat ref={boatRef} flipRef={flipRef} isTraveling={locked} />
       </div>
 
       <div
         id="physics-layer"
-        aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-20"
-      />
+      >
+        <FloatLayer />
+      </div>
     </>
   );
 }

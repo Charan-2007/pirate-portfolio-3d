@@ -21,41 +21,6 @@ function IslandProp({ prop, color }) {
     );
   }
 
-  if (prop === 'chips') {
-    return (
-      <g>
-        <rect
-          x="-32"
-          y="-14"
-          width="26"
-          height="14"
-          rx="7"
-          fill="#0B1F3A"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.5"
-        />
-        <rect
-          x="4"
-          y="-18"
-          width="28"
-          height="14"
-          rx="7"
-          fill="#7C5CFF"
-          fillOpacity="0.85"
-        />
-        <rect
-          x="-16"
-          y="6"
-          width="32"
-          height="14"
-          rx="7"
-          fill="#EDEDED"
-          fillOpacity="0.9"
-        />
-      </g>
-    );
-  }
-
   if (prop === 'screen') {
     return (
       <g>
@@ -92,30 +57,6 @@ function IslandProp({ prop, color }) {
     );
   }
 
-  if (prop === 'mail') {
-    return (
-      <g>
-        <rect
-          x="-26"
-          y="-16"
-          width="52"
-          height="34"
-          rx="4"
-          fill="#EDEDED"
-          fillOpacity="0.94"
-        />
-        <polyline
-          points="-24,-14 0,4 24,-14"
-          fill="none"
-          stroke="#0B1F3A"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-    );
-  }
-
   return (
     <g>
       <rect x="-18" y="-12" width="36" height="8" rx="2" fill="#A67C52" />
@@ -125,8 +66,9 @@ function IslandProp({ prop, color }) {
   );
 }
 
-export default function Island({ island }) {
+export default function Island({ island, isTraveling, isVisible }) {
   const bobRef = useRef(null);
+  const tweenRef = useRef(null);
 
   const geometry = useMemo(() => {
     const { r, seed } = island;
@@ -167,7 +109,7 @@ export default function Island({ island }) {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        gsap.to(el, {
+        tweenRef.current = gsap.to(el, {
           y: 4,
           duration,
           delay,
@@ -177,26 +119,41 @@ export default function Island({ island }) {
         });
       }, el);
 
-      return () => ctx.revert();
+      return () => {
+        tweenRef.current = null;
+        ctx.revert();
+      };
     });
 
     return () => mm.revert();
   }, [island.seed]);
 
-  const { cx, cy, r, color, prop, dock, label } = island;
-  const size = Math.ceil(r * 3.1);
+  useLayoutEffect(() => {
+    if (!tweenRef.current) return;
+    if (isTraveling) {
+      tweenRef.current.pause();
+    } else {
+      tweenRef.current.resume();
+    }
+  }, [isTraveling]);
+
+  const { cx, cy, r, color, prop, label } = island;
+  const size = Math.ceil(r * 3.4);
   const half = size / 2;
-  const dockRelX = dock.x - cx;
-  const dockRelY = dock.y - cy;
+  const plankStartX = -1.3 * r;
+  const plankWidth = 0.4 * r;
+  const plankY = 0.2 * r;
 
   return (
     <div
+      data-island={island.id}
       style={{
         position: 'absolute',
         left: `${cx - half}px`,
         top: `${cy - half}px`,
         width: `${size}px`,
         height: `${size}px`,
+        visibility: isVisible ? 'visible' : 'hidden',
       }}
       className="pointer-events-none select-none"
     >
@@ -205,9 +162,11 @@ export default function Island({ island }) {
           width={size}
           height={size}
           viewBox={`${-half} ${-half} ${size} ${size}`}
+          style={{ contain: 'layout paint' }}
           className="overflow-visible"
         >
           <path
+            className="island-ring"
             d={geometry.ring3}
             fill="none"
             stroke="rgba(255, 255, 255, 0.25)"
@@ -215,6 +174,7 @@ export default function Island({ island }) {
             strokeDasharray="6 10"
           />
           <path
+            className="island-ring"
             d={geometry.ring2}
             fill="none"
             stroke="rgba(255, 255, 255, 0.3)"
@@ -222,6 +182,7 @@ export default function Island({ island }) {
             strokeDasharray="10 6"
           />
           <path
+            className="island-ring"
             d={geometry.ring1}
             fill="none"
             stroke="rgba(255, 255, 255, 0.35)"
@@ -236,7 +197,7 @@ export default function Island({ island }) {
             strokeWidth="3"
           />
 
-          <path d={geometry.sand} fill="var(--sand)" />
+          <path data-sand={island.id} d={geometry.sand} fill="var(--sand)" />
           <path d={geometry.top} fill={color} />
           <path d={geometry.highlight} fill="rgba(255, 255, 255, 0.16)" />
 
@@ -253,39 +214,39 @@ export default function Island({ island }) {
             </g>
           ))}
 
-          {/* Wooden dock plank at dock point */}
-          <g transform={`translate(${dockRelX}, ${dockRelY})`}>
+          {/* Wooden dock stand extending from 0.9r to 1.3r on left shore */}
+          <g transform={`translate(${plankStartX}, ${plankY - 9})`}>
             <rect
-              x="-14"
-              y="-22"
-              width="28"
-              height="36"
+              x="0"
+              y="0"
+              width={plankWidth}
+              height="18"
               rx="3"
               fill="#8C6239"
               stroke="rgba(255,255,255,0.22)"
               strokeWidth="1"
             />
             <line
-              x1="-12"
-              y1="-12"
-              x2="12"
-              y2="-12"
+              x1={plankWidth * 0.25}
+              y1="2"
+              x2={plankWidth * 0.25}
+              y2="16"
               stroke="rgba(10,10,10,0.35)"
               strokeWidth="1.5"
             />
             <line
-              x1="-12"
-              y1="-2"
-              x2="12"
-              y2="-2"
+              x1={plankWidth * 0.5}
+              y1="2"
+              x2={plankWidth * 0.5}
+              y2="16"
               stroke="rgba(10,10,10,0.35)"
               strokeWidth="1.5"
             />
             <line
-              x1="-12"
-              y1="8"
-              x2="12"
-              y2="8"
+              x1={plankWidth * 0.75}
+              y1="2"
+              x2={plankWidth * 0.75}
+              y2="16"
               stroke="rgba(10,10,10,0.35)"
               strokeWidth="1.5"
             />

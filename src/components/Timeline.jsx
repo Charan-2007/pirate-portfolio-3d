@@ -10,6 +10,7 @@ export default function Timeline() {
 
   return (
     <nav
+      data-testid="timeline"
       aria-label="Chapter timeline"
       style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom, 0px))' }}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-6 pt-2 sm:px-10 md:px-16"

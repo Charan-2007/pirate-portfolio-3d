@@ -10,34 +10,49 @@ import TopBar from './components/TopBar';
 
 function Stage() {
   const stageRef = useRef(null);
-  const { goTo, next, prev } = useChapter();
+  const { target, settled, locked, goTo, next, prev } = useChapter();
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
+
+    let ignoreDrag = false;
 
     const observer = Observer.create({
       target: stage,
       type: 'wheel,touch,pointer',
       tolerance: 45,
       preventDefault: true,
-      ignore: '.no-nav',
+      ignore: '.no-nav, [data-testid="timeline"], [data-testid="topbar"]',
+      onPress: (self) => {
+        ignoreDrag = Boolean(
+          self.event?.target?.closest?.('.no-nav, [data-testid="timeline"], [data-testid="topbar"]')
+        );
+      },
+      onRelease: () => {
+        ignoreDrag = false;
+      },
       onWheel: (self) => {
+        if (self.event?.target?.closest?.('.no-nav')) return;
         if (self.deltaY > 0) {
           next();
         } else if (self.deltaY < 0) {
           prev();
         }
       },
-      onLeft: () => next(),
-      onRight: () => prev(),
+      onLeft: () => {
+        if (!ignoreDrag) next();
+      },
+      onRight: () => {
+        if (!ignoreDrag) prev();
+      },
       onUp: (self) => {
-        if (self.event?.type !== 'wheel') {
+        if (!ignoreDrag && self.event?.type !== 'wheel') {
           next();
         }
       },
       onDown: (self) => {
-        if (self.event?.type !== 'wheel') {
+        if (!ignoreDrag && self.event?.type !== 'wheel') {
           prev();
         }
       },
@@ -86,7 +101,11 @@ function Stage() {
   return (
     <main
       ref={stageRef}
-      className="relative h-[100svh] w-full overflow-hidden select-none"
+      data-stage=""
+      data-chapter={settled}
+      data-target={target}
+      data-locked={locked ? 'true' : 'false'}
+      className={`relative h-[100svh] w-full overflow-hidden select-none${locked ? ' traveling' : ''}`}
     >
       <World />
       <TopBar />

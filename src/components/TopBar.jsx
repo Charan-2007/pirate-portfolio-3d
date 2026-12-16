@@ -7,7 +7,10 @@ export default function TopBar() {
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-4">
+    <header
+      data-testid="topbar"
+      className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-4"
+    >
       <a
         href="#hero"
         aria-label="Back to start"
