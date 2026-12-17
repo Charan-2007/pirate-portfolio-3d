@@ -7,14 +7,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ISLANDS } from '../data/world';
+import { CHAPTERS } from '../data/world';
 
 const ChapterContext = createContext(null);
 
 function getIndexFromHash(hash) {
   if (!hash) return 0;
   const clean = hash.replace(/^#/, '').toLowerCase();
-  const idx = ISLANDS.findIndex((island) => island.id === clean);
+  if (clean === 'hero') return 0;
+  const idx = CHAPTERS.findIndex((chapter) => chapter.id === clean);
   return idx >= 0 ? idx : 0;
 }
 
@@ -58,7 +59,7 @@ export function ChapterProvider({ children }) {
   const goTo = useCallback(
     (index) => {
       if (lockRef.current) return;
-      if (index < 0 || index >= ISLANDS.length) return;
+      if (index < 0 || index >= CHAPTERS.length) return;
       if (index === targetRef.current) return;
 
       lock();
@@ -69,7 +70,7 @@ export function ChapterProvider({ children }) {
   );
 
   const next = useCallback(() => {
-    const nextIdx = Math.min(ISLANDS.length - 1, targetRef.current + 1);
+    const nextIdx = Math.min(CHAPTERS.length - 1, targetRef.current + 1);
     goTo(nextIdx);
   }, [goTo]);
 
@@ -80,9 +81,9 @@ export function ChapterProvider({ children }) {
 
   const markSettled = useCallback((index) => {
     setSettled(index);
-    const island = ISLANDS[index];
-    if (island) {
-      const nextHash = `#${island.id}`;
+    const chapter = CHAPTERS[index];
+    if (chapter) {
+      const nextHash = `#${chapter.id}`;
       if (window.location.hash !== nextHash) {
         window.history.replaceState(null, '', nextHash);
       }

@@ -37,9 +37,9 @@ export default function Sea({ wave1Ref, wave2Ref, isletsRef }) {
   const farIslets = useMemo(() => {
     const rand = mulberry32(1414);
     const list = [];
-    for (let i = 0; i < 9; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       const r = 18 + rand() * 24;
-      const x = 180 + i * 420 + (rand() * 140 - 70);
+      const x = 180 + i * 480 + (rand() * 140 - 70);
       const y = 120 + rand() * 480;
       list.push({
         id: i,
@@ -86,9 +86,9 @@ export default function Sea({ wave1Ref, wave2Ref, isletsRef }) {
       <div
         ref={isletsRef}
         className="absolute left-0 top-0"
-        style={{ width: '4200px', height: '800px' }}
+        style={{ width: '5400px', height: '800px' }}
       >
-        <svg width="4200" height="800" className="overflow-visible">
+        <svg width="5400" height="800" className="overflow-visible">
           {farIslets.map((islet) => (
             <path
               key={islet.id}

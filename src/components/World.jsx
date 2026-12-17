@@ -163,7 +163,7 @@ export default function World() {
     }
 
     const distance = Math.abs(target - fromIndex);
-    const totalDuration = 1.8 + 0.5 * Math.max(0, distance - 1);
+    const totalDuration = Math.min(3.6, 1.8 + 0.5 * Math.max(0, distance - 1));
     const camDelay = 0.1;
     const camDuration = Math.max(0.8, totalDuration - camDelay);
     const camHalf = camDuration * 0.5;
@@ -348,7 +348,7 @@ export default function World() {
           position: 'absolute',
           left: 0,
           top: 0,
-          width: '7600px',
+          width: '9600px',
           height: '1200px',
           transformOrigin: '0 0',
           willChange: 'transform',
@@ -371,10 +371,7 @@ export default function World() {
             );
           }
 
-          const hintText =
-            chapter.id === 'contact'
-              ? 'Say hello. Grab a bubble and throw it.'
-              : chapter.hint;
+          const hintText = chapter.hint;
 
           return (
             <div
@@ -383,7 +380,7 @@ export default function World() {
               style={{
                 position: 'absolute',
                 left: `${chapter.cx - 260}px`,
-                top: `${chapter.cy - 245}px`,
+                top: `${chapter.cy - 265}px`,
                 width: '520px',
                 visibility: !locked || isNear ? 'visible' : 'hidden',
               }}

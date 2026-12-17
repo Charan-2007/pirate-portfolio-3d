@@ -12,11 +12,11 @@ export default function TopBar() {
       className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:px-8 sm:py-4"
     >
       <a
-        href="#hero"
+        href="#hi"
         aria-label="Back to start"
         className={`pointer-events-auto inline-flex min-h-[44px] items-center rounded-lg px-2 font-mono text-xs font-medium tracking-wider text-text transition-colors hover:text-accent sm:text-sm ${focusRing}`}
       >
-        {CHAPTER_CONTENT.hero.name}
+        {CHAPTER_CONTENT.hi.name}
       </a>
 
       <div className="pointer-events-auto flex items-center gap-1 sm:gap-2">

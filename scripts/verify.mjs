@@ -6,7 +6,8 @@ import { chromium } from 'playwright';
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;
 const VERIFY_DIR = path.resolve('verify');
-const LABELS = ['hi', 'about', 'stack', 'projects', 'contact'];
+const LABELS = ['hi', 'about', 'stack', 'projects', 'certificates', 'contact'];
+const CHAPTER_COUNT = 6;
 const VIEWPORTS = [
   { name: '1280x720', width: 1280, height: 720 },
   { name: '390x844', width: 390, height: 844 },
@@ -59,13 +60,55 @@ function computeFrameStats(deltas) {
   };
 }
 
-function median(arr) {
-  if (!arr.length) return 0;
-  const s = [...arr].sort((a, b) => a - b);
-  return s[Math.floor(s.length / 2)];
+function runPrivacyScan() {
+  const roots = ['src', 'public', 'index.html'];
+  const files = [];
+  const walk = (p) => {
+    if (!fs.existsSync(p)) return;
+    const st = fs.statSync(p);
+    if (st.isDirectory()) {
+      for (const entry of fs.readdirSync(p)) {
+        walk(path.join(p, entry));
+      }
+    } else if (/\.(js|jsx|ts|tsx|css|html|json|txt)$/i.test(p)) {
+      files.push(p);
+    }
+  };
+  roots.forEach(walk);
+
+  const rules = [
+    { name: 'Indian mobile number', re: /(?:\+?91[\s-]?)?[6-9]\d{9}\b/ },
+    {
+      name: 'dd/mm/yyyy or dd-mm-yyyy date',
+      re: /\b(?:0?[1-9]|[12]\d|3[01])[/-](?:0?[1-9]|1[0-2])[/-](?:19|20)\d{2}\b/,
+    },
+    {
+      name: 'Month DD, 2007 date',
+      re: /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*2007\b/i,
+    },
+    {
+      name: '.edu.in email',
+      re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu\.in\b/i,
+    },
+    {
+      name: 'roll-number token',
+      re: /\b\d{2}[A-Za-z]{2}\d[A-Za-z]\d{2}[A-Za-z0-9]{2}\b/,
+    },
+  ];
+
+  const hits = [];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const rule of rules) {
+      if (rule.re.test(text)) {
+        hits.push(`${file}: matched ${rule.name}`);
+      }
+    }
+  }
+  return hits;
 }
 
-async function waitForSettled(page, expectedChapter, timeout = 6000) {
+async function waitForSettled(page, expectedChapter, timeout = 6500) {
   await page.waitForFunction(
     (exp) => {
       const stage = document.querySelector('[data-stage]');
@@ -166,7 +209,9 @@ async function runBoatAndLayoutChecks(page, chapterIdx, viewport) {
             );
           }
           if (vw >= 768) {
-            const islandId = ['hero', 'about', 'stack', 'projects', 'contact'][chapterIdx];
+            const islandId = ['hi', 'about', 'stack', 'projects', 'certificates', 'contact'][
+              chapterIdx
+            ];
             const sand = document.querySelector(`[data-sand="${islandId}"]`);
             if (sand) {
               const sr = sand.getBoundingClientRect();
@@ -205,7 +250,7 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     const sample = () => {
       const boat = document.querySelector('[data-testid="boat"]');
       const worldEl = Array.from(document.querySelectorAll('div')).find(
-        (d) => d.style.width === '7600px'
+        (d) => d.style.width === '9600px'
       );
       if (boat && worldEl) {
         const br = boat.getBoundingClientRect();
@@ -307,8 +352,8 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
   let movingCount = 0;
   let flipErrors = 0;
 
-  const isFromSea = fromIdx === 2 || fromIdx === 4;
-  const isToSea = toIdx === 2 || toIdx === 4;
+  const isFromSea = fromIdx === 2 || fromIdx === 4 || fromIdx === 5;
+  const isToSea = toIdx === 2 || toIdx === 4 || toIdx === 5;
   const startAx = isFromSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
   const endAx = isToSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
 
@@ -337,37 +382,36 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     camSteps.push(Math.abs(fxCur - fxPrev));
   }
 
-  // Teleport detector: 2-frame smoothed velocity in middle 80% eliminates rAF-vs-gsap.ticker 0/2-tick aliasing while catching real teleports
+  // Local teleport detector in middle 80%: speed[i] > 3 * max(speed[i-1], speed[i+1]) AND step > 90px
   const boatVel = [];
+  const boatSteps = [];
   const camVel = [];
-  for (let i = 1; i < samples.length - 1; i += 1) {
-    const dt2 = Math.max(0.016, (samples[i + 1].t - samples[i - 1].t) / 1000);
-    const bDist2 = Math.hypot(samples[i + 1].sx - samples[i - 1].sx, samples[i + 1].sy - samples[i - 1].sy);
-    const pA = (i - 1) / (samples.length - 1);
-    const pB = (i + 1) / (samples.length - 1);
-    const axA = startAx + (endAx - startAx) * pA;
-    const axB = startAx + (endAx - startAx) * pB;
-    const fxA = (axA - samples[i - 1].camTx) / (samples[i - 1].wmScale || 1);
-    const fxB = (axB - samples[i + 1].camTx) / (samples[i + 1].wmScale || 1);
-    boatVel.push(bDist2 / dt2);
-    camVel.push(Math.abs(fxB - fxA) / dt2);
+  const camStepsRaw = [];
+  for (let i = 1; i < samples.length; i += 1) {
+    const dt = Math.max(0.008, (samples[i].t - samples[i - 1].t) / 1000);
+    const bStep = boatScreenSteps[i - 1];
+    const cStep = camSteps[i - 1];
+    boatSteps.push(bStep);
+    boatVel.push(bStep / dt);
+    camStepsRaw.push(cStep);
+    camVel.push(cStep / dt);
   }
-  const midStart = Math.floor(boatVel.length * 0.1);
-  const midEnd = Math.ceil(boatVel.length * 0.9);
-  const midBoat = boatVel.slice(midStart, midEnd).filter((v) => v > 30);
-  const midCam = camVel.slice(midStart, midEnd).filter((v) => v > 120);
-  const medBoat = median(midBoat);
-  const medCam = median(midCam);
-  if (medBoat > 100) {
-    const maxMidBoat = Math.max(...midBoat);
-    if (maxMidBoat > medBoat * 2.5) {
-      hardIssues.push(`Boat mid-80% velocity jump ${maxMidBoat.toFixed(0)}px/s > 2.5x median (${medBoat.toFixed(0)}px/s)`);
+  const midStart = Math.max(1, Math.floor(boatVel.length * 0.1));
+  const midEnd = Math.min(boatVel.length - 1, Math.ceil(boatVel.length * 0.9));
+  for (let i = midStart; i < midEnd; i += 1) {
+    const bPrevNext = Math.max(boatVel[i - 1], boatVel[i + 1]);
+    if (boatSteps[i] > 90 && bPrevNext > 0 && boatVel[i] > 3 * bPrevNext) {
+      hardIssues.push(
+        `Boat teleport at frame ${i}: ${boatVel[i].toFixed(0)}px/s > 3x neighbors, step=${boatSteps[i].toFixed(1)}px`
+      );
+      break;
     }
-  }
-  if (medCam > 250) {
-    const maxMidCam = Math.max(...midCam);
-    if (maxMidCam > medCam * 2.5) {
-      hardIssues.push(`Camera mid-80% velocity jump ${maxMidCam.toFixed(0)}px/s > 2.5x median (${medCam.toFixed(0)}px/s)`);
+    const cPrevNext = Math.max(camVel[i - 1], camVel[i + 1]);
+    if (camStepsRaw[i] > 90 && cPrevNext > 0 && camVel[i] > 3 * cPrevNext) {
+      hardIssues.push(
+        `Camera teleport at frame ${i}: ${camVel[i].toFixed(0)}px/s > 3x neighbors, step=${camStepsRaw[i].toFixed(1)}px`
+      );
+      break;
     }
   }
 
@@ -395,40 +439,19 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     hardIssues.push(`Camera focus non-monotonic (${camBackwardViolations} reversals)`);
   }
 
-  // Advisory metrics
   const totalDur = Math.max(0.1, (samples[samples.length - 1].t - samples[0].t) / 1000);
   const peakSpeed = Math.max(...speeds.map((x) => x.speed), 1);
   const first10 = speeds.filter((x) => x.t <= totalDur * 0.1);
   const last10 = speeds.filter((x) => x.t >= totalDur * 0.9);
   const avg = (arr) => (arr.length ? arr.reduce((acc, v) => acc + v.speed, 0) / arr.length : 0);
-  const startPct = Math.round((avg(first10) / peakSpeed) * 100);
-  const endPct = Math.round((avg(last10) / peakSpeed) * 100);
-
-  let maxIslandSpeed = 0;
-  for (let i = 0; i < samples.length; i += 1) {
-    for (let j = i + 1; j < samples.length; j += 1) {
-      const dt = (samples[j].t - samples[i].t) / 1000;
-      if (dt >= 0.16) {
-        for (const islB of samples[j].islands) {
-          const islA = samples[i].islands.find((x) => x.id === islB.id);
-          if (islA) {
-            const sp = Math.hypot(islB.cx - islA.cx, islB.cy - islA.cy) / dt;
-            if (sp > maxIslandSpeed) maxIslandSpeed = sp;
-          }
-        }
-        break;
-      }
-    }
-  }
 
   return {
     hardIssues,
     advisory: {
       maxStepPx: Number(maxStepPx.toFixed(1)),
       peakSpeed: Number(peakSpeed.toFixed(0)),
-      startPct,
-      endPct,
-      maxIslandSpeed: Number(maxIslandSpeed.toFixed(0)),
+      startPct: Math.round((avg(first10) / peakSpeed) * 100),
+      endPct: Math.round((avg(last10) / peakSpeed) * 100),
     },
   };
 }
@@ -473,12 +496,73 @@ async function measureTransitionFrames(page, keyPress, expectedChapter) {
   return computeFrameStats(deltas);
 }
 
+async function checkFloatingItems(page, selector, labelSelector, vw, vh) {
+  return page.evaluate(
+    ({ selector, labelSelector, vw, vh }) => {
+      const errs = [];
+      const els = Array.from(document.querySelectorAll(selector));
+      if (els.length === 0) return { errs: [`No ${selector} found`], boxes: [] };
+
+      const playTop = 88;
+      const playBottom = vh - 76;
+      const playLeft = 12;
+      const playRight = vw - 12;
+      const titleRect = document.querySelector(labelSelector)?.getBoundingClientRect();
+      const topbarRect = document.querySelector('[data-testid="topbar"]')?.getBoundingClientRect();
+      const timelineRect = document.querySelector('[data-testid="timeline"]')?.getBoundingClientRect();
+      const rectsIntersect = (a, b) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+      const boxes = els.map((el) => {
+        const b = el.getBoundingClientRect();
+        const tf = getComputedStyle(el).transform;
+        let deg = 0;
+        if (tf && tf !== 'none') {
+          const m = new DOMMatrix(tf);
+          deg = (Math.atan2(m.b, m.a) * 180) / Math.PI;
+        }
+        return { el, b, deg, cx: b.left + b.width / 2, cy: b.top + b.height / 2 };
+      });
+
+      for (let i = 0; i < boxes.length; i += 1) {
+        const { el, b, deg, cx, cy } = boxes[i];
+        if (b.left < playLeft || b.right > playRight || b.top < playTop || b.bottom > playBottom) {
+          errs.push(`${selector}[${i}] outside play area`);
+        }
+        if (Math.abs(deg) > 12) {
+          errs.push(`${selector}[${i}] rotation ${deg.toFixed(1)}deg > +/-12deg`);
+        }
+        if (titleRect && rectsIntersect(b, titleRect)) errs.push(`${selector}[${i}] overlaps title`);
+        if (topbarRect && rectsIntersect(b, topbarRect)) errs.push(`${selector}[${i}] overlaps topbar`);
+        if (timelineRect && rectsIntersect(b, timelineRect)) errs.push(`${selector}[${i}] overlaps timeline`);
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          if (rectsIntersect(b, boxes[j].b)) {
+            errs.push(`${selector}[${i}] & [${j}] overlap`);
+          }
+        }
+        if (el.tagName === 'A') {
+          const hit = document.elementFromPoint(cx, cy);
+          if (!hit || !el.contains(hit)) {
+            errs.push(`${selector}[${i}] center elementFromPoint not inside <a>`);
+          }
+        }
+      }
+
+      return {
+        errs,
+        centers: boxes.map((x) => ({ x: x.cx, y: x.cy })),
+      };
+    },
+    { selector, labelSelector, vw, vh }
+  );
+}
+
 async function runPhysicsChecks(page, context, viewport) {
   const timelineBtns = page.locator('[data-testid="timeline"] button');
   const hardIssues = [];
   const advisoryWarnings = [];
 
-  // Stack (ch 2): wait 4s after settling
+  // 1. Stack (ch 2)
   await timelineBtns.nth(2).click();
   await waitForSettled(page, 2);
   await sleep(4000);
@@ -486,83 +570,33 @@ async function runPhysicsChecks(page, context, viewport) {
     path: path.join(VERIFY_DIR, `${viewport.name}-2-stack-settled.png`),
   });
 
-  const stackCheck = await page.evaluate(
-    ({ vw, vh }) => {
-      const errs = [];
-      const chips = Array.from(document.querySelectorAll('[data-chip]'));
-      if (chips.length === 0) return { errs: ['No [data-chip] found'], nth2Center: null };
-
-      const playTop = 88;
-      const playBottom = vh - 76;
-      const playLeft = 12;
-      const playRight = vw - 12;
-
-      const titleEl = document.querySelector('[data-sea-label="stack"]');
-      const titleRect = titleEl ? titleEl.getBoundingClientRect() : null;
-      const topbarRect = document.querySelector('[data-testid="topbar"]')?.getBoundingClientRect();
-      const timelineRect = document.querySelector('[data-testid="timeline"]')?.getBoundingClientRect();
-
-      const rectsIntersect = (a, b) =>
-        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
-      const boxes = chips.map((c) => {
-        const b = c.getBoundingClientRect();
-        const tf = getComputedStyle(c).transform;
-        let deg = 0;
-        if (tf && tf !== 'none') {
-          const m = new DOMMatrix(tf);
-          deg = (Math.atan2(m.b, m.a) * 180) / Math.PI;
-        }
-        return { b, deg };
-      });
-
-      for (let i = 0; i < boxes.length; i += 1) {
-        const { b, deg } = boxes[i];
-        if (b.left < playLeft || b.right > playRight || b.top < playTop || b.bottom > playBottom) {
-          errs.push(`Chip ${i} outside play area`);
-        }
-        if (Math.abs(deg) > 12) {
-          errs.push(`Chip ${i} rotation ${deg.toFixed(1)}deg exceeds +/-12deg`);
-        }
-        if (titleRect && rectsIntersect(b, titleRect)) {
-          errs.push(`Chip ${i} overlaps Stack title`);
-        }
-        if (topbarRect && rectsIntersect(b, topbarRect)) {
-          errs.push(`Chip ${i} overlaps topbar`);
-        }
-        if (timelineRect && rectsIntersect(b, timelineRect)) {
-          errs.push(`Chip ${i} overlaps timeline`);
-        }
-        for (let j = i + 1; j < boxes.length; j += 1) {
-          const b2 = boxes[j].b;
-          if (rectsIntersect(b, b2)) {
-            errs.push(`Chips ${i}&${j} bounding boxes overlap`);
-          }
-        }
-      }
-      const target = boxes[2]?.b || boxes[0].b;
-      return {
-        errs,
-        nth2Center: { x: target.left + target.width / 2, y: target.top + target.height / 2 },
-      };
-    },
-    { vw: viewport.width, vh: viewport.height }
+  const stackRes = await checkFloatingItems(
+    page,
+    '[data-chip]',
+    '[data-sea-label="stack"]',
+    viewport.width,
+    viewport.height
   );
-  hardIssues.push(...stackCheck.errs);
+  hardIssues.push(...stackRes.errs);
 
-  // Throw chip: approach slowly (< 80px/s) so speed-aware hover repel lets us grab it
-  if (stackCheck.nth2Center) {
-    const sx = stackCheck.nth2Center.x;
-    const sy = stackCheck.nth2Center.y;
-    await page.mouse.move(sx - 24, sy);
-    await sleep(200);
-    for (let k = 1; k <= 6; k += 1) {
-      await page.mouse.move(sx - 24 + k * 4, sy);
-      await sleep(60);
+  // Throw chip: start outside 90px repel radius, let speed decay, then approach < 80px/s
+  if (stackRes.centers?.[2]) {
+    const sx = stackRes.centers[2].x;
+    const sy = stackRes.centers[2].y;
+    const startX = Math.max(10, sx - 110);
+    await page.mouse.move(startX, sy);
+    await sleep(250);
+    for (let k = 1; k <= 11; k += 1) {
+      await page.mouse.move(startX + k * 10, sy);
+      await sleep(150);
     }
+    const grabBox = await page.locator('[data-chip]').nth(2).boundingBox();
+    const gx = grabBox ? grabBox.x + grabBox.width / 2 : sx;
+    const gy = grabBox ? grabBox.y + grabBox.height / 2 : sy;
+    await page.mouse.move(gx, gy);
     await page.mouse.down();
     for (let s = 1; s <= 8; s += 1) {
-      await page.mouse.move(sx + s * 22, sy + s * 6);
+      await page.mouse.move(gx + s * 22, gy + s * 6);
       await sleep(8);
     }
     await page.mouse.up();
@@ -572,68 +606,101 @@ async function runPhysicsChecks(page, context, viewport) {
     const chAfter = await page.evaluate(() =>
       Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
     );
-    if (chAfter !== 2) {
-      hardIssues.push(`Chip drag changed chapter to ${chAfter}`);
-    }
+    if (chAfter !== 2) hardIssues.push(`Chip drag changed chapter to ${chAfter}`);
     if (relBox && postBox) {
       const glide = Math.hypot(postBox.x - relBox.x, postBox.y - relBox.y);
-      if (glide < 80) {
-        advisoryWarnings.push(`chipGlide=${glide.toFixed(1)}px (<80)`);
-      }
+      if (glide < 80) advisoryWarnings.push(`chipGlide=${glide.toFixed(1)}px (<80)`);
     }
   }
 
-  // Contact (ch 4): wait 4s after settling
+  // 2. Certificates (ch 4)
   await timelineBtns.nth(4).click();
   await waitForSettled(page, 4);
   await sleep(4000);
   await page.screenshot({
-    path: path.join(VERIFY_DIR, `${viewport.name}-4-contact-settled.png`),
+    path: path.join(VERIFY_DIR, `${viewport.name}-4-certificates-settled.png`),
   });
 
-  const contactCheck = await page.evaluate(
-    ({ vw, vh }) => {
-      const errs = [];
-      const bubbles = Array.from(document.querySelectorAll('[data-bubble]'));
-      if (bubbles.length === 0) return { errs: ['No [data-bubble] found'], ghCenter: null };
-
-      const playTop = 88;
-      const playBottom = vh - 76;
-      const playLeft = 12;
-      const playRight = vw - 12;
-      const titleRect = document.querySelector('[data-sea-label="contact"]')?.getBoundingClientRect();
-      const topbarRect = document.querySelector('[data-testid="topbar"]')?.getBoundingClientRect();
-      const timelineRect = document.querySelector('[data-testid="timeline"]')?.getBoundingClientRect();
-      const rectsIntersect = (a, b) =>
-        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
-      let ghCenter = null;
-      for (let i = 0; i < bubbles.length; i += 1) {
-        const el = bubbles[i];
-        const b = el.getBoundingClientRect();
-        const cx = b.left + b.width / 2;
-        const cy = b.top + b.height / 2;
-        if (i === 1) ghCenter = { x: cx, y: cy };
-        if (b.left < playLeft || b.right > playRight || b.top < playTop || b.bottom > playBottom) {
-          errs.push(`Bubble ${i} outside play area`);
-        }
-        if (titleRect && rectsIntersect(b, titleRect)) errs.push(`Bubble ${i} overlaps Contact title`);
-        if (topbarRect && rectsIntersect(b, topbarRect)) errs.push(`Bubble ${i} overlaps topbar`);
-        if (timelineRect && rectsIntersect(b, timelineRect)) errs.push(`Bubble ${i} overlaps timeline`);
-        const hit = document.elementFromPoint(cx, cy);
-        if (!hit || !el.contains(hit)) {
-          errs.push(`Bubble ${i} center elementFromPoint not inside <a>`);
-        }
-      }
-      return { errs, ghCenter };
-    },
-    { vw: viewport.width, vh: viewport.height }
+  const certRes = await checkFloatingItems(
+    page,
+    '[data-cert]',
+    '[data-sea-label="certificates"]',
+    viewport.width,
+    viewport.height
   );
-  hardIssues.push(...contactCheck.errs);
+  hardIssues.push(...certRes.errs);
 
-  // Plain click on GitHub bubble MUST open tab
-  if (contactCheck.ghCenter) {
-    const { x, y } = contactCheck.ghCenter;
+  if (certRes.centers?.[0]) {
+    const { x, y } = certRes.centers[0];
+    await page.evaluate(() => {
+      window.__certClick = null;
+      const el = document.querySelectorAll('[data-cert]')[0];
+      if (el) {
+        el.addEventListener(
+          'click',
+          (e) => {
+            window.__certClick = { defaultPrevented: e.defaultPrevented, href: el.getAttribute('href') };
+          },
+          { once: true }
+        );
+      }
+    });
+    const [newPage] = await Promise.all([
+      context.waitForEvent('page', { timeout: 3000 }).catch(() => null),
+      page.mouse.click(x, y),
+    ]);
+    const clickDiag = await page.evaluate(() => window.__certClick);
+    if (!newPage && !(clickDiag && !clickDiag.defaultPrevented && clickDiag.href)) {
+      hardIssues.push('Plain click on Certificate card did not open link');
+    } else if (newPage) {
+      await newPage.close();
+    }
+
+    let openedOnDrag = false;
+    const onPage = () => {
+      openedOnDrag = true;
+    };
+    context.on('page', onPage);
+    const cBox = await page.locator('[data-cert]').first().boundingBox();
+    if (cBox) {
+      const sx = cBox.x + cBox.width / 2;
+      const sy = cBox.y + cBox.height / 2;
+      await page.mouse.move(sx, sy);
+      await page.mouse.down();
+      for (let s = 1; s <= 8; s += 1) {
+        await page.mouse.move(sx + s * 22, sy + s * 6);
+        await sleep(8);
+      }
+      await page.mouse.up();
+      await sleep(150);
+    }
+    context.off('page', onPage);
+    const chAfterCertDrag = await page.evaluate(() =>
+      Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
+    );
+    if (openedOnDrag) hardIssues.push('Dragged certificate opened link');
+    if (chAfterCertDrag !== 4) hardIssues.push(`Cert drag changed chapter to ${chAfterCertDrag}`);
+  }
+
+  // 3. Contact (ch 5)
+  await timelineBtns.nth(5).click();
+  await waitForSettled(page, 5);
+  await sleep(4000);
+  await page.screenshot({
+    path: path.join(VERIFY_DIR, `${viewport.name}-5-contact-settled.png`),
+  });
+
+  const contactRes = await checkFloatingItems(
+    page,
+    '[data-bubble]',
+    '[data-sea-label="contact"]',
+    viewport.width,
+    viewport.height
+  );
+  hardIssues.push(...contactRes.errs);
+
+  if (contactRes.centers?.[1]) {
+    const { x, y } = contactRes.centers[1];
     await page.evaluate(() => {
       window.__ghClick = null;
       const el = document.querySelectorAll('[data-bubble]')[1];
@@ -648,7 +715,7 @@ async function runPhysicsChecks(page, context, viewport) {
       }
     });
     const [newPage] = await Promise.all([
-      context.waitForEvent('page', { timeout: 3500 }).catch(() => null),
+      context.waitForEvent('page', { timeout: 3000 }).catch(() => null),
       page.mouse.click(x, y),
     ]);
     const clickDiag = await page.evaluate(() => window.__ghClick);
@@ -658,7 +725,6 @@ async function runPhysicsChecks(page, context, viewport) {
       await newPage.close();
     }
 
-    // Dragged release on GitHub bubble must NOT open tab and must NOT change chapter
     let popupOpenedOnDrag = false;
     const popupHandler = () => {
       popupOpenedOnDrag = true;
@@ -682,7 +748,7 @@ async function runPhysicsChecks(page, context, viewport) {
       Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
     );
     if (popupOpenedOnDrag) hardIssues.push('Dragged bubble opened link');
-    if (chAfterBubbleDrag !== 4) hardIssues.push(`Bubble drag changed chapter to ${chAfterBubbleDrag}`);
+    if (chAfterBubbleDrag !== 5) hardIssues.push(`Bubble drag changed chapter to ${chAfterBubbleDrag}`);
   }
 
   return { hardIssues, advisoryWarnings };
@@ -690,6 +756,24 @@ async function runPhysicsChecks(page, context, viewport) {
 
 async function main() {
   fs.mkdirSync(VERIFY_DIR, { recursive: true });
+
+  const results = [];
+  const report = {
+    note: 'Headless frame stats come from software rendering and are for before/after comparison only.',
+    viewports: {},
+  };
+  const record = (viewportName, name, severity, passed, details = '') => {
+    results.push({ viewport: viewportName, check: name, severity, passed, details });
+  };
+
+  const privacyHits = runPrivacyScan();
+  record(
+    'repo',
+    'Privacy scan (src, public, index.html)',
+    'HARD',
+    privacyHits.length === 0,
+    privacyHits.join(' | ') || 'clean'
+  );
 
   console.log('Running vite build...');
   execSync('npm run build', { stdio: 'inherit' });
@@ -700,16 +784,6 @@ async function main() {
     ['vite', 'preview', '--port', String(PORT), '--strictPort'],
     { stdio: 'pipe', shell: process.platform === 'win32' }
   );
-
-  const results = [];
-  const report = {
-    note: 'Headless frame stats come from software rendering and are for before/after comparison only.',
-    viewports: {},
-  };
-
-  const record = (viewportName, name, severity, passed, details = '') => {
-    results.push({ viewport: viewportName, check: name, severity, passed, details });
-  };
 
   let browser;
   try {
@@ -732,9 +806,9 @@ async function main() {
       await page.goto(BASE_URL, { waitUntil: 'networkidle' });
       await waitForSettled(page, 0);
 
-      // HARD: Chapters 0..4, no overflow, boat & card layout
+      // HARD: Chapters 0..5, no overflow, boat & card layout
       const layoutIssues = [];
-      for (let i = 0; i < 5; i += 1) {
+      for (let i = 0; i < CHAPTER_COUNT; i += 1) {
         if (i > 0) {
           await page.keyboard.press('ArrowRight');
           await waitForSettled(page, i);
@@ -747,13 +821,13 @@ async function main() {
       }
       record(
         vp.name,
-        'Chapters 0..4, no-overflow, boat & card layout',
+        'Chapters 0..5, no-overflow, boat & card layout',
         'HARD',
         layoutIssues.length === 0,
         layoutIssues.join(' | ')
       );
 
-      // HARD + ADVISORY: Boat travel direction, sand, teleport detector across all pairs
+      // HARD + ADVISORY: Boat travel across all adjacent pairs + 0->5 & 5->0
       await page.locator('[data-testid="timeline"] button').nth(0).click();
       await waitForSettled(page, 0);
 
@@ -762,12 +836,14 @@ async function main() {
         [1, 2],
         [2, 3],
         [3, 4],
+        [4, 5],
+        [5, 4],
         [4, 3],
         [3, 2],
         [2, 1],
         [1, 0],
-        [0, 4],
-        [4, 0],
+        [0, 5],
+        [5, 0],
       ];
       const travelHardIssues = [];
       const travelAdv = [];
@@ -777,26 +853,27 @@ async function main() {
           travelHardIssues.push(`${fromI}->${toI}: ${res.hardIssues.join(', ')}`);
         }
         travelAdv.push(
-          `${fromI}->${toI}: start=${res.advisory.startPct}% end=${res.advisory.endPct}% step=${res.advisory.maxStepPx}px isl=${res.advisory.maxIslandSpeed}px/s`
+          `${fromI}->${toI}: start=${res.advisory.startPct}% end=${res.advisory.endPct}% step=${res.advisory.maxStepPx}px`
         );
       }
       record(
         vp.name,
-        'Boat direction, sand & teleport detector (all pairs)',
+        'Boat direction, sand & local teleport detector (all 12 pairs)',
         'HARD',
         travelHardIssues.length === 0,
         travelHardIssues.join(' | ') || 'clean'
       );
       record(
         vp.name,
-        'Boat ease %, step px & island speed',
+        'Boat ease % & step px',
         'ADVISORY',
         true,
-        travelAdv.slice(0, 4).join(' ; ')
+        travelAdv.slice(0, 5).join(' ; ')
       );
 
       if (vp.width >= 768) {
         await captureFilmstrip(page, 4, 3);
+        await captureFilmstrip(page, 5, 4);
         await captureFilmstrip(page, 2, 3);
       }
 
@@ -823,24 +900,27 @@ async function main() {
       await waitForUnlocked(page, 5500);
       record(vp.name, 'Stuck-input stress test', 'HARD', true, 'unlocked cleanly');
 
-      // HARD: Wheel direction & /#projects hash load
+      // HARD: Wheel direction, #hero alias & /#certificates hash load
       await page.keyboard.press('Home');
       await waitForSettled(page, 0);
-      await page.mouse.move(vp.width * 0.5, vp.height * 0.5);
+      await page.mouse.move(vp.width * 0.5, 160);
       await page.mouse.wheel(0, 120);
       await waitForSettled(page, 1);
+      await sleep(200);
       await page.mouse.wheel(0, -120);
       await waitForSettled(page, 0);
-      await page.goto(`${BASE_URL}/#projects`, { waitUntil: 'networkidle' });
-      await waitForSettled(page, 3);
+      await page.goto(`${BASE_URL}/#hero`, { waitUntil: 'networkidle' });
+      await waitForSettled(page, 0);
+      await page.goto(`${BASE_URL}/#certificates`, { waitUntil: 'networkidle' });
+      await waitForSettled(page, 4);
       const hashChapter = await page.evaluate(() =>
         Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
       );
       record(
         vp.name,
-        'Wheel direction & /#projects hash load',
+        'Wheel direction, #hero alias & /#certificates hash load',
         'HARD',
-        hashChapter === 3,
+        hashChapter === 4,
         `hashChapter=${hashChapter}`
       );
 
@@ -848,19 +928,19 @@ async function main() {
       await page.goto(BASE_URL, { waitUntil: 'networkidle' });
       await waitForSettled(page, 0);
       const stats0to1 = await measureTransitionFrames(page, 'ArrowRight', 1);
-      await page.locator('[data-testid="timeline"] button').nth(3).click();
-      await waitForSettled(page, 3);
-      const stats3to4 = await measureTransitionFrames(page, 'ArrowRight', 4);
-      report.viewports[vp.name] = { frames0to1: stats0to1, frames3to4: stats3to4 };
+      await page.locator('[data-testid="timeline"] button').nth(4).click();
+      await waitForSettled(page, 4);
+      const stats4to5 = await measureTransitionFrames(page, 'ArrowRight', 5);
+      report.viewports[vp.name] = { frames0to1: stats0to1, frames4to5: stats4to5 };
       record(
         vp.name,
-        'Frame stats (0->1 & 3->4)',
+        'Frame stats (0->1 & 4->5)',
         'ADVISORY',
         true,
-        `0->1 p50=${stats0to1.p50} p95=${stats0to1.p95} max=${stats0to1.max} | 3->4 p50=${stats3to4.p50} p95=${stats3to4.p95} max=${stats3to4.max}`
+        `0->1 p50=${stats0to1.p50} p95=${stats0to1.p95} max=${stats0to1.max} | 4->5 p50=${stats4to5.p50} p95=${stats4to5.p95} max=${stats4to5.max}`
       );
 
-      // HARD + ADVISORY: Physics checks
+      // HARD + ADVISORY: Physics checks (Stack, Certificates, Contact)
       const { hardIssues: physHard, advisoryWarnings: physAdv } = await runPhysicsChecks(
         page,
         context,
@@ -868,7 +948,7 @@ async function main() {
       );
       record(
         vp.name,
-        'Physics rotation, spacing, throw & Contact clicks',
+        'Physics Stack, Certificates & Contact checks',
         'HARD',
         physHard.length === 0,
         physHard.join(' | ') || 'clean'

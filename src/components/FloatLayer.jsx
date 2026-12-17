@@ -1,9 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import Matter from 'matter-js';
-import { Download, Github, Linkedin, Mail } from 'lucide-react';
+import {
+  Award,
+  Code2,
+  Download,
+  ExternalLink,
+  FolderOpen,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+  MessageSquare,
+  Send,
+  Terminal,
+  Trophy,
+  Twitter,
+} from 'lucide-react';
 import { gsap } from '../lib/gsap';
-import { CHAPTER_CONTENT } from '../data/content';
+import { CHAPTER_CONTENT, STACK_CHIP_LIST } from '../data/content';
 import { LINKS } from '../data/links';
 import { useChapter } from '../lib/ChapterContext';
 import { mulberry32 } from '../lib/seeded';
@@ -11,10 +26,20 @@ import {
   buildTitleObstacle,
   buildWalls,
   clampBodyToBounds,
-  computeClusterAnchors,
+  computeContactAnchors,
   computeFlickVelocity,
+  computeGridAnchors,
   getPlayBounds,
 } from '../lib/physics';
+
+const GROUP_DOT_COLORS = {
+  lang: '#E8D9B0',
+  stack: '#3FB8AF',
+  tools: '#5BAF7A',
+  cs: '#E2684A',
+  ai: '#EDEDED',
+  creative: '#7C5CFF',
+};
 
 const CONTACT_ITEMS = [
   {
@@ -22,6 +47,7 @@ const CONTACT_ITEMS = [
     label: 'Email',
     href: LINKS.email,
     icon: Mail,
+    tier: 'primary',
     external: false,
     download: false,
     glow: 'rgba(124, 92, 255, 0.34)',
@@ -31,6 +57,7 @@ const CONTACT_ITEMS = [
     label: 'GitHub',
     href: LINKS.github,
     icon: Github,
+    tier: 'primary',
     external: true,
     download: false,
     glow: 'rgba(255, 255, 255, 0.22)',
@@ -40,6 +67,7 @@ const CONTACT_ITEMS = [
     label: 'LinkedIn',
     href: LINKS.linkedin,
     icon: Linkedin,
+    tier: 'primary',
     external: true,
     download: false,
     glow: 'rgba(59, 130, 246, 0.34)',
@@ -49,22 +77,103 @@ const CONTACT_ITEMS = [
     label: 'Resume',
     href: LINKS.resume,
     icon: Download,
+    tier: 'primary',
     external: false,
     download: true,
     glow: 'rgba(63, 184, 175, 0.34)',
   },
+  {
+    id: 'telegram',
+    label: 'Telegram',
+    href: LINKS.telegram,
+    icon: Send,
+    tier: 'primary',
+    external: true,
+    download: false,
+    glow: 'rgba(56, 189, 248, 0.3)',
+  },
+  {
+    id: 'leetcode',
+    label: 'LeetCode',
+    href: LINKS.leetcode,
+    icon: Code2,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(234, 179, 8, 0.25)',
+  },
+  {
+    id: 'codeforces',
+    label: 'Codeforces',
+    href: LINKS.codeforces,
+    icon: Terminal,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(59, 130, 246, 0.25)',
+  },
+  {
+    id: 'codechef',
+    label: 'CodeChef',
+    href: LINKS.codechef,
+    icon: Trophy,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(226, 104, 74, 0.25)',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    href: LINKS.instagram,
+    icon: Instagram,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(236, 72, 153, 0.25)',
+  },
+  {
+    id: 'x',
+    label: 'X',
+    href: LINKS.x,
+    icon: Twitter,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(255, 255, 255, 0.2)',
+  },
+  {
+    id: 'reddit',
+    label: 'Reddit',
+    href: LINKS.reddit,
+    icon: MessageSquare,
+    tier: 'secondary',
+    external: true,
+    download: false,
+    glow: 'rgba(249, 115, 22, 0.25)',
+  },
 ];
 
-const CHIP_DOT_COLORS = ['#7C5CFF', '#3FB8AF', '#E2684A', '#E8D9B0', '#5BAF7A'];
 const REPEL_RADIUS = 90;
 
 export default function FloatLayer() {
   const { settled, target, locked } = useChapter();
   const prefersReducedMotion = useReducedMotion();
 
-  const isStack = settled === 2 && target === 2 && !locked;
-  const isContact = settled === 4 && target === 4 && !locked;
-  const activeMode = isStack ? 'stack' : isContact ? 'contact' : null;
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  const activeMode =
+    !locked && target === settled
+      ? settled === 2
+        ? 'stack'
+        : settled === 4
+          ? 'certificates'
+          : settled === 5
+            ? 'contact'
+            : null
+      : null;
 
   const [visible, setVisible] = useState(false);
   const itemRefs = useRef([]);
@@ -77,7 +186,7 @@ export default function FloatLayer() {
     down: false,
     repelPauseUntil: 0,
   });
-  const hoveredBubbleRef = useRef(null);
+  const hoveredIndexRef = useRef(null);
   const canHoverRef = useRef(false);
   const physicsRef = useRef({
     engine: null,
@@ -92,13 +201,60 @@ export default function FloatLayer() {
 
   const phases = useMemo(() => {
     const rand = mulberry32(777);
-    return Array.from({ length: 12 }, () => ({
+    return Array.from({ length: 28 }, () => ({
       px: rand() * Math.PI * 2,
       py: rand() * Math.PI * 2,
       sx: 0.7 + rand() * 0.6,
       sy: 0.7 + rand() * 0.6,
     }));
   }, []);
+
+  const config = useMemo(() => {
+    if (activeMode === 'stack') {
+      const items = isMobile
+        ? STACK_CHIP_LIST.filter((c) => c.mobile)
+        : STACK_CHIP_LIST.slice(0, 20);
+      return {
+        mode: 'stack',
+        items,
+        repel: true,
+        clickable: false,
+        upright: true,
+        anchors: (bounds, titleRect, mob) =>
+          computeGridAnchors(items.length, bounds, titleRect, mob, 5, 3),
+        seed: 2026,
+      };
+    }
+
+    if (activeMode === 'certificates') {
+      const items = CHAPTER_CONTENT.certificates.items;
+      return {
+        mode: 'certificates',
+        items,
+        repel: false,
+        clickable: true,
+        upright: true,
+        anchors: (bounds, titleRect, mob) =>
+          computeGridAnchors(items.length, bounds, titleRect, mob, 2, 2),
+        seed: 3037,
+      };
+    }
+
+    if (activeMode === 'contact') {
+      return {
+        mode: 'contact',
+        items: CONTACT_ITEMS,
+        repel: false,
+        clickable: true,
+        upright: false,
+        anchors: (bounds, titleRect, mob) =>
+          computeContactAnchors(CONTACT_ITEMS, bounds, titleRect, mob),
+        seed: 4048,
+      };
+    }
+
+    return null;
+  }, [activeMode, isMobile]);
 
   useEffect(() => {
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -109,6 +265,10 @@ export default function FloatLayer() {
     syncHover();
     mq.addEventListener('change', syncHover);
 
+    const handleResizeViewport = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+
     const handleWindowPointerMove = (event) => {
       if (!canHoverRef.current) return;
       const now = performance.now();
@@ -116,8 +276,7 @@ export default function FloatLayer() {
       if (ptr.active && ptr.lastT > 0) {
         const dt = Math.max(0.004, (now - ptr.lastT) / 1000);
         const dist = Math.hypot(event.clientX - ptr.x, event.clientY - ptr.y);
-        const instSpeed = dist / dt;
-        ptr.speed = ptr.speed * 0.5 + instSpeed * 0.5;
+        ptr.speed = ptr.speed * 0.5 + (dist / dt) * 0.5;
       }
       ptr.x = event.clientX;
       ptr.y = event.clientY;
@@ -135,6 +294,7 @@ export default function FloatLayer() {
       pointerRef.current.down = false;
     };
 
+    window.addEventListener('resize', handleResizeViewport);
     window.addEventListener('pointermove', handleWindowPointerMove, {
       passive: true,
     });
@@ -151,6 +311,7 @@ export default function FloatLayer() {
 
     return () => {
       mq.removeEventListener('change', syncHover);
+      window.removeEventListener('resize', handleResizeViewport);
       window.removeEventListener('pointermove', handleWindowPointerMove);
       window.removeEventListener('pointerleave', handleWindowPointerLeave);
       window.removeEventListener('pointerdown', handleWindowPointerDown);
@@ -160,8 +321,8 @@ export default function FloatLayer() {
   }, []);
 
   useEffect(() => {
-    hoveredBubbleRef.current = null;
-    if (!activeMode) {
+    hoveredIndexRef.current = null;
+    if (!config) {
       setVisible(false);
       return undefined;
     }
@@ -174,7 +335,7 @@ export default function FloatLayer() {
 
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const isMobile = w < 640;
+    const mob = w < 640;
     const bounds = getPlayBounds(w, h);
     const engine = Matter.Engine.create({
       gravity: { x: 0, y: 0 },
@@ -183,38 +344,38 @@ export default function FloatLayer() {
     const walls = buildWalls(bounds);
     Matter.Composite.add(engine.world, walls);
 
-    const titleEl = document.querySelector(`[data-sea-label="${activeMode}"]`);
+    const titleEl = document.querySelector(`[data-sea-label="${config.mode}"]`);
     const titleRect = titleEl ? titleEl.getBoundingClientRect() : null;
     const titleBody = buildTitleObstacle(titleRect);
     if (titleBody) {
       Matter.Composite.add(engine.world, titleBody);
     }
 
-    const count =
-      activeMode === 'stack'
-        ? CHAPTER_CONTENT.stack.chips.length
-        : CONTACT_ITEMS.length;
-    const anchors = computeClusterAnchors(count, bounds, titleRect, isMobile);
-    const rand = mulberry32(activeMode === 'stack' ? 2026 : 4048);
+    const anchors = config.anchors(bounds, titleRect, mob);
+    const rand = mulberry32(config.seed);
     const items = [];
 
-    for (let i = 0; i < count; i += 1) {
+    for (let i = 0; i < config.items.length; i += 1) {
       const el = itemRefs.current[i];
       if (!el) continue;
 
-      const domW = el.offsetWidth || (activeMode === 'contact' ? 112 : 120);
-      const domH = el.offsetHeight || (activeMode === 'contact' ? 140 : 38);
-      const bodyW = activeMode === 'stack' ? domW + 8 : domW;
-      const bodyH = activeMode === 'stack' ? domH + 8 : domH;
+      const domW = el.offsetWidth || 120;
+      const domH = el.offsetHeight || 40;
+      const pad = config.mode === 'stack' || config.mode === 'certificates' ? 8 : 0;
+      const bodyW = domW + pad;
+      const bodyH = domH + pad;
       const halfW = bodyW / 2;
       const halfH = bodyH / 2;
-      const anchor = anchors[i];
+      const anchor = anchors[i] || {
+        x: (bounds.left + bounds.right) / 2,
+        y: (bounds.top + bounds.bottom) / 2,
+      };
 
-      const startX = anchor.x + (rand() * 2 - 1) * 16;
-      const startY = anchor.y + (rand() * 2 - 1) * 12;
+      const startX = anchor.x + (rand() * 2 - 1) * 10;
+      const startY = anchor.y + (rand() * 2 - 1) * 8;
 
       const body =
-        activeMode === 'contact'
+        config.mode === 'contact'
           ? Matter.Bodies.circle(startX, startY, domW / 2, {
               frictionAir: 0.02,
               restitution: 0.7,
@@ -229,8 +390,8 @@ export default function FloatLayer() {
             });
 
       Matter.Body.setVelocity(body, {
-        x: (rand() * 2 - 1) * 0.8,
-        y: (rand() * 2 - 1) * 0.8,
+        x: (rand() * 2 - 1) * 0.5,
+        y: (rand() * 2 - 1) * 0.5,
       });
 
       Matter.Composite.add(engine.world, body);
@@ -281,17 +442,17 @@ export default function FloatLayer() {
           const ph = phases[i % phases.length];
           const m = body.mass;
 
-          const springK = activeMode === 'contact' ? 0.000018 : 0.000022;
+          const springK = config.mode === 'stack' ? 0.000024 : 0.00002;
           const sx = (anchor.x - body.position.x) * springK * m;
           const sy = (anchor.y - body.position.y) * springK * m;
 
-          const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000022 * m;
-          const by = Math.cos(simTime * ph.sy + ph.py) * 0.000026 * m;
+          const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000018 * m;
+          const by = Math.cos(simTime * ph.sy + ph.py) * 0.00002 * m;
 
           let rx = 0;
           let ry = 0;
           if (
-            activeMode === 'stack' &&
+            config.repel &&
             canHoverRef.current &&
             ptr.active &&
             !ptr.down &&
@@ -317,7 +478,7 @@ export default function FloatLayer() {
             y: sy + by + ry,
           });
 
-          if (activeMode === 'stack') {
+          if (config.upright) {
             const nearestUpright = Math.round(body.angle / TWO_PI) * TWO_PI;
             const angleDiff = nearestUpright - body.angle;
             const linSpeed = Math.hypot(body.velocity.x, body.velocity.y);
@@ -329,7 +490,7 @@ export default function FloatLayer() {
             );
           }
 
-          if (activeMode === 'contact' && hoveredBubbleRef.current === i) {
+          if (config.clickable && hoveredIndexRef.current === i) {
             Matter.Body.setVelocity(body, {
               x: body.velocity.x * 0.85,
               y: body.velocity.y * 0.85,
@@ -344,7 +505,7 @@ export default function FloatLayer() {
         const { el, body, w: iw, h: ih } = items[i];
         const x = (body.position.x - iw / 2).toFixed(2);
         const y = (body.position.y - ih / 2).toFixed(2);
-        const angle = activeMode === 'contact' ? '0' : body.angle.toFixed(4);
+        const angle = config.upright ? body.angle.toFixed(4) : '0';
         el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}rad)`;
       }
     };
@@ -368,20 +529,19 @@ export default function FloatLayer() {
         Matter.Composite.remove(st.engine.world, st.titleBody);
         st.titleBody = null;
       }
-      const nextTitleEl = document.querySelector(`[data-sea-label="${activeMode}"]`);
-      const nextTitleRect = nextTitleEl ? nextTitleEl.getBoundingClientRect() : null;
+      const nextTitleEl = document.querySelector(
+        `[data-sea-label="${config.mode}"]`
+      );
+      const nextTitleRect = nextTitleEl
+        ? nextTitleEl.getBoundingClientRect()
+        : null;
       const nextTitleBody = buildTitleObstacle(nextTitleRect);
       if (nextTitleBody) {
         Matter.Composite.add(st.engine.world, nextTitleBody);
         st.titleBody = nextTitleBody;
       }
 
-      const nextAnchors = computeClusterAnchors(
-        st.items.length,
-        nextBounds,
-        nextTitleRect,
-        nw < 640
-      );
+      const nextAnchors = config.anchors(nextBounds, nextTitleRect, nw < 640);
       for (let i = 0; i < st.items.length; i += 1) {
         const item = st.items[i];
         item.anchor = nextAnchors[i] ?? item.anchor;
@@ -408,12 +568,12 @@ export default function FloatLayer() {
         activePointerId: null,
       };
     };
-  }, [activeMode, prefersReducedMotion, phases]);
+  }, [config, prefersReducedMotion, phases]);
 
   const handlePointerDown = (index, event) => {
     event.stopPropagation();
     const st = physicsRef.current;
-    if (!st.engine || prefersReducedMotion) return;
+    if (!st.engine || prefersReducedMotion || !config) return;
 
     const item = st.items[index];
     if (!item) return;
@@ -426,7 +586,7 @@ export default function FloatLayer() {
       st.dragConstraint = null;
     }
 
-    if (activeMode === 'stack') {
+    if (!config.clickable) {
       event.currentTarget.setPointerCapture?.(event.pointerId);
       const constraint = Matter.Constraint.create({
         pointA: pt,
@@ -453,7 +613,9 @@ export default function FloatLayer() {
 
   const handlePointerMove = (event) => {
     const st = physicsRef.current;
-    if (!st.engine || st.activePointerId !== event.pointerId || !st.dragMeta) return;
+    if (!st.engine || st.activePointerId !== event.pointerId || !st.dragMeta) {
+      return;
+    }
     event.stopPropagation();
 
     const pt = { x: event.clientX, y: event.clientY };
@@ -494,7 +656,7 @@ export default function FloatLayer() {
   const releaseDrag = (event) => {
     event.stopPropagation();
     const st = physicsRef.current;
-    if (!st.engine || st.activePointerId !== event.pointerId) {
+    if (!st.engine || st.activePointerId !== event.pointerId || !config) {
       return;
     }
 
@@ -508,7 +670,7 @@ export default function FloatLayer() {
       const item = st.items[meta.index];
       const elapsed = performance.now() - meta.startTime;
       meta.wasDrag = meta.moved || elapsed >= 350;
-      if (activeMode === 'stack') {
+      if (config.mode === 'stack') {
         pointerRef.current.repelPauseUntil = performance.now() + 800;
       }
       if (item && meta.wasDrag) {
@@ -520,7 +682,7 @@ export default function FloatLayer() {
     st.activePointerId = null;
   };
 
-  const handleBubbleClick = (event) => {
+  const handleLinkClick = (event) => {
     const meta = physicsRef.current.dragMeta;
     if (meta && meta.wasDrag) {
       event.preventDefault();
@@ -531,11 +693,9 @@ export default function FloatLayer() {
   const focusRing =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
-  const renderChipInner = (skill, i) => {
-    const isWideAccent = skill === 'AI-assisted workflows';
-    const dotColor = isWideAccent
-      ? '#EDEDED'
-      : CHIP_DOT_COLORS[i % CHIP_DOT_COLORS.length];
+  const renderChipInner = (chip) => {
+    const isWideAccent = chip.label === 'AI-assisted workflows';
+    const dotColor = GROUP_DOT_COLORS[chip.group] || '#7C5CFF';
 
     return (
       <div
@@ -558,29 +718,79 @@ export default function FloatLayer() {
           style={{ backgroundColor: dotColor }}
           className="h-1.5 w-1.5 shrink-0 rounded-full"
         />
-        <span className="whitespace-nowrap">{skill}</span>
+        <span className="whitespace-nowrap">{chip.label}</span>
+      </div>
+    );
+  };
+
+  const renderCertInner = (cert) => {
+    const isFeatured = cert.featured;
+    return (
+      <div
+        style={{
+          background: 'linear-gradient(160deg, #16161C 0%, #0F0F13 100%)',
+          boxShadow: isFeatured
+            ? 'inset 0 1px 0 rgba(124,92,255,0.35), 0 8px 22px rgba(0,0,0,0.4)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.35)',
+        }}
+        className={`flex flex-col justify-between rounded-[8px] border p-3 transition-transform duration-150 group-hover:scale-[1.06] ${
+          isFeatured
+            ? 'h-[105px] w-[200px] border-accent/70 group-hover:border-accent sm:h-[120px] sm:w-[238px]'
+            : 'h-[84px] w-[160px] border-white/10 group-hover:border-white/30 sm:h-[96px] sm:w-[190px]'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-1.5">
+          <span className="truncate font-mono text-[10px] text-muted sm:text-[11px]">
+            {cert.issuer}
+          </span>
+          <Award
+            className={`h-3.5 w-3.5 shrink-0 ${
+              isFeatured ? 'text-accent' : 'text-muted'
+            }`}
+            aria-hidden="true"
+          />
+        </div>
+        <p className="line-clamp-2 text-[12px] font-medium leading-snug text-text sm:text-[14px]">
+          {cert.title}
+        </p>
+        <p className="truncate font-mono text-[10px] text-muted sm:text-[11px]">
+          {cert.date}
+        </p>
       </div>
     );
   };
 
   const renderBubbleInner = (item) => {
     const Icon = item.icon;
+    const isPrimary = item.tier === 'primary';
     return (
-      <div className="flex flex-col items-center gap-2 transition-transform duration-150 group-hover:scale-[1.08]">
+      <div className="flex flex-col items-center gap-1.5 transition-transform duration-150 group-hover:scale-[1.08]">
         <div
           style={{
             background:
               'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18) 0%, #161622 55%, #0B0B11 100%)',
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.24), 0 0 28px ${item.glow}`,
+            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.24), 0 0 26px ${item.glow}`,
           }}
-          className="flex h-[88px] w-[88px] items-center justify-center rounded-full border border-white/20 transition-colors duration-150 group-hover:border-white/45 sm:h-[112px] sm:w-[112px]"
+          className={`flex items-center justify-center rounded-full border border-white/20 transition-colors duration-150 group-hover:border-white/45 ${
+            isPrimary
+              ? 'h-[76px] w-[76px] sm:h-[112px] sm:w-[112px]'
+              : 'h-[52px] w-[52px] sm:h-[72px] sm:w-[72px]'
+          }`}
         >
           <Icon
-            className="h-[36px] w-[36px] text-white sm:h-[44px] sm:w-[44px]"
+            className={`text-white ${
+              isPrimary
+                ? 'h-[30px] w-[30px] sm:h-[44px] sm:w-[44px]'
+                : 'h-[20px] w-[20px] sm:h-[28px] sm:w-[28px]'
+            }`}
             aria-hidden="true"
           />
         </div>
-        <span className="rounded-full border border-white/15 bg-[#111116]/90 px-3 py-0.5 font-sans text-[13px] font-medium text-text">
+        <span
+          className={`rounded-full border border-white/15 bg-[#111116]/90 px-2.5 py-0.5 font-sans text-[12px] font-medium text-text ${
+            isPrimary ? '' : 'hidden sm:inline-block'
+          }`}
+        >
           {item.label}
         </span>
       </div>
@@ -590,8 +800,13 @@ export default function FloatLayer() {
   return (
     <>
       <ul className="sr-only">
-        {CHAPTER_CONTENT.stack.chips.map((skill) => (
-          <li key={skill}>{skill}</li>
+        {STACK_CHIP_LIST.map((skill) => (
+          <li key={skill.label}>{skill.label}</li>
+        ))}
+        {CHAPTER_CONTENT.certificates.items.map((cert) => (
+          <li key={cert.id}>
+            {cert.title} — {cert.issuer} ({cert.date})
+          </li>
         ))}
         {CONTACT_ITEMS.map((item) => (
           <li key={item.id}>
@@ -607,102 +822,164 @@ export default function FloatLayer() {
         ))}
       </ul>
 
-      {activeMode === 'stack' && prefersReducedMotion && (
-        <div className="pointer-events-auto fixed inset-x-4 top-1/2 flex -translate-y-1/2 flex-wrap items-center justify-center gap-4">
-          {CHAPTER_CONTENT.stack.chips.map((skill, i) => (
-            <div key={skill} data-chip="" className="no-nav">
-              {renderChipInner(skill, i)}
-            </div>
-          ))}
+      {config?.mode === 'certificates' && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[74px] z-30 flex justify-center sm:bottom-[82px]">
+          <a
+            href={CHAPTER_CONTENT.certificates.folderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`no-nav pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-accent/50 bg-[#111116]/90 px-3.5 py-1.5 font-mono text-[11px] text-text transition-colors hover:border-accent hover:bg-accent/20 ${focusRing}`}
+          >
+            <FolderOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span>View all certificates</span>
+            <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
+          </a>
         </div>
       )}
 
-      {activeMode === 'stack' && !prefersReducedMotion && (
+      {config && prefersReducedMotion && (
+        <div className="pointer-events-auto fixed inset-x-4 top-1/2 flex -translate-y-1/2 flex-wrap items-center justify-center gap-3.5">
+          {config.mode === 'stack' &&
+            config.items.map((chip) => (
+              <div key={chip.label} data-chip="" className="no-nav">
+                {renderChipInner(chip)}
+              </div>
+            ))}
+
+          {config.mode === 'certificates' &&
+            config.items.map((cert) => (
+              <a
+                key={cert.id}
+                data-cert=""
+                href={CHAPTER_CONTENT.certificates.folderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`no-nav group rounded-[8px] ${focusRing}`}
+              >
+                {renderCertInner(cert)}
+              </a>
+            ))}
+
+          {config.mode === 'contact' &&
+            config.items.map((item) => (
+              <a
+                key={item.id}
+                data-bubble=""
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                download={item.download || undefined}
+                aria-label={item.label}
+                className={`no-nav group cursor-pointer rounded-2xl ${focusRing}`}
+              >
+                {renderBubbleInner(item)}
+              </a>
+            ))}
+        </div>
+      )}
+
+      {config && !prefersReducedMotion && (
         <div className="pointer-events-none fixed inset-0">
-          {CHAPTER_CONTENT.stack.chips.map((skill, i) => (
-            <div
-              key={skill}
-              ref={(el) => {
-                itemRefs.current[i] = el;
-              }}
-              data-chip=""
-              onPointerDown={(e) => handlePointerDown(i, e)}
-              onPointerMove={handlePointerMove}
-              onPointerUp={releaseDrag}
-              onPointerCancel={releaseDrag}
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-              style={{
-                touchAction: 'none',
-                transitionDelay: visible ? `${i * 40}ms` : '0ms',
-              }}
-              className={`no-nav pointer-events-auto absolute left-0 top-0 cursor-grab select-none transition-opacity duration-300 active:cursor-grabbing ${
-                visible ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              {renderChipInner(skill, i)}
-            </div>
-          ))}
-        </div>
-      )}
+          {config.mode === 'stack' &&
+            config.items.map((chip, i) => (
+              <div
+                key={chip.label}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                data-chip=""
+                onPointerDown={(e) => handlePointerDown(i, e)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={releaseDrag}
+                onPointerCancel={releaseDrag}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                style={{
+                  touchAction: 'none',
+                  transitionDelay: visible ? `${i * 30}ms` : '0ms',
+                }}
+                className={`no-nav pointer-events-auto absolute left-0 top-0 cursor-grab select-none transition-opacity duration-300 active:cursor-grabbing ${
+                  visible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                {renderChipInner(chip)}
+              </div>
+            ))}
 
-      {activeMode === 'contact' && prefersReducedMotion && (
-        <div className="pointer-events-auto fixed inset-x-4 top-1/2 flex -translate-y-1/2 flex-wrap items-center justify-center gap-5">
-          {CONTACT_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              data-bubble=""
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              download={item.download || undefined}
-              aria-label={item.label}
-              className={`no-nav group cursor-pointer rounded-2xl ${focusRing}`}
-            >
-              {renderBubbleInner(item)}
-            </a>
-          ))}
-        </div>
-      )}
+          {config.mode === 'certificates' &&
+            config.items.map((cert, i) => (
+              <a
+                key={cert.id}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                data-cert=""
+                href={CHAPTER_CONTENT.certificates.folderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${cert.title} — ${cert.issuer}`}
+                onPointerEnter={() => {
+                  hoveredIndexRef.current = i;
+                }}
+                onPointerLeave={() => {
+                  if (hoveredIndexRef.current === i) hoveredIndexRef.current = null;
+                }}
+                onPointerDown={(e) => handlePointerDown(i, e)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={releaseDrag}
+                onPointerCancel={releaseDrag}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                onClick={handleLinkClick}
+                style={{
+                  touchAction: 'none',
+                  transitionDelay: visible ? `${i * 40}ms` : '0ms',
+                }}
+                className={`no-nav group pointer-events-auto absolute left-0 top-0 cursor-pointer select-none rounded-[8px] transition-opacity duration-300 ${focusRing} ${
+                  visible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                {renderCertInner(cert)}
+              </a>
+            ))}
 
-      {activeMode === 'contact' && !prefersReducedMotion && (
-        <div className="pointer-events-none fixed inset-0">
-          {CONTACT_ITEMS.map((item, i) => (
-            <a
-              key={item.id}
-              ref={(el) => {
-                itemRefs.current[i] = el;
-              }}
-              data-bubble=""
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              download={item.download || undefined}
-              aria-label={item.label}
-              onPointerEnter={() => {
-                hoveredBubbleRef.current = i;
-              }}
-              onPointerLeave={() => {
-                if (hoveredBubbleRef.current === i) hoveredBubbleRef.current = null;
-              }}
-              onPointerDown={(e) => handlePointerDown(i, e)}
-              onPointerMove={handlePointerMove}
-              onPointerUp={releaseDrag}
-              onPointerCancel={releaseDrag}
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-              onClick={handleBubbleClick}
-              style={{
-                touchAction: 'none',
-                transitionDelay: visible ? `${i * 40}ms` : '0ms',
-              }}
-              className={`no-nav group pointer-events-auto absolute left-0 top-0 cursor-pointer select-none rounded-2xl transition-opacity duration-300 ${focusRing} ${
-                visible ? 'opacity-100' : 'opacity-0'
-              }`}
-            >
-              {renderBubbleInner(item)}
-            </a>
-          ))}
+          {config.mode === 'contact' &&
+            config.items.map((item, i) => (
+              <a
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                data-bubble=""
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                download={item.download || undefined}
+                aria-label={item.label}
+                onPointerEnter={() => {
+                  hoveredIndexRef.current = i;
+                }}
+                onPointerLeave={() => {
+                  if (hoveredIndexRef.current === i) hoveredIndexRef.current = null;
+                }}
+                onPointerDown={(e) => handlePointerDown(i, e)}
+                onPointerMove={handlePointerMove}
+                onPointerUp={releaseDrag}
+                onPointerCancel={releaseDrag}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                onClick={handleLinkClick}
+                style={{
+                  touchAction: 'none',
+                  transitionDelay: visible ? `${i * 35}ms` : '0ms',
+                }}
+                className={`no-nav group pointer-events-auto absolute left-0 top-0 cursor-pointer select-none rounded-2xl transition-opacity duration-300 ${focusRing} ${
+                  visible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                {renderBubbleInner(item)}
+              </a>
+            ))}
         </div>
       )}
     </>

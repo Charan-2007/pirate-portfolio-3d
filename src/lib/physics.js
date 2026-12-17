@@ -44,18 +44,24 @@ export function buildTitleObstacle(rect) {
   );
 }
 
-export function computeClusterAnchors(count, bounds, titleRect, isMobile) {
-  const clusterW = bounds.width * (isMobile ? 0.86 : 0.72);
-  const clusterH = bounds.height * (isMobile ? 0.62 : 0.56);
-  const cx = (bounds.left + bounds.right) / 2;
+export function computeGridAnchors(
+  count,
+  bounds,
+  titleRect,
+  isMobile,
+  colsDesktop = 4,
+  colsMobile = 2
+) {
+  const clusterW = bounds.width * (isMobile ? 0.9 : 0.78);
   const minTopY = titleRect
-    ? Math.max(bounds.top + 36, titleRect.bottom + 42)
+    ? Math.max(bounds.top + 32, titleRect.bottom + 36)
     : bounds.top + 48;
-  const maxBotY = bounds.bottom - 44;
-  const spanY = Math.max(100, Math.min(clusterH, maxBotY - minTopY));
+  const maxBotY = bounds.bottom - 38;
+  const spanY = Math.max(120, Math.min(bounds.height * 0.64, maxBotY - minTopY));
   const cy = minTopY + spanY * 0.5;
+  const cx = (bounds.left + bounds.right) / 2;
 
-  const cols = isMobile ? 2 : count <= 4 ? 4 : 3;
+  const cols = isMobile ? colsMobile : Math.min(count, colsDesktop);
   const rows = Math.ceil(count / cols);
   const anchors = [];
 
@@ -65,12 +71,54 @@ export function computeClusterAnchors(count, bounds, titleRect, isMobile) {
     const nx = cols === 1 ? 0 : (col / (cols - 1)) * 2 - 1;
     const ny = rows === 1 ? 0 : (row / (rows - 1)) * 2 - 1;
 
-    const ax = cx + nx * (clusterW * 0.38);
-    const ay = cy + ny * (spanY * 0.38);
+    const ax = cx + nx * (clusterW * 0.42);
+    const ay = cy + ny * (spanY * 0.4);
     anchors.push({
-      x: Math.min(Math.max(bounds.left + 72, ax), bounds.right - 72),
+      x: Math.min(Math.max(bounds.left + 64, ax), bounds.right - 64),
       y: Math.min(Math.max(minTopY, ay), maxBotY),
     });
+  }
+
+  return anchors;
+}
+
+export function computeContactAnchors(items, bounds, titleRect, isMobile) {
+  const primaryIndices = [];
+  const secondaryIndices = [];
+  items.forEach((it, idx) => {
+    if (it.tier === 'primary') primaryIndices.push(idx);
+    else secondaryIndices.push(idx);
+  });
+
+  const minTopY = titleRect
+    ? Math.max(bounds.top + 44, titleRect.bottom + 46)
+    : bounds.top + 56;
+  const maxBotY = bounds.bottom - 48;
+  const spanY = Math.max(160, maxBotY - minTopY);
+  const cx = (bounds.left + bounds.right) / 2;
+  const clusterW = bounds.width * (isMobile ? 0.9 : 0.78);
+
+  const anchors = new Array(items.length);
+
+  const placeRow = (indices, yPos, spreadFactor) => {
+    const n = indices.length;
+    for (let k = 0; k < n; k += 1) {
+      const nx = n === 1 ? 0 : (k / (n - 1)) * 2 - 1;
+      const ax = cx + nx * (clusterW * 0.42 * spreadFactor);
+      anchors[indices[k]] = {
+        x: Math.min(Math.max(bounds.left + 58, ax), bounds.right - 58),
+        y: Math.min(Math.max(minTopY + 12, yPos), maxBotY - 12),
+      };
+    }
+  };
+
+  if (isMobile) {
+    placeRow(primaryIndices.slice(0, 3), minTopY + spanY * 0.16, 0.92);
+    placeRow(primaryIndices.slice(3), minTopY + spanY * 0.48, 0.72);
+    placeRow(secondaryIndices, minTopY + spanY * 0.84, 0.96);
+  } else {
+    placeRow(primaryIndices, minTopY + spanY * 0.28, 0.92);
+    placeRow(secondaryIndices, minTopY + spanY * 0.78, 0.86);
   }
 
   return anchors;
@@ -90,7 +138,7 @@ export function clampBodyToBounds(body, bounds, halfW, halfH) {
   }
 }
 
-export function computeFlickVelocity(history, multiplier = 1.4, maxSpeed = 26) {
+export function computeFlickVelocity(history, multiplier = 1.8, maxSpeed = 32) {
   if (!history || history.length < 2) return { x: 0, y: 0 };
   const latest = history[history.length - 1];
   const cutoff = latest.t - 80;
