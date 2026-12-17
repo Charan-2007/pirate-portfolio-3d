@@ -45,15 +45,17 @@ export function buildTitleObstacle(rect) {
 }
 
 export function computeClusterAnchors(count, bounds, titleRect, isMobile) {
-  const clusterW = bounds.width * 0.56;
-  const clusterH = bounds.height * 0.42;
+  const clusterW = bounds.width * (isMobile ? 0.86 : 0.72);
+  const clusterH = bounds.height * (isMobile ? 0.62 : 0.56);
   const cx = (bounds.left + bounds.right) / 2;
-  const cy =
-    titleRect && titleRect.bottom < bounds.bottom - 120
-      ? Math.max((bounds.top + bounds.bottom) / 2 + 24, titleRect.bottom + clusterH * 0.48)
-      : (bounds.top + bounds.bottom) / 2;
+  const minTopY = titleRect
+    ? Math.max(bounds.top + 36, titleRect.bottom + 42)
+    : bounds.top + 48;
+  const maxBotY = bounds.bottom - 44;
+  const spanY = Math.max(100, Math.min(clusterH, maxBotY - minTopY));
+  const cy = minTopY + spanY * 0.5;
 
-  const cols = isMobile ? (count <= 4 ? 2 : 2) : count <= 4 ? 4 : 3;
+  const cols = isMobile ? 2 : count <= 4 ? 4 : 3;
   const rows = Math.ceil(count / cols);
   const anchors = [];
 
@@ -62,14 +64,12 @@ export function computeClusterAnchors(count, bounds, titleRect, isMobile) {
     const row = Math.floor(i / cols);
     const nx = cols === 1 ? 0 : (col / (cols - 1)) * 2 - 1;
     const ny = rows === 1 ? 0 : (row / (rows - 1)) * 2 - 1;
-    const jitterX = ((i % 3) - 1) * (isMobile ? 8 : 18);
-    const jitterY = ((i % 2) * 2 - 1) * (isMobile ? 6 : 12);
 
-    const ax = cx + nx * (clusterW * 0.36) + jitterX;
-    const ay = cy + ny * (clusterH * 0.34) + jitterY;
+    const ax = cx + nx * (clusterW * 0.38);
+    const ay = cy + ny * (spanY * 0.38);
     anchors.push({
-      x: Math.min(Math.max(bounds.left + 64, ax), bounds.right - 64),
-      y: Math.min(Math.max(bounds.top + 48, ay), bounds.bottom - 48),
+      x: Math.min(Math.max(bounds.left + 72, ax), bounds.right - 72),
+      y: Math.min(Math.max(minTopY, ay), maxBotY),
     });
   }
 

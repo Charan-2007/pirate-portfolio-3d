@@ -163,14 +163,11 @@ export default function World() {
     }
 
     const distance = Math.abs(target - fromIndex);
-    const totalDuration = Math.min(
-      3.2,
-      Math.max(3.0, 3.0 + 0.1 * Math.max(0, distance - 1))
-    );
-    const camDelay = 0.12;
-    const camDuration = totalDuration;
+    const totalDuration = 1.8 + 0.5 * Math.max(0, distance - 1);
+    const camDelay = 0.1;
+    const camDuration = Math.max(0.8, totalDuration - camDelay);
     const camHalf = camDuration * 0.5;
-    const dipZoom = baseZoom * 0.86;
+    const dipZoom = baseZoom * 0.88;
 
     const p0 = boatRef.current
       ? {
@@ -282,7 +279,7 @@ export default function World() {
             autoRotate: false,
           },
           duration: totalDuration,
-          ease: 'sine.inOut',
+          ease: 'power2.inOut',
           onUpdate: () => {
             if (!boatRef.current) return;
             const curX = Number(gsap.getProperty(boatRef.current, 'x'));

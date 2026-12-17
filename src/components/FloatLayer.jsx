@@ -24,8 +24,7 @@ const CONTACT_ITEMS = [
     icon: Mail,
     external: false,
     download: false,
-    glow: 'rgba(124, 92, 255, 0.3)',
-    dot: '#7C5CFF',
+    glow: 'rgba(124, 92, 255, 0.34)',
   },
   {
     id: 'github',
@@ -34,8 +33,7 @@ const CONTACT_ITEMS = [
     icon: Github,
     external: true,
     download: false,
-    glow: 'rgba(255, 255, 255, 0.2)',
-    dot: '#EDEDED',
+    glow: 'rgba(255, 255, 255, 0.22)',
   },
   {
     id: 'linkedin',
@@ -44,8 +42,7 @@ const CONTACT_ITEMS = [
     icon: Linkedin,
     external: true,
     download: false,
-    glow: 'rgba(59, 130, 246, 0.3)',
-    dot: '#3B82F6',
+    glow: 'rgba(59, 130, 246, 0.34)',
   },
   {
     id: 'resume',
@@ -54,14 +51,12 @@ const CONTACT_ITEMS = [
     icon: Download,
     external: false,
     download: true,
-    glow: 'rgba(63, 184, 175, 0.3)',
-    dot: '#3FB8AF',
+    glow: 'rgba(63, 184, 175, 0.34)',
   },
 ];
 
-const ACCENT_CHIP_INDICES = new Set([0, 3, 8]);
-const CHIP_DOT_COLORS = ['#7C5CFF', '#3FB8AF', '#E2684A', '#5BAF7A'];
-const REPEL_RADIUS = 130;
+const CHIP_DOT_COLORS = ['#7C5CFF', '#3FB8AF', '#E2684A', '#E8D9B0', '#5BAF7A'];
+const REPEL_RADIUS = 90;
 
 export default function FloatLayer() {
   const { settled, target, locked } = useChapter();
@@ -73,7 +68,16 @@ export default function FloatLayer() {
 
   const [visible, setVisible] = useState(false);
   const itemRefs = useRef([]);
-  const pointerRef = useRef({ x: 0, y: 0, active: false, down: false });
+  const pointerRef = useRef({
+    x: 0,
+    y: 0,
+    speed: 0,
+    lastT: 0,
+    active: false,
+    down: false,
+    repelPauseUntil: 0,
+  });
+  const hoveredBubbleRef = useRef(null);
   const canHoverRef = useRef(false);
   const physicsRef = useRef({
     engine: null,
@@ -107,12 +111,22 @@ export default function FloatLayer() {
 
     const handleWindowPointerMove = (event) => {
       if (!canHoverRef.current) return;
-      pointerRef.current.x = event.clientX;
-      pointerRef.current.y = event.clientY;
-      pointerRef.current.active = true;
+      const now = performance.now();
+      const ptr = pointerRef.current;
+      if (ptr.active && ptr.lastT > 0) {
+        const dt = Math.max(0.004, (now - ptr.lastT) / 1000);
+        const dist = Math.hypot(event.clientX - ptr.x, event.clientY - ptr.y);
+        const instSpeed = dist / dt;
+        ptr.speed = ptr.speed * 0.5 + instSpeed * 0.5;
+      }
+      ptr.x = event.clientX;
+      ptr.y = event.clientY;
+      ptr.lastT = now;
+      ptr.active = true;
     };
     const handleWindowPointerLeave = () => {
       pointerRef.current.active = false;
+      pointerRef.current.speed = 0;
     };
     const handleWindowPointerDown = () => {
       pointerRef.current.down = true;
@@ -146,6 +160,7 @@ export default function FloatLayer() {
   }, []);
 
   useEffect(() => {
+    hoveredBubbleRef.current = null;
     if (!activeMode) {
       setVisible(false);
       return undefined;
@@ -187,40 +202,43 @@ export default function FloatLayer() {
       const el = itemRefs.current[i];
       if (!el) continue;
 
-      const itemW = el.offsetWidth || (activeMode === 'contact' ? 112 : 120);
-      const itemH = el.offsetHeight || (activeMode === 'contact' ? 112 : 44);
-      const halfW = itemW / 2;
-      const halfH = itemH / 2;
+      const domW = el.offsetWidth || (activeMode === 'contact' ? 112 : 120);
+      const domH = el.offsetHeight || (activeMode === 'contact' ? 140 : 38);
+      const bodyW = activeMode === 'stack' ? domW + 8 : domW;
+      const bodyH = activeMode === 'stack' ? domH + 8 : domH;
+      const halfW = bodyW / 2;
+      const halfH = bodyH / 2;
       const anchor = anchors[i];
 
-      const startX = anchor.x + (rand() * 2 - 1) * 28;
-      const startY = anchor.y + (rand() * 2 - 1) * 20;
+      const startX = anchor.x + (rand() * 2 - 1) * 16;
+      const startY = anchor.y + (rand() * 2 - 1) * 12;
 
       const body =
         activeMode === 'contact'
-          ? Matter.Bodies.circle(startX, startY, halfW, {
+          ? Matter.Bodies.circle(startX, startY, domW / 2, {
               frictionAir: 0.02,
               restitution: 0.7,
               density: 0.002,
+              inertia: Infinity,
             })
-          : Matter.Bodies.rectangle(startX, startY, itemW, itemH, {
-              chamfer: { radius: 10 },
+          : Matter.Bodies.rectangle(startX, startY, bodyW, bodyH, {
+              chamfer: { radius: 6 },
               frictionAir: 0.02,
               restitution: 0.7,
               density: 0.002,
             });
 
       Matter.Body.setVelocity(body, {
-        x: (rand() * 2 - 1) * 1.2,
-        y: (rand() * 2 - 1) * 1.2,
+        x: (rand() * 2 - 1) * 0.8,
+        y: (rand() * 2 - 1) * 0.8,
       });
 
       Matter.Composite.add(engine.world, body);
       items.push({
         el,
         body,
-        w: itemW,
-        h: itemH,
+        w: domW,
+        h: domH,
         halfW,
         halfH,
         anchor,
@@ -242,15 +260,20 @@ export default function FloatLayer() {
     let simTime = 0;
     let accumulator = 0;
     const FIXED_STEP = 1000 / 60;
+    const TWO_PI = Math.PI * 2;
 
     const tick = (_time, deltaRatio) => {
       const dtMs = Math.min(50, Math.max(4, deltaRatio || FIXED_STEP));
       accumulator += dtMs;
       simTime += dtMs * 0.001;
 
+      const now = performance.now();
       const ptr = pointerRef.current;
       const st = physicsRef.current;
       const isDragging = st.dragConstraint !== null;
+      if (now - ptr.lastT > 80) {
+        ptr.speed *= 0.8;
+      }
 
       while (accumulator >= FIXED_STEP) {
         for (let i = 0; i < items.length; i += 1) {
@@ -258,31 +281,34 @@ export default function FloatLayer() {
           const ph = phases[i % phases.length];
           const m = body.mass;
 
-          // Gentle anchor spring so cluster holds without preventing throws
-          const sx = (anchor.x - body.position.x) * 0.000008 * m;
-          const sy = (anchor.y - body.position.y) * 0.000008 * m;
+          const springK = activeMode === 'contact' ? 0.000018 : 0.000022;
+          const sx = (anchor.x - body.position.x) * springK * m;
+          const sy = (anchor.y - body.position.y) * springK * m;
 
-          // Subtle buoyancy bob
-          const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000025 * m;
-          const by = Math.cos(simTime * ph.sy + ph.py) * 0.00003 * m;
+          const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000022 * m;
+          const by = Math.cos(simTime * ph.sy + ph.py) * 0.000026 * m;
 
           let rx = 0;
           let ry = 0;
-          if (canHoverRef.current && ptr.active && !ptr.down && !isDragging) {
+          if (
+            activeMode === 'stack' &&
+            canHoverRef.current &&
+            ptr.active &&
+            !ptr.down &&
+            !isDragging &&
+            now >= ptr.repelPauseUntil &&
+            now - ptr.lastT < 180
+          ) {
             const dx = body.position.x - ptr.x;
             const dy = body.position.y - ptr.y;
             const distSq = dx * dx + dy * dy;
-            if (distSq < REPEL_RADIUS * REPEL_RADIUS) {
-              if (distSq > 1) {
-                const dist = Math.sqrt(distSq);
-                const strength = (1 - dist / REPEL_RADIUS) * 0.065 * m;
-                rx = (dx / dist) * strength;
-                ry = (dy / dist) * strength;
-              } else {
-                const fallbackAngle = i * 1.3 + 0.4;
-                rx = Math.cos(fallbackAngle) * 0.065 * m;
-                ry = (dy >= 0 ? 1 : -1) * Math.sin(fallbackAngle) * 0.065 * m;
-              }
+            if (distSq < REPEL_RADIUS * REPEL_RADIUS && distSq > 0.5) {
+              const dist = Math.sqrt(distSq);
+              const speedScale = ptr.speed < 80 ? 0.25 : 1;
+              const strength =
+                (1 - dist / REPEL_RADIUS) * 0.028 * speedScale * m;
+              rx = (dx / dist) * strength;
+              ry = (dy / dist) * strength;
             }
           }
 
@@ -290,6 +316,25 @@ export default function FloatLayer() {
             x: sx + bx + rx,
             y: sy + by + ry,
           });
+
+          if (activeMode === 'stack') {
+            const nearestUpright = Math.round(body.angle / TWO_PI) * TWO_PI;
+            const angleDiff = nearestUpright - body.angle;
+            const linSpeed = Math.hypot(body.velocity.x, body.velocity.y);
+            const slowBoost = 1 / (1 + linSpeed * 0.25);
+            const torque = angleDiff * (0.015 + 0.05 * slowBoost);
+            Matter.Body.setAngularVelocity(
+              body,
+              body.angularVelocity * 0.88 + torque
+            );
+          }
+
+          if (activeMode === 'contact' && hoveredBubbleRef.current === i) {
+            Matter.Body.setVelocity(body, {
+              x: body.velocity.x * 0.85,
+              y: body.velocity.y * 0.85,
+            });
+          }
         }
         Matter.Engine.update(engine, FIXED_STEP);
         accumulator -= FIXED_STEP;
@@ -299,7 +344,7 @@ export default function FloatLayer() {
         const { el, body, w: iw, h: ih } = items[i];
         const x = (body.position.x - iw / 2).toFixed(2);
         const y = (body.position.y - ih / 2).toFixed(2);
-        const angle = body.angle.toFixed(4);
+        const angle = activeMode === 'contact' ? '0' : body.angle.toFixed(4);
         el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}rad)`;
       }
     };
@@ -462,20 +507,13 @@ export default function FloatLayer() {
     if (meta) {
       const item = st.items[meta.index];
       const elapsed = performance.now() - meta.startTime;
-      meta.wasDrag = meta.moved || elapsed >= 300;
-      if (item) {
-        if (meta.moved) {
-          const vel = computeFlickVelocity(meta.history, 1.4, 28);
-          Matter.Body.setVelocity(item.body, vel);
-        } else if (activeMode === 'stack') {
-          const dx = item.body.position.x - event.clientX;
-          const dy = item.body.position.y - event.clientY;
-          const mag = Math.hypot(dx, dy) || 1;
-          Matter.Body.setVelocity(item.body, {
-            x: (dx / mag) * 5,
-            y: (dy / mag) * 5,
-          });
-        }
+      meta.wasDrag = meta.moved || elapsed >= 350;
+      if (activeMode === 'stack') {
+        pointerRef.current.repelPauseUntil = performance.now() + 800;
+      }
+      if (item && meta.wasDrag) {
+        const vel = computeFlickVelocity(meta.history, 1.8, 32);
+        Matter.Body.setVelocity(item.body, vel);
       }
     }
 
@@ -494,31 +532,31 @@ export default function FloatLayer() {
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg';
 
   const renderChipInner = (skill, i) => {
-    const isAccent = ACCENT_CHIP_INDICES.has(i);
-    const dotColor = isAccent
+    const isWideAccent = skill === 'AI-assisted workflows';
+    const dotColor = isWideAccent
       ? '#EDEDED'
       : CHIP_DOT_COLORS[i % CHIP_DOT_COLORS.length];
 
     return (
       <div
         style={{
-          background: isAccent
+          background: isWideAccent
             ? 'linear-gradient(145deg, #7C5CFF 0%, #5B3FD6 100%)'
-            : 'linear-gradient(145deg, #1c1c26 0%, #111114 100%)',
-          boxShadow: isAccent
-            ? 'inset 0 1px 0 rgba(255,255,255,0.28), 0 0 22px rgba(124,92,255,0.28)'
-            : 'inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(124,92,255,0.18)',
+            : 'linear-gradient(180deg, #131316 0%, #1B1B20 100%)',
+          boxShadow: isWideAccent
+            ? 'inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.35)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.35)',
         }}
-        className={`flex h-[40px] items-center gap-2.5 rounded-xl border px-4 font-sans text-[14px] font-medium tracking-tight transition-transform duration-150 hover:scale-[1.06] sm:h-[44px] ${
-          isAccent
-            ? 'border-white/25 text-white'
-            : 'border-white/15 text-text hover:border-white/30'
+        className={`ic-chip flex h-[34px] items-center gap-2 rounded-[6px] border px-[18px] font-mono text-[12px] tracking-[0.02em] text-[#EDEDED] transition-transform duration-150 hover:scale-[1.06] sm:h-[38px] ${
+          isWideAccent
+            ? 'border-white/25'
+            : 'border-white/10 hover:border-white/25'
         }`}
       >
         <span
           aria-hidden="true"
           style={{ backgroundColor: dotColor }}
-          className="h-2 w-2 shrink-0 rounded-full"
+          className="h-1.5 w-1.5 shrink-0 rounded-full"
         />
         <span className="whitespace-nowrap">{skill}</span>
       </div>
@@ -528,14 +566,14 @@ export default function FloatLayer() {
   const renderBubbleInner = (item) => {
     const Icon = item.icon;
     return (
-      <div className="flex flex-col items-center gap-2 transition-transform duration-150 hover:scale-[1.06]">
+      <div className="flex flex-col items-center gap-2 transition-transform duration-150 group-hover:scale-[1.08]">
         <div
           style={{
             background:
               'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18) 0%, #161622 55%, #0B0B11 100%)',
             boxShadow: `inset 0 1px 0 rgba(255,255,255,0.24), 0 0 28px ${item.glow}`,
           }}
-          className="flex h-[88px] w-[88px] items-center justify-center rounded-full border border-white/20 sm:h-[112px] sm:w-[112px]"
+          className="flex h-[88px] w-[88px] items-center justify-center rounded-full border border-white/20 transition-colors duration-150 group-hover:border-white/45 sm:h-[112px] sm:w-[112px]"
         >
           <Icon
             className="h-[36px] w-[36px] text-white sm:h-[44px] sm:w-[44px]"
@@ -570,7 +608,7 @@ export default function FloatLayer() {
       </ul>
 
       {activeMode === 'stack' && prefersReducedMotion && (
-        <div className="pointer-events-auto fixed inset-x-4 top-1/2 flex -translate-y-1/2 flex-wrap items-center justify-center gap-3">
+        <div className="pointer-events-auto fixed inset-x-4 top-1/2 flex -translate-y-1/2 flex-wrap items-center justify-center gap-4">
           {CHAPTER_CONTENT.stack.chips.map((skill, i) => (
             <div key={skill} data-chip="" className="no-nav">
               {renderChipInner(skill, i)}
@@ -619,7 +657,7 @@ export default function FloatLayer() {
               rel={item.external ? 'noopener noreferrer' : undefined}
               download={item.download || undefined}
               aria-label={item.label}
-              className={`no-nav rounded-2xl ${focusRing}`}
+              className={`no-nav group cursor-pointer rounded-2xl ${focusRing}`}
             >
               {renderBubbleInner(item)}
             </a>
@@ -641,6 +679,12 @@ export default function FloatLayer() {
               rel={item.external ? 'noopener noreferrer' : undefined}
               download={item.download || undefined}
               aria-label={item.label}
+              onPointerEnter={() => {
+                hoveredBubbleRef.current = i;
+              }}
+              onPointerLeave={() => {
+                if (hoveredBubbleRef.current === i) hoveredBubbleRef.current = null;
+              }}
               onPointerDown={(e) => handlePointerDown(i, e)}
               onPointerMove={handlePointerMove}
               onPointerUp={releaseDrag}
@@ -652,7 +696,7 @@ export default function FloatLayer() {
                 touchAction: 'none',
                 transitionDelay: visible ? `${i * 40}ms` : '0ms',
               }}
-              className={`no-nav pointer-events-auto absolute left-0 top-0 cursor-grab select-none rounded-2xl transition-opacity duration-300 active:cursor-grabbing ${focusRing} ${
+              className={`no-nav group pointer-events-auto absolute left-0 top-0 cursor-pointer select-none rounded-2xl transition-opacity duration-300 ${focusRing} ${
                 visible ? 'opacity-100' : 'opacity-0'
               }`}
             >

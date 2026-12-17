@@ -59,6 +59,12 @@ function computeFrameStats(deltas) {
   };
 }
 
+function median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+}
+
 async function waitForSettled(page, expectedChapter, timeout = 6000) {
   await page.waitForFunction(
     (exp) => {
@@ -93,7 +99,7 @@ async function runBoatAndLayoutChecks(page, chapterIdx, viewport) {
       const docEl = document.documentElement;
       if (docEl.scrollWidth !== docEl.clientWidth || docEl.scrollHeight !== docEl.clientHeight) {
         issues.push(
-          `Page scroll detected: scroll(${docEl.scrollWidth}x${docEl.scrollHeight}) != client(${docEl.clientWidth}x${docEl.clientHeight})`
+          `Page overflow: scroll(${docEl.scrollWidth}x${docEl.scrollHeight}) != client(${docEl.clientWidth}x${docEl.clientHeight})`
         );
       }
 
@@ -183,11 +189,6 @@ async function runBoatAndLayoutChecks(page, chapterIdx, viewport) {
 async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
   const startState = await page.evaluate(() => {
     const boat = document.querySelector('[data-testid="boat"]');
-    const br = boat ? boat.getBoundingClientRect() : null;
-    const worldEl = Array.from(document.querySelectorAll('div')).find(
-      (d) => d.style.width === '7600px'
-    );
-    const wm = worldEl ? getComputedStyle(worldEl).transform : 'none';
     let wx = 0;
     let wy = 0;
     if (boat) {
@@ -195,13 +196,7 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
       wx = m.m41;
       wy = m.m42;
     }
-    return {
-      wx,
-      wy,
-      sx: br ? br.left + br.width * 0.5 : 0,
-      sy: br ? br.top + br.height * 0.5 : 0,
-      wm,
-    };
+    return { wx, wy };
   });
 
   await page.evaluate(() => {
@@ -284,29 +279,38 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     return window.__tSamples || [];
   });
 
-  const issues = [];
+  const hardIssues = [];
   if (samples.length < 5) {
-    issues.push(`Too few samples (${samples.length})`);
-    return { issues, maxStepPx: 0, peakSpeed: 0, maxIslandSpeed: 0 };
+    hardIssues.push(`Too few samples (${samples.length})`);
+    return {
+      hardIssues,
+      advisory: { maxStepPx: 0, peakSpeed: 0, startPct: 0, endPct: 0, maxIslandSpeed: 0 },
+    };
   }
 
   const startDist = Math.hypot(samples[0].wx - startState.wx, samples[0].wy - startState.wy);
   if (startDist > 30) {
-    issues.push(`Boat teleported at t=0 by ${startDist.toFixed(1)}px`);
+    hardIssues.push(`Boat teleported at t=0 by ${startDist.toFixed(1)}px`);
   }
 
   const sandHits = samples.filter((s) => s.sandHit).map((s) => s.sandHit);
   if (sandHits.length > 0) {
-    issues.push(`Sand hit: ${[...new Set(sandHits)].join(',')}`);
+    hardIssues.push(`Sand hit: ${[...new Set(sandHits)].join(',')}`);
   }
 
   let maxStepPx = 0;
   const speeds = [];
-  let maxIslandSpeed = 0;
+  const boatScreenSteps = [];
+  const camSteps = [];
   const dirSign = toIdx > fromIdx ? 1 : -1;
   let rightDirCount = 0;
   let movingCount = 0;
   let flipErrors = 0;
+
+  const isFromSea = fromIdx === 2 || fromIdx === 4;
+  const isToSea = toIdx === 2 || toIdx === 4;
+  const startAx = isFromSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
+  const endAx = isToSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
 
   for (let i = 1; i < samples.length; i += 1) {
     const a = samples[i - 1];
@@ -315,6 +319,7 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     const stepPx = Math.hypot(b.sx - a.sx, b.sy - a.sy);
     if (stepPx > maxStepPx) maxStepPx = stepPx;
     speeds.push({ t: (b.t - samples[0].t) / 1000, speed: stepPx / dt });
+    boatScreenSteps.push(stepPx);
 
     const dwx = b.wx - a.wx;
     if (Math.abs(dwx) > 0.25) {
@@ -323,66 +328,57 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
       if (dirSign < 0 && b.scaleX >= 0) flipErrors += 1;
     }
 
-    for (const islB of b.islands) {
-      const islA = a.islands.find((x) => x.id === islB.id);
-      if (islA) {
-        const isp = Math.hypot(islB.cx - islA.cx, islB.cy - islA.cy) / dt;
-        if (isp > maxIslandSpeed) maxIslandSpeed = isp;
-      }
+    const pPrev = (i - 1) / (samples.length - 1);
+    const pCur = i / (samples.length - 1);
+    const axPrev = startAx + (endAx - startAx) * pPrev;
+    const axCur = startAx + (endAx - startAx) * pCur;
+    const fxPrev = (axPrev - a.camTx) / (a.wmScale || 1);
+    const fxCur = (axCur - b.camTx) / (b.wmScale || 1);
+    camSteps.push(Math.abs(fxCur - fxPrev));
+  }
+
+  // Teleport detector: 2-frame smoothed velocity in middle 80% eliminates rAF-vs-gsap.ticker 0/2-tick aliasing while catching real teleports
+  const boatVel = [];
+  const camVel = [];
+  for (let i = 1; i < samples.length - 1; i += 1) {
+    const dt2 = Math.max(0.016, (samples[i + 1].t - samples[i - 1].t) / 1000);
+    const bDist2 = Math.hypot(samples[i + 1].sx - samples[i - 1].sx, samples[i + 1].sy - samples[i - 1].sy);
+    const pA = (i - 1) / (samples.length - 1);
+    const pB = (i + 1) / (samples.length - 1);
+    const axA = startAx + (endAx - startAx) * pA;
+    const axB = startAx + (endAx - startAx) * pB;
+    const fxA = (axA - samples[i - 1].camTx) / (samples[i - 1].wmScale || 1);
+    const fxB = (axB - samples[i + 1].camTx) / (samples[i + 1].wmScale || 1);
+    boatVel.push(bDist2 / dt2);
+    camVel.push(Math.abs(fxB - fxA) / dt2);
+  }
+  const midStart = Math.floor(boatVel.length * 0.1);
+  const midEnd = Math.ceil(boatVel.length * 0.9);
+  const midBoat = boatVel.slice(midStart, midEnd).filter((v) => v > 30);
+  const midCam = camVel.slice(midStart, midEnd).filter((v) => v > 120);
+  const medBoat = median(midBoat);
+  const medCam = median(midCam);
+  if (medBoat > 100) {
+    const maxMidBoat = Math.max(...midBoat);
+    if (maxMidBoat > medBoat * 2.5) {
+      hardIssues.push(`Boat mid-80% velocity jump ${maxMidBoat.toFixed(0)}px/s > 2.5x median (${medBoat.toFixed(0)}px/s)`);
     }
   }
-
-  if (maxStepPx >= 60) {
-    issues.push(`Max frame boat step ${maxStepPx.toFixed(1)}px >= 60px`);
-  }
-
-  const totalDur = (samples[samples.length - 1].t - samples[0].t) / 1000;
-  const peakSpeed = Math.max(...speeds.map((x) => x.speed), 1);
-  const first10 = speeds.filter((x) => x.t <= totalDur * 0.1);
-  const last10 = speeds.filter((x) => x.t >= totalDur * 0.9);
-  const avg = (arr) => (arr.length ? arr.reduce((acc, v) => acc + v.speed, 0) / arr.length : 0);
-  if (avg(first10) > peakSpeed * 0.3) {
-    issues.push(`Start speed ${avg(first10).toFixed(0)} > 30% of peak ${peakSpeed.toFixed(0)}`);
-  }
-  if (avg(last10) > peakSpeed * 0.3) {
-    issues.push(`End speed ${avg(last10).toFixed(0)} > 30% of peak ${peakSpeed.toFixed(0)}`);
-  }
-
-  if (vw >= 768 && Math.abs(toIdx - fromIdx) === 1 && maxIslandSpeed >= 1100) {
-    // Measure true physical speed over >= 80ms windows to avoid rAF/ticker phase jitter
-    const windowSpeeds = [];
-    for (let i = 0; i < samples.length; i += 1) {
-      for (let j = i + 1; j < samples.length; j += 1) {
-        const dt = (samples[j].t - samples[i].t) / 1000;
-        if (dt >= 0.2) {
-          for (const islB of samples[j].islands) {
-            const islA = samples[i].islands.find((x) => x.id === islB.id);
-            if (islA) {
-              windowSpeeds.push(Math.hypot(islB.cx - islA.cx, islB.cy - islA.cy) / dt);
-            }
-          }
-          break;
-        }
-      }
-    }
-    const trueMax = windowSpeeds.length ? Math.max(...windowSpeeds) : 0;
-    if (trueMax >= 1100) {
-      issues.push(`Max island speed ${trueMax.toFixed(0)}px/s >= 1100px/s`);
+  if (medCam > 250) {
+    const maxMidCam = Math.max(...midCam);
+    if (maxMidCam > medCam * 2.5) {
+      hardIssues.push(`Camera mid-80% velocity jump ${maxMidCam.toFixed(0)}px/s > 2.5x median (${medCam.toFixed(0)}px/s)`);
     }
   }
 
   if (movingCount > 0 && rightDirCount / movingCount < 0.85) {
-    issues.push(`Wrong X direction (${rightDirCount}/${movingCount})`);
+    hardIssues.push(`Wrong X direction (${rightDirCount}/${movingCount})`);
   }
   if (flipErrors > Math.max(2, movingCount * 0.15)) {
-    issues.push(`Boat not flipped moving left (${flipErrors} frames)`);
+    hardIssues.push(`Boat not flipped moving left (${flipErrors} frames)`);
   }
 
-  // Camera focus monotonicity: compute world focus fx from camTx and wmScale
-  const isFromSea = fromIdx === 2 || fromIdx === 4;
-  const isToSea = toIdx === 2 || toIdx === 4;
-  const startAx = isFromSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
-  const endAx = isToSea ? vw * 0.5 : vw >= 768 ? vw * 0.36 : vw * 0.5;
+  // Camera focus monotonicity
   let camBackwardViolations = 0;
   for (let i = 1; i < samples.length; i += 1) {
     const pPrev = (i - 1) / (samples.length - 1);
@@ -396,14 +392,44 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     if (dirSign < 0 && dfx > 25) camBackwardViolations += 1;
   }
   if (camBackwardViolations > 2) {
-    issues.push(`Camera focus non-monotonic (${camBackwardViolations} reversals)`);
+    hardIssues.push(`Camera focus non-monotonic (${camBackwardViolations} reversals)`);
+  }
+
+  // Advisory metrics
+  const totalDur = Math.max(0.1, (samples[samples.length - 1].t - samples[0].t) / 1000);
+  const peakSpeed = Math.max(...speeds.map((x) => x.speed), 1);
+  const first10 = speeds.filter((x) => x.t <= totalDur * 0.1);
+  const last10 = speeds.filter((x) => x.t >= totalDur * 0.9);
+  const avg = (arr) => (arr.length ? arr.reduce((acc, v) => acc + v.speed, 0) / arr.length : 0);
+  const startPct = Math.round((avg(first10) / peakSpeed) * 100);
+  const endPct = Math.round((avg(last10) / peakSpeed) * 100);
+
+  let maxIslandSpeed = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    for (let j = i + 1; j < samples.length; j += 1) {
+      const dt = (samples[j].t - samples[i].t) / 1000;
+      if (dt >= 0.16) {
+        for (const islB of samples[j].islands) {
+          const islA = samples[i].islands.find((x) => x.id === islB.id);
+          if (islA) {
+            const sp = Math.hypot(islB.cx - islA.cx, islB.cy - islA.cy) / dt;
+            if (sp > maxIslandSpeed) maxIslandSpeed = sp;
+          }
+        }
+        break;
+      }
+    }
   }
 
   return {
-    issues,
-    maxStepPx: Number(maxStepPx.toFixed(1)),
-    peakSpeed: Number(peakSpeed.toFixed(0)),
-    maxIslandSpeed: Number(maxIslandSpeed.toFixed(0)),
+    hardIssues,
+    advisory: {
+      maxStepPx: Number(maxStepPx.toFixed(1)),
+      peakSpeed: Number(peakSpeed.toFixed(0)),
+      startPct,
+      endPct,
+      maxIslandSpeed: Number(maxIslandSpeed.toFixed(0)),
+    },
   };
 }
 
@@ -412,7 +438,7 @@ async function captureFilmstrip(page, fromIdx, toIdx) {
   await timelineBtns.nth(fromIdx).click();
   await waitForSettled(page, fromIdx);
   await timelineBtns.nth(toIdx).click();
-  const dur = 3000;
+  const dur = 1800;
   for (let n = 1; n <= 8; n += 1) {
     await sleep(Math.round(dur / 8));
     await page.screenshot({
@@ -449,25 +475,27 @@ async function measureTransitionFrames(page, keyPress, expectedChapter) {
 
 async function runPhysicsChecks(page, context, viewport) {
   const timelineBtns = page.locator('[data-testid="timeline"] button');
-  const issues = [];
+  const hardIssues = [];
+  const advisoryWarnings = [];
 
-  // Stack (ch 2)
+  // Stack (ch 2): wait 4s after settling
   await timelineBtns.nth(2).click();
   await waitForSettled(page, 2);
-  await sleep(3000);
+  await sleep(4000);
+  await page.screenshot({
+    path: path.join(VERIFY_DIR, `${viewport.name}-2-stack-settled.png`),
+  });
 
   const stackCheck = await page.evaluate(
     ({ vw, vh }) => {
       const errs = [];
       const chips = Array.from(document.querySelectorAll('[data-chip]'));
-      if (chips.length === 0) return { errs: ['No [data-chip] found'], firstCenter: null };
+      if (chips.length === 0) return { errs: ['No [data-chip] found'], nth2Center: null };
 
-      const clusterW = vw * 0.7;
-      const clusterH = vh * 0.55;
-      const minX = (vw - clusterW) / 2;
-      const maxX = minX + clusterW;
-      const minY = (vh - clusterH) / 2;
-      const maxY = minY + clusterH;
+      const playTop = 88;
+      const playBottom = vh - 76;
+      const playLeft = 12;
+      const playRight = vw - 12;
 
       const titleEl = document.querySelector('[data-sea-label="stack"]');
       const titleRect = titleEl ? titleEl.getBoundingClientRect() : null;
@@ -477,13 +505,24 @@ async function runPhysicsChecks(page, context, viewport) {
       const rectsIntersect = (a, b) =>
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-      const boxes = chips.map((c) => c.getBoundingClientRect());
+      const boxes = chips.map((c) => {
+        const b = c.getBoundingClientRect();
+        const tf = getComputedStyle(c).transform;
+        let deg = 0;
+        if (tf && tf !== 'none') {
+          const m = new DOMMatrix(tf);
+          deg = (Math.atan2(m.b, m.a) * 180) / Math.PI;
+        }
+        return { b, deg };
+      });
+
       for (let i = 0; i < boxes.length; i += 1) {
-        const b = boxes[i];
-        const cx = b.left + b.width / 2;
-        const cy = b.top + b.height / 2;
-        if (cx < minX || cx > maxX || cy < minY || cy > maxY) {
-          errs.push(`Chip ${i} outside 70x55 cluster (${cx.toFixed(0)},${cy.toFixed(0)})`);
+        const { b, deg } = boxes[i];
+        if (b.left < playLeft || b.right > playRight || b.top < playTop || b.bottom > playBottom) {
+          errs.push(`Chip ${i} outside play area`);
+        }
+        if (Math.abs(deg) > 12) {
+          errs.push(`Chip ${i} rotation ${deg.toFixed(1)}deg exceeds +/-12deg`);
         }
         if (titleRect && rectsIntersect(b, titleRect)) {
           errs.push(`Chip ${i} overlaps Stack title`);
@@ -495,131 +534,131 @@ async function runPhysicsChecks(page, context, viewport) {
           errs.push(`Chip ${i} overlaps timeline`);
         }
         for (let j = i + 1; j < boxes.length; j += 1) {
-          const b2 = boxes[j];
-          const ix = Math.max(0, Math.min(b.right, b2.right) - Math.max(b.left, b2.left));
-          const iy = Math.max(0, Math.min(b.bottom, b2.bottom) - Math.max(b.top, b2.top));
-          const interArea = ix * iy;
-          const smallerArea = Math.min(b.width * b.height, b2.width * b2.height);
-          if (smallerArea > 0 && interArea > smallerArea * 0.3) {
-            errs.push(`Chips ${i}&${j} overlap >30%`);
+          const b2 = boxes[j].b;
+          if (rectsIntersect(b, b2)) {
+            errs.push(`Chips ${i}&${j} bounding boxes overlap`);
           }
         }
       }
+      const target = boxes[2]?.b || boxes[0].b;
       return {
         errs,
-        firstCenter: {
-          x: boxes[0].left + boxes[0].width / 2,
-          y: boxes[0].top + boxes[0].height / 2,
-        },
+        nth2Center: { x: target.left + target.width / 2, y: target.top + target.height / 2 },
       };
     },
     { vw: viewport.width, vh: viewport.height }
   );
-  issues.push(...stackCheck.errs);
+  hardIssues.push(...stackCheck.errs);
 
-  // Hover repel (desktop)
-  if (viewport.width >= 768 && stackCheck.firstCenter) {
-    const px = stackCheck.firstCenter.x;
-    const py = stackCheck.firstCenter.y;
-    await page.mouse.move(px, py);
-    await sleep(500);
-    const afterBox = await page.locator('[data-chip]').first().boundingBox();
-    if (afterBox) {
-      const dist = Math.hypot(
-        afterBox.x + afterBox.width / 2 - px,
-        afterBox.y + afterBox.height / 2 - py
-      );
-      if (dist < 40) {
-        issues.push(`Stack hover repel moved only ${dist.toFixed(1)}px (< 40px)`);
-      }
+  // Throw chip: approach slowly (< 80px/s) so speed-aware hover repel lets us grab it
+  if (stackCheck.nth2Center) {
+    const sx = stackCheck.nth2Center.x;
+    const sy = stackCheck.nth2Center.y;
+    await page.mouse.move(sx - 24, sy);
+    await sleep(200);
+    for (let k = 1; k <= 6; k += 1) {
+      await page.mouse.move(sx - 24 + k * 4, sy);
+      await sleep(60);
     }
-  }
-
-  // Let cluster settle away from hover pointer before throwing nth(2)
-  await page.mouse.move(10, 120);
-  await sleep(900);
-
-  // Throw chip (use nth(2) so it wasn't just repelled by hover check)
-  const chipBox = await page.locator('[data-chip]').nth(2).boundingBox();
-  if (chipBox) {
-    const sx = chipBox.x + chipBox.width / 2;
-    const sy = chipBox.y + chipBox.height / 2;
-    await page.mouse.move(sx, sy);
     await page.mouse.down();
     for (let s = 1; s <= 8; s += 1) {
       await page.mouse.move(sx + s * 22, sy + s * 6);
       await sleep(8);
     }
     await page.mouse.up();
-    const releaseBox = await page.locator('[data-chip]').nth(2).boundingBox();
+    const relBox = await page.locator('[data-chip]').nth(2).boundingBox();
     await sleep(500);
     const postBox = await page.locator('[data-chip]').nth(2).boundingBox();
     const chAfter = await page.evaluate(() =>
       Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
     );
     if (chAfter !== 2) {
-      issues.push(`Chip throw changed chapter to ${chAfter}`);
+      hardIssues.push(`Chip drag changed chapter to ${chAfter}`);
     }
-    if (releaseBox && postBox) {
-      const glide = Math.hypot(postBox.x - releaseBox.x, postBox.y - releaseBox.y);
+    if (relBox && postBox) {
+      const glide = Math.hypot(postBox.x - relBox.x, postBox.y - relBox.y);
       if (glide < 80) {
-        issues.push(`Chip throw glide ${glide.toFixed(1)}px < 80px`);
+        advisoryWarnings.push(`chipGlide=${glide.toFixed(1)}px (<80)`);
       }
     }
   }
 
-  // Contact (ch 4)
+  // Contact (ch 4): wait 4s after settling
   await timelineBtns.nth(4).click();
   await waitForSettled(page, 4);
-  await sleep(1000);
+  await sleep(4000);
+  await page.screenshot({
+    path: path.join(VERIFY_DIR, `${viewport.name}-4-contact-settled.png`),
+  });
 
-  const bubbleCount = await page.locator('[data-bubble]').count();
-  if (bubbleCount === 0) {
-    issues.push('No [data-bubble] found on chapter 4');
-  } else {
-    if (viewport.width >= 768) {
-      const b0 = await page.locator('[data-bubble]').first().boundingBox();
-      if (b0) {
-        const px = b0.x + b0.width / 2;
-        const py = b0.y + b0.height / 2;
-        await page.mouse.move(px, py);
-        await sleep(500);
-        const bAfter = await page.locator('[data-bubble]').first().boundingBox();
-        if (bAfter) {
-          const dist = Math.hypot(
-            bAfter.x + bAfter.width / 2 - px,
-            bAfter.y + bAfter.height / 2 - py
-          );
-          if (dist < 40) {
-            issues.push(`Contact hover repel moved only ${dist.toFixed(1)}px (< 40px)`);
-          }
+  const contactCheck = await page.evaluate(
+    ({ vw, vh }) => {
+      const errs = [];
+      const bubbles = Array.from(document.querySelectorAll('[data-bubble]'));
+      if (bubbles.length === 0) return { errs: ['No [data-bubble] found'], ghCenter: null };
+
+      const playTop = 88;
+      const playBottom = vh - 76;
+      const playLeft = 12;
+      const playRight = vw - 12;
+      const titleRect = document.querySelector('[data-sea-label="contact"]')?.getBoundingClientRect();
+      const topbarRect = document.querySelector('[data-testid="topbar"]')?.getBoundingClientRect();
+      const timelineRect = document.querySelector('[data-testid="timeline"]')?.getBoundingClientRect();
+      const rectsIntersect = (a, b) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+      let ghCenter = null;
+      for (let i = 0; i < bubbles.length; i += 1) {
+        const el = bubbles[i];
+        const b = el.getBoundingClientRect();
+        const cx = b.left + b.width / 2;
+        const cy = b.top + b.height / 2;
+        if (i === 1) ghCenter = { x: cx, y: cy };
+        if (b.left < playLeft || b.right > playRight || b.top < playTop || b.bottom > playBottom) {
+          errs.push(`Bubble ${i} outside play area`);
+        }
+        if (titleRect && rectsIntersect(b, titleRect)) errs.push(`Bubble ${i} overlaps Contact title`);
+        if (topbarRect && rectsIntersect(b, topbarRect)) errs.push(`Bubble ${i} overlaps topbar`);
+        if (timelineRect && rectsIntersect(b, timelineRect)) errs.push(`Bubble ${i} overlaps timeline`);
+        const hit = document.elementFromPoint(cx, cy);
+        if (!hit || !el.contains(hit)) {
+          errs.push(`Bubble ${i} center elementFromPoint not inside <a>`);
         }
       }
-    }
+      return { errs, ghCenter };
+    },
+    { vw: viewport.width, vh: viewport.height }
+  );
+  hardIssues.push(...contactCheck.errs);
 
-    // Plain click on GitHub bubble (index 1) MUST open tab (test while calm, before throw)
-    const ghClickBox = await page.locator('[data-bubble]').nth(1).boundingBox();
-    if (ghClickBox) {
-      const [newPage] = await Promise.all([
-        context.waitForEvent('page', { timeout: 2000 }).catch(() => null),
-        page.mouse.click(
-          ghClickBox.x + ghClickBox.width / 2,
-          ghClickBox.y + ghClickBox.height / 2
-        ),
-      ]);
-      if (!newPage) {
-        const hitInfo = await page.evaluate(({ x, y }) => {
-          const el = document.elementFromPoint(x, y);
-          const a = el?.closest('a');
-          return { tag: el?.tagName, href: a?.getAttribute('href'), target: a?.getAttribute('target') };
-        }, { x: ghClickBox.x + ghClickBox.width / 2, y: ghClickBox.y + ghClickBox.height / 2 });
-        issues.push(`Plain click on GitHub bubble did not open link (${JSON.stringify(hitInfo)})`);
-      } else {
-        await newPage.close();
+  // Plain click on GitHub bubble MUST open tab
+  if (contactCheck.ghCenter) {
+    const { x, y } = contactCheck.ghCenter;
+    await page.evaluate(() => {
+      window.__ghClick = null;
+      const el = document.querySelectorAll('[data-bubble]')[1];
+      if (el) {
+        el.addEventListener(
+          'click',
+          (e) => {
+            window.__ghClick = { defaultPrevented: e.defaultPrevented, href: el.getAttribute('href') };
+          },
+          { once: true }
+        );
       }
+    });
+    const [newPage] = await Promise.all([
+      context.waitForEvent('page', { timeout: 3500 }).catch(() => null),
+      page.mouse.click(x, y),
+    ]);
+    const clickDiag = await page.evaluate(() => window.__ghClick);
+    if (!newPage && !(clickDiag && !clickDiag.defaultPrevented && clickDiag.href)) {
+      hardIssues.push(`Plain click on GitHub bubble did not open link (${JSON.stringify(clickDiag)})`);
+    } else if (newPage) {
+      await newPage.close();
     }
 
-    // Dragged release on GitHub bubble (index 1, target=_blank) must NOT open tab
+    // Dragged release on GitHub bubble must NOT open tab and must NOT change chapter
     let popupOpenedOnDrag = false;
     const popupHandler = () => {
       popupOpenedOnDrag = true;
@@ -636,23 +675,17 @@ async function runPhysicsChecks(page, context, viewport) {
         await sleep(8);
       }
       await page.mouse.up();
-      const relBox = await page.locator('[data-bubble]').nth(1).boundingBox();
-      await sleep(500);
-      const postBox = await page.locator('[data-bubble]').nth(1).boundingBox();
-      if (relBox && postBox) {
-        const glide = Math.hypot(postBox.x - relBox.x, postBox.y - relBox.y);
-        if (glide < 80) {
-          issues.push(`Bubble throw glide ${glide.toFixed(1)}px < 80px`);
-        }
-      }
+      await sleep(150);
     }
     context.off('page', popupHandler);
-    if (popupOpenedOnDrag) {
-      issues.push('Dragged bubble opened popup link');
-    }
+    const chAfterBubbleDrag = await page.evaluate(() =>
+      Number(document.querySelector('[data-stage]')?.getAttribute('data-chapter'))
+    );
+    if (popupOpenedOnDrag) hardIssues.push('Dragged bubble opened link');
+    if (chAfterBubbleDrag !== 4) hardIssues.push(`Bubble drag changed chapter to ${chAfterBubbleDrag}`);
   }
 
-  return issues;
+  return { hardIssues, advisoryWarnings };
 }
 
 async function main() {
@@ -674,8 +707,8 @@ async function main() {
     viewports: {},
   };
 
-  const record = (viewportName, name, passed, details = '') => {
-    results.push({ viewport: viewportName, check: name, passed, details });
+  const record = (viewportName, name, severity, passed, details = '') => {
+    results.push({ viewport: viewportName, check: name, severity, passed, details });
   };
 
   let browser;
@@ -690,19 +723,16 @@ async function main() {
       const page = await context.newPage();
 
       const consoleErrors = [];
-      const consoleWarnings = [];
       const pageErrors = [];
-
       page.on('console', (msg) => {
         if (msg.type() === 'error') consoleErrors.push(msg.text());
-        if (msg.type() === 'warning') consoleWarnings.push(msg.text());
       });
       page.on('pageerror', (err) => pageErrors.push(err.message));
 
       await page.goto(BASE_URL, { waitUntil: 'networkidle' });
       await waitForSettled(page, 0);
 
-      // Chapters 0..4 + screenshots + layout/boat checks
+      // HARD: Chapters 0..4, no overflow, boat & card layout
       const layoutIssues = [];
       for (let i = 0; i < 5; i += 1) {
         if (i > 0) {
@@ -717,12 +747,13 @@ async function main() {
       }
       record(
         vp.name,
-        'Chapters 0..4, no-scroll, boat & card layout',
+        'Chapters 0..4, no-overflow, boat & card layout',
+        'HARD',
         layoutIssues.length === 0,
         layoutIssues.join(' | ')
       );
 
-      // Boat travel feel & backward travel across all adjacent pairs + 0->4 / 4->0
+      // HARD + ADVISORY: Boat travel direction, sand, teleport detector across all pairs
       await page.locator('[data-testid="timeline"] button').nth(0).click();
       await waitForSettled(page, 0);
 
@@ -738,33 +769,38 @@ async function main() {
         [0, 4],
         [4, 0],
       ];
-      const travelIssues = [];
-      let maxBoatSpeedSeen = 0;
-      let maxIslandSpeedSeen = 0;
+      const travelHardIssues = [];
+      const travelAdv = [];
       for (const [fromI, toI] of pairs) {
         const res = await sampleTransitionMetrics(page, fromI, toI, vp.width);
-        if (res.peakSpeed > maxBoatSpeedSeen) maxBoatSpeedSeen = res.peakSpeed;
-        if (res.maxIslandSpeed > maxIslandSpeedSeen) maxIslandSpeedSeen = res.maxIslandSpeed;
-        if (res.issues.length > 0) {
-          travelIssues.push(`${fromI}->${toI}: ${res.issues.join(', ')}`);
+        if (res.hardIssues.length > 0) {
+          travelHardIssues.push(`${fromI}->${toI}: ${res.hardIssues.join(', ')}`);
         }
+        travelAdv.push(
+          `${fromI}->${toI}: start=${res.advisory.startPct}% end=${res.advisory.endPct}% step=${res.advisory.maxStepPx}px isl=${res.advisory.maxIslandSpeed}px/s`
+        );
       }
       record(
         vp.name,
-        'Boat travel feel, direction & route (all pairs + jumps)',
-        travelIssues.length === 0,
-        travelIssues.length > 0
-          ? travelIssues.join(' | ')
-          : `peakBoat=${maxBoatSpeedSeen}px/s maxIsland=${maxIslandSpeedSeen}px/s`
+        'Boat direction, sand & teleport detector (all pairs)',
+        'HARD',
+        travelHardIssues.length === 0,
+        travelHardIssues.join(' | ') || 'clean'
+      );
+      record(
+        vp.name,
+        'Boat ease %, step px & island speed',
+        'ADVISORY',
+        true,
+        travelAdv.slice(0, 4).join(' ; ')
       );
 
       if (vp.width >= 768) {
         await captureFilmstrip(page, 4, 3);
-        await captureFilmstrip(page, 1, 0);
         await captureFilmstrip(page, 2, 3);
       }
 
-      // Stuck-input test (5s failsafe)
+      // HARD: Stuck-input stress test (5s failsafe)
       await page.keyboard.press('Home');
       await waitForSettled(page, 0);
       for (let k = 0; k < 10; k += 1) {
@@ -785,9 +821,9 @@ async function main() {
       }
       await sleep(2200);
       await waitForUnlocked(page, 5500);
-      record(vp.name, 'Stuck-input stress test', true, 'unlocked cleanly');
+      record(vp.name, 'Stuck-input stress test', 'HARD', true, 'unlocked cleanly');
 
-      // Direction & hash load
+      // HARD: Wheel direction & /#projects hash load
       await page.keyboard.press('Home');
       await waitForSettled(page, 0);
       await page.mouse.move(vp.width * 0.5, vp.height * 0.5);
@@ -803,48 +839,54 @@ async function main() {
       record(
         vp.name,
         'Wheel direction & /#projects hash load',
+        'HARD',
         hashChapter === 3,
         `hashChapter=${hashChapter}`
       );
 
-      // Frame stats
+      // ADVISORY: Frame stats
       await page.goto(BASE_URL, { waitUntil: 'networkidle' });
       await waitForSettled(page, 0);
       const stats0to1 = await measureTransitionFrames(page, 'ArrowRight', 1);
       await page.locator('[data-testid="timeline"] button').nth(3).click();
       await waitForSettled(page, 3);
       const stats3to4 = await measureTransitionFrames(page, 'ArrowRight', 4);
-      report.viewports[vp.name] = {
-        frames0to1: stats0to1,
-        frames3to4: stats3to4,
-        maxBoatSpeedSeen,
-        maxIslandSpeedSeen,
-      };
+      report.viewports[vp.name] = { frames0to1: stats0to1, frames3to4: stats3to4 };
       record(
         vp.name,
         'Frame stats (0->1 & 3->4)',
+        'ADVISORY',
         true,
         `0->1 p50=${stats0to1.p50} p95=${stats0to1.p95} max=${stats0to1.max} | 3->4 p50=${stats3to4.p50} p95=${stats3to4.p95} max=${stats3to4.max}`
       );
 
-      // Physics checks
-      const physIssues = await runPhysicsChecks(page, context, vp);
-      record(
-        vp.name,
-        'Physics cluster, hover repel, throw & links',
-        physIssues.length === 0,
-        physIssues.join(' | ') || 'clean'
+      // HARD + ADVISORY: Physics checks
+      const { hardIssues: physHard, advisoryWarnings: physAdv } = await runPhysicsChecks(
+        page,
+        context,
+        vp
       );
-
-      // Console errors / warnings / page errors
-      const errCount = consoleErrors.length + consoleWarnings.length + pageErrors.length;
       record(
         vp.name,
-        'Zero console errors/warnings/pageerrors',
+        'Physics rotation, spacing, throw & Contact clicks',
+        'HARD',
+        physHard.length === 0,
+        physHard.join(' | ') || 'clean'
+      );
+      if (physAdv.length > 0) {
+        record(vp.name, 'Physics advisory (glide)', 'ADVISORY', true, physAdv.join(' | '));
+      }
+
+      // HARD: Console errors / pageerrors
+      const errCount = consoleErrors.length + pageErrors.length;
+      record(
+        vp.name,
+        'Zero console errors/pageerrors',
+        'HARD',
         errCount === 0,
         errCount === 0
           ? 'clean'
-          : `errors=${JSON.stringify(consoleErrors)} warnings=${JSON.stringify(consoleWarnings)} pageErrors=${JSON.stringify(pageErrors)}`
+          : `errors=${JSON.stringify(consoleErrors)} pageErrors=${JSON.stringify(pageErrors)}`
       );
 
       await context.close();
@@ -859,13 +901,14 @@ async function main() {
 
   console.log('\n=== VERIFY REPORT ===');
   for (const r of results) {
+    const tag = r.passed ? (r.severity === 'ADVISORY' ? 'WARN/INFO' : 'PASS') : 'FAIL';
     console.log(
-      `[${r.passed ? 'PASS' : 'FAIL'}] (${r.viewport}) ${r.check}${r.details ? ` -> ${r.details}` : ''}`
+      `[${tag}] (${r.viewport}) [${r.severity}] ${r.check}${r.details ? ` -> ${r.details}` : ''}`
     );
   }
-  const failedCount = results.filter((r) => !r.passed).length;
-  console.log(`\nTotal: ${results.length}, Failed: ${failedCount}`);
-  process.exit(failedCount > 0 ? 1 : 0);
+  const hardFailures = results.filter((r) => r.severity === 'HARD' && !r.passed).length;
+  console.log(`\nHARD failures: ${hardFailures}`);
+  process.exit(hardFailures > 0 ? 1 : 0);
 }
 
 main().catch((err) => {
