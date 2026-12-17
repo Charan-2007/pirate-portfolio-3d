@@ -113,9 +113,39 @@ export function computeContactAnchors(items, bounds, titleRect, isMobile) {
   };
 
   if (isMobile) {
-    placeRow(primaryIndices.slice(0, 3), minTopY + spanY * 0.16, 0.92);
-    placeRow(primaryIndices.slice(3), minTopY + spanY * 0.48, 0.72);
-    placeRow(secondaryIndices, minTopY + spanY * 0.84, 0.96);
+    const firstRowHalfH = 52;
+    const lastRowHalfH = 22;
+    const gapR1R2 = 114;
+    const gapR2R3 = 84;
+    const gapR3R4 = 54;
+    const totalRowSpan = gapR1R2 + gapR2R3 + gapR3R4;
+    const mobMinY1 = titleRect
+      ? Math.max(bounds.top + firstRowHalfH + 6, titleRect.bottom + firstRowHalfH + 22)
+      : bounds.top + firstRowHalfH + 18;
+    const mobMaxY4 = bounds.bottom - lastRowHalfH - 6;
+    const y1 = Math.min(mobMinY1, Math.max(bounds.top + firstRowHalfH + 6, mobMaxY4 - totalRowSpan));
+    const avail = Math.max(totalRowSpan, mobMaxY4 - y1);
+    const scale = avail > totalRowSpan ? Math.min(1.12, avail / totalRowSpan) : 1;
+    const y2 = y1 + gapR1R2 * scale;
+    const y3 = y2 + gapR2R3 * scale;
+    const y4 = y3 + gapR3R4 * scale;
+
+    const placeMobileRow = (indices, yPos, halfSpread, minEdgePad) => {
+      const n = indices.length;
+      for (let k = 0; k < n; k += 1) {
+        const nx = n === 1 ? 0 : (k / (n - 1)) * 2 - 1;
+        const ax = cx + nx * halfSpread;
+        anchors[indices[k]] = {
+          x: Math.min(Math.max(bounds.left + minEdgePad, ax), bounds.right - minEdgePad),
+          y: Math.min(Math.max(bounds.top + 24, yPos), bounds.bottom - 24),
+        };
+      }
+    };
+
+    placeMobileRow(primaryIndices.slice(0, 3), y1, Math.min(110, clusterW * 0.34), 44);
+    placeMobileRow(primaryIndices.slice(3), y2, Math.min(68, clusterW * 0.22), 44);
+    placeMobileRow(secondaryIndices.slice(0, 3), y3, Math.min(88, clusterW * 0.28), 28);
+    placeMobileRow(secondaryIndices.slice(3), y4, Math.min(88, clusterW * 0.28), 28);
   } else {
     placeRow(primaryIndices, minTopY + spanY * 0.28, 0.92);
     placeRow(secondaryIndices, minTopY + spanY * 0.78, 0.86);

@@ -153,6 +153,7 @@ export const PROFILE = {
       title: 'Design and Analysis of Algorithms',
       issuer: 'NPTEL / SWAYAM',
       date: 'Jan–Mar 2026 · 8-week course',
+      file: '/certificates/nptel-daa.pdf',
       featured: true,
     },
     {
@@ -160,6 +161,7 @@ export const PROFILE = {
       title: 'AI-First Software Engineering',
       issuer: 'Infosys Springboard',
       date: 'Nov 2024',
+      file: '/certificates/infosys-ai-first.pdf',
       featured: false,
     },
     {
@@ -167,6 +169,7 @@ export const PROFILE = {
       title: 'AI Foundations, 6 courses',
       issuer: 'Infosys Springboard',
       date: 'Oct–Nov 2024',
+      file: '/certificates/infosys-ai-foundations.pdf',
       courses: [
         'Introduction to Artificial Intelligence',
         'Introduction to Deep Learning',
@@ -182,6 +185,7 @@ export const PROFILE = {
       title: 'ABHINAVA 2-Day Hackathon',
       issuer: 'Vishnu Institute of Technology',
       date: 'Participant',
+      file: '/certificates/abhinava-hackathon.pdf',
       featured: false,
     },
   ],

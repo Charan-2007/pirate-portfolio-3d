@@ -154,8 +154,6 @@ const CONTACT_ITEMS = [
   },
 ];
 
-const REPEL_RADIUS = 90;
-
 export default function FloatLayer() {
   const { settled, target, locked } = useChapter();
   const prefersReducedMotion = useReducedMotion();
@@ -177,17 +175,7 @@ export default function FloatLayer() {
 
   const [visible, setVisible] = useState(false);
   const itemRefs = useRef([]);
-  const pointerRef = useRef({
-    x: 0,
-    y: 0,
-    speed: 0,
-    lastT: 0,
-    active: false,
-    down: false,
-    repelPauseUntil: 0,
-  });
   const hoveredIndexRef = useRef(null);
-  const canHoverRef = useRef(false);
   const physicsRef = useRef({
     engine: null,
     walls: [],
@@ -217,7 +205,7 @@ export default function FloatLayer() {
       return {
         mode: 'stack',
         items,
-        repel: true,
+        repel: false,
         clickable: false,
         upright: true,
         anchors: (bounds, titleRect, mob) =>
@@ -234,8 +222,16 @@ export default function FloatLayer() {
         repel: false,
         clickable: true,
         upright: true,
-        anchors: (bounds, titleRect, mob) =>
-          computeGridAnchors(items.length, bounds, titleRect, mob, 2, 2),
+        anchors: (bounds, titleRect, mob) => {
+          const effBounds = mob
+            ? {
+                ...bounds,
+                bottom: bounds.bottom - 46,
+                height: Math.max(120, bounds.height - 46),
+              }
+            : bounds;
+          return computeGridAnchors(items.length, effBounds, titleRect, mob, 2, 2);
+        },
         seed: 3037,
       };
     }
@@ -257,66 +253,13 @@ export default function FloatLayer() {
   }, [activeMode, isMobile]);
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const syncHover = () => {
-      canHoverRef.current = mq.matches;
-      if (!mq.matches) pointerRef.current.active = false;
-    };
-    syncHover();
-    mq.addEventListener('change', syncHover);
-
     const handleResizeViewport = () => {
       setIsMobile(window.innerWidth < 640);
     };
 
-    const handleWindowPointerMove = (event) => {
-      if (!canHoverRef.current) return;
-      const now = performance.now();
-      const ptr = pointerRef.current;
-      if (ptr.active && ptr.lastT > 0) {
-        const dt = Math.max(0.004, (now - ptr.lastT) / 1000);
-        const dist = Math.hypot(event.clientX - ptr.x, event.clientY - ptr.y);
-        ptr.speed = ptr.speed * 0.5 + (dist / dt) * 0.5;
-      }
-      ptr.x = event.clientX;
-      ptr.y = event.clientY;
-      ptr.lastT = now;
-      ptr.active = true;
-    };
-    const handleWindowPointerLeave = () => {
-      pointerRef.current.active = false;
-      pointerRef.current.speed = 0;
-    };
-    const handleWindowPointerDown = () => {
-      pointerRef.current.down = true;
-    };
-    const handleWindowPointerUp = () => {
-      pointerRef.current.down = false;
-    };
-
     window.addEventListener('resize', handleResizeViewport);
-    window.addEventListener('pointermove', handleWindowPointerMove, {
-      passive: true,
-    });
-    window.addEventListener('pointerleave', handleWindowPointerLeave);
-    window.addEventListener('pointerdown', handleWindowPointerDown, {
-      passive: true,
-    });
-    window.addEventListener('pointerup', handleWindowPointerUp, {
-      passive: true,
-    });
-    window.addEventListener('pointercancel', handleWindowPointerUp, {
-      passive: true,
-    });
-
     return () => {
-      mq.removeEventListener('change', syncHover);
       window.removeEventListener('resize', handleResizeViewport);
-      window.removeEventListener('pointermove', handleWindowPointerMove);
-      window.removeEventListener('pointerleave', handleWindowPointerLeave);
-      window.removeEventListener('pointerdown', handleWindowPointerDown);
-      window.removeEventListener('pointerup', handleWindowPointerUp);
-      window.removeEventListener('pointercancel', handleWindowPointerUp);
     };
   }, []);
 
@@ -371,27 +314,29 @@ export default function FloatLayer() {
         y: (bounds.top + bounds.bottom) / 2,
       };
 
-      const startX = anchor.x + (rand() * 2 - 1) * 10;
-      const startY = anchor.y + (rand() * 2 - 1) * 8;
+      const tightMobileContact = mob && config.mode === 'contact';
+      const startX = anchor.x + (tightMobileContact ? 0 : (rand() * 2 - 1) * 10);
+      const startY = anchor.y + (tightMobileContact ? 0 : (rand() * 2 - 1) * 8);
 
       const body =
         config.mode === 'contact'
           ? Matter.Bodies.circle(startX, startY, domW / 2, {
-              frictionAir: 0.02,
-              restitution: 0.7,
+              frictionAir: 0.015,
+              restitution: 0.65,
               density: 0.002,
               inertia: Infinity,
             })
           : Matter.Bodies.rectangle(startX, startY, bodyW, bodyH, {
               chamfer: { radius: 6 },
-              frictionAir: 0.02,
-              restitution: 0.7,
+              frictionAir: 0.015,
+              restitution: 0.65,
               density: 0.002,
             });
 
+      const velJitter = tightMobileContact ? 0.08 : 0.5;
       Matter.Body.setVelocity(body, {
-        x: (rand() * 2 - 1) * 0.5,
-        y: (rand() * 2 - 1) * 0.5,
+        x: (rand() * 2 - 1) * velJitter,
+        y: (rand() * 2 - 1) * velJitter,
       });
 
       Matter.Composite.add(engine.world, body);
@@ -428,13 +373,9 @@ export default function FloatLayer() {
       accumulator += dtMs;
       simTime += dtMs * 0.001;
 
-      const now = performance.now();
-      const ptr = pointerRef.current;
       const st = physicsRef.current;
       const isDragging = st.dragConstraint !== null;
-      if (now - ptr.lastT > 80) {
-        ptr.speed *= 0.8;
-      }
+      const buoyScale = mob && config.mode === 'contact' ? 0.000006 : 0.000014;
 
       while (accumulator >= FIXED_STEP) {
         for (let i = 0; i < items.length; i += 1) {
@@ -442,40 +383,16 @@ export default function FloatLayer() {
           const ph = phases[i % phases.length];
           const m = body.mass;
 
-          const springK = config.mode === 'stack' ? 0.000024 : 0.00002;
+          const springK = isDragging && st.dragMeta?.index === i ? 0 : 0.000004;
           const sx = (anchor.x - body.position.x) * springK * m;
           const sy = (anchor.y - body.position.y) * springK * m;
 
-          const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000018 * m;
-          const by = Math.cos(simTime * ph.sy + ph.py) * 0.00002 * m;
-
-          let rx = 0;
-          let ry = 0;
-          if (
-            config.repel &&
-            canHoverRef.current &&
-            ptr.active &&
-            !ptr.down &&
-            !isDragging &&
-            now >= ptr.repelPauseUntil &&
-            now - ptr.lastT < 180
-          ) {
-            const dx = body.position.x - ptr.x;
-            const dy = body.position.y - ptr.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < REPEL_RADIUS * REPEL_RADIUS && distSq > 0.5) {
-              const dist = Math.sqrt(distSq);
-              const speedScale = ptr.speed < 80 ? 0.25 : 1;
-              const strength =
-                (1 - dist / REPEL_RADIUS) * 0.028 * speedScale * m;
-              rx = (dx / dist) * strength;
-              ry = (dy / dist) * strength;
-            }
-          }
+          const bx = Math.sin(simTime * ph.sx + ph.px) * buoyScale * m;
+          const by = Math.cos(simTime * ph.sy + ph.py) * buoyScale * m;
 
           Matter.Body.applyForce(body, body.position, {
-            x: sx + bx + rx,
-            y: sy + by + ry,
+            x: sx + bx,
+            y: sy + by,
           });
 
           if (config.upright) {
@@ -670,9 +587,6 @@ export default function FloatLayer() {
       const item = st.items[meta.index];
       const elapsed = performance.now() - meta.startTime;
       meta.wasDrag = meta.moved || elapsed >= 350;
-      if (config.mode === 'stack') {
-        pointerRef.current.repelPauseUntil = performance.now() + 800;
-      }
       if (item && meta.wasDrag) {
         const vel = computeFlickVelocity(meta.history, 1.8, 32);
         Matter.Body.setVelocity(item.body, vel);
@@ -733,10 +647,10 @@ export default function FloatLayer() {
             ? 'inset 0 1px 0 rgba(124,92,255,0.35), 0 8px 22px rgba(0,0,0,0.4)'
             : 'inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.35)',
         }}
-        className={`flex flex-col justify-between rounded-[8px] border p-3 transition-transform duration-150 group-hover:scale-[1.06] ${
+        className={`flex flex-col justify-between rounded-[8px] border p-2.5 transition-transform duration-150 group-hover:scale-[1.06] sm:p-3 ${
           isFeatured
-            ? 'h-[105px] w-[200px] border-accent/70 group-hover:border-accent sm:h-[120px] sm:w-[238px]'
-            : 'h-[84px] w-[160px] border-white/10 group-hover:border-white/30 sm:h-[96px] sm:w-[190px]'
+            ? 'h-[98px] w-[180px] border-accent/70 group-hover:border-accent sm:h-[120px] sm:w-[238px]'
+            : 'h-[92px] w-[156px] border-white/10 group-hover:border-white/30 sm:h-[96px] sm:w-[190px]'
         }`}
       >
         <div className="flex items-center justify-between gap-1.5">
@@ -774,14 +688,14 @@ export default function FloatLayer() {
           className={`flex items-center justify-center rounded-full border border-white/20 transition-colors duration-150 group-hover:border-white/45 ${
             isPrimary
               ? 'h-[76px] w-[76px] sm:h-[112px] sm:w-[112px]'
-              : 'h-[52px] w-[52px] sm:h-[72px] sm:w-[72px]'
+              : 'h-[44px] w-[44px] sm:h-[72px] sm:w-[72px]'
           }`}
         >
           <Icon
             className={`text-white ${
               isPrimary
                 ? 'h-[30px] w-[30px] sm:h-[44px] sm:w-[44px]'
-                : 'h-[20px] w-[20px] sm:h-[28px] sm:w-[28px]'
+                : 'h-[18px] w-[18px] sm:h-[28px] sm:w-[28px]'
             }`}
             aria-hidden="true"
           />
@@ -851,9 +765,8 @@ export default function FloatLayer() {
               <a
                 key={cert.id}
                 data-cert=""
-                href={CHAPTER_CONTENT.certificates.folderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={cert.file}
+                download
                 className={`no-nav group rounded-[8px] ${focusRing}`}
               >
                 {renderCertInner(cert)}
@@ -914,9 +827,8 @@ export default function FloatLayer() {
                   itemRefs.current[i] = el;
                 }}
                 data-cert=""
-                href={CHAPTER_CONTENT.certificates.folderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={cert.file}
+                download
                 aria-label={`${cert.title} — ${cert.issuer}`}
                 onPointerEnter={() => {
                   hoveredIndexRef.current = i;

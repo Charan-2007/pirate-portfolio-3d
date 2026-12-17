@@ -112,12 +112,27 @@ export default function World() {
 
     syncInitial();
 
-    const tickerCb = () => flushCamera();
+    gsap.ticker.lagSmoothing(0);
+    let lastPerf = performance.now();
+
+    const tickerCb = () => {
+      const nowPerf = performance.now();
+      const rawDt = Math.max(0, (nowPerf - lastPerf) / 1000);
+      lastPerf = nowPerf;
+      const dt = Math.min(rawDt, 0.025);
+      const activeTl = activeTlRef.current;
+      if (activeTl) {
+        const nextTime = Math.min(activeTl.duration(), activeTl.time() + dt);
+        activeTl.time(nextTime, false);
+      }
+      flushCamera();
+    };
     gsap.ticker.add(tickerCb);
     window.addEventListener('resize', syncInitial);
 
     return () => {
       activeTlRef.current?.kill();
+      activeTlRef.current = null;
       gsap.ticker.remove(tickerCb);
       window.removeEventListener('resize', syncInitial);
     };
@@ -206,6 +221,7 @@ export default function World() {
     let unlockedFired = false;
 
     const tl = gsap.timeline({
+      paused: true,
       onComplete: () => {
         activeTlRef.current = null;
         if (!settledFired) {
