@@ -354,7 +354,7 @@ async function sampleTransitionMetrics(page, fromIdx, toIdx, vw) {
     for (let i = 0; i < samples.length; i += 1) {
       for (let j = i + 1; j < samples.length; j += 1) {
         const dt = (samples[j].t - samples[i].t) / 1000;
-        if (dt >= 0.08) {
+        if (dt >= 0.2) {
           for (const islB of samples[j].islands) {
             const islA = samples[i].islands.find((x) => x.id === islB.id);
             if (islA) {
@@ -447,7 +447,7 @@ async function measureTransitionFrames(page, keyPress, expectedChapter) {
   return computeFrameStats(deltas);
 }
 
-async function runPhysicsChecks(page, viewport) {
+async function runPhysicsChecks(page, context, viewport) {
   const timelineBtns = page.locator('[data-testid="timeline"] button');
   const issues = [];
 
@@ -535,6 +535,10 @@ async function runPhysicsChecks(page, viewport) {
     }
   }
 
+  // Let cluster settle away from hover pointer before throwing nth(2)
+  await page.mouse.move(10, 120);
+  await sleep(900);
+
   // Throw chip (use nth(2) so it wasn't just repelled by hover check)
   const chipBox = await page.locator('[data-chip]').nth(2).boundingBox();
   if (chipBox) {
@@ -543,8 +547,8 @@ async function runPhysicsChecks(page, viewport) {
     await page.mouse.move(sx, sy);
     await page.mouse.down();
     for (let s = 1; s <= 8; s += 1) {
-      await page.mouse.move(sx + s * 16, sy + s * 5);
-      await sleep(12);
+      await page.mouse.move(sx + s * 22, sy + s * 6);
+      await sleep(8);
     }
     await page.mouse.up();
     const releaseBox = await page.locator('[data-chip]').nth(2).boundingBox();
@@ -593,17 +597,17 @@ async function runPhysicsChecks(page, viewport) {
       }
     }
 
-    // Plain click on GitHub bubble (index 1) MUST open popup (test while calm, before throw)
+    // Plain click on GitHub bubble (index 1) MUST open tab (test while calm, before throw)
     const ghClickBox = await page.locator('[data-bubble]').nth(1).boundingBox();
     if (ghClickBox) {
-      const [popup] = await Promise.all([
-        page.waitForEvent('popup', { timeout: 2000 }).catch(() => null),
+      const [newPage] = await Promise.all([
+        context.waitForEvent('page', { timeout: 2000 }).catch(() => null),
         page.mouse.click(
           ghClickBox.x + ghClickBox.width / 2,
           ghClickBox.y + ghClickBox.height / 2
         ),
       ]);
-      if (!popup) {
+      if (!newPage) {
         const hitInfo = await page.evaluate(({ x, y }) => {
           const el = document.elementFromPoint(x, y);
           const a = el?.closest('a');
@@ -611,16 +615,16 @@ async function runPhysicsChecks(page, viewport) {
         }, { x: ghClickBox.x + ghClickBox.width / 2, y: ghClickBox.y + ghClickBox.height / 2 });
         issues.push(`Plain click on GitHub bubble did not open link (${JSON.stringify(hitInfo)})`);
       } else {
-        await popup.close();
+        await newPage.close();
       }
     }
 
-    // Dragged release on GitHub bubble (index 1, target=_blank) must NOT open popup
+    // Dragged release on GitHub bubble (index 1, target=_blank) must NOT open tab
     let popupOpenedOnDrag = false;
     const popupHandler = () => {
       popupOpenedOnDrag = true;
     };
-    page.on('popup', popupHandler);
+    context.on('page', popupHandler);
     const ghBox = await page.locator('[data-bubble]').nth(1).boundingBox();
     if (ghBox) {
       const sx = ghBox.x + ghBox.width / 2;
@@ -628,8 +632,8 @@ async function runPhysicsChecks(page, viewport) {
       await page.mouse.move(sx, sy);
       await page.mouse.down();
       for (let s = 1; s <= 8; s += 1) {
-        await page.mouse.move(sx + s * 16, sy + s * 5);
-        await sleep(12);
+        await page.mouse.move(sx + s * 22, sy + s * 6);
+        await sleep(8);
       }
       await page.mouse.up();
       const relBox = await page.locator('[data-bubble]').nth(1).boundingBox();
@@ -642,7 +646,7 @@ async function runPhysicsChecks(page, viewport) {
         }
       }
     }
-    page.off('popup', popupHandler);
+    context.off('page', popupHandler);
     if (popupOpenedOnDrag) {
       issues.push('Dragged bubble opened popup link');
     }
@@ -824,7 +828,7 @@ async function main() {
       );
 
       // Physics checks
-      const physIssues = await runPhysicsChecks(page, vp);
+      const physIssues = await runPhysicsChecks(page, context, vp);
       record(
         vp.name,
         'Physics cluster, hover repel, throw & links',

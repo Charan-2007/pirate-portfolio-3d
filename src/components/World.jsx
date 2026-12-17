@@ -6,7 +6,6 @@ import { useChapter } from '../lib/ChapterContext';
 import Sea, { SEA_TILE_SIZES } from './Sea';
 import Island from './Island';
 import Boat from './Boat';
-import FloatLayer from './FloatLayer';
 
 function computeViewport(w, h, chapterType) {
   const isDesktop = w >= 768;
@@ -171,7 +170,7 @@ export default function World() {
     const camDelay = 0.12;
     const camDuration = totalDuration;
     const camHalf = camDuration * 0.5;
-    const dipZoom = baseZoom * 0.9;
+    const dipZoom = baseZoom * 0.86;
 
     const p0 = boatRef.current
       ? {
@@ -409,13 +408,6 @@ export default function World() {
         })}
 
         <Boat ref={boatRef} flipRef={flipRef} isTraveling={locked} />
-      </div>
-
-      <div
-        id="physics-layer"
-        className="pointer-events-none fixed inset-0 z-20"
-      >
-        <FloatLayer />
       </div>
     </>
   );

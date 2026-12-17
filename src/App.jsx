@@ -4,6 +4,7 @@ import { Observer } from './lib/gsap';
 import { ISLANDS } from './data/world';
 import { ChapterProvider, useChapter } from './lib/ChapterContext';
 import World from './components/World';
+import FloatLayer from './components/FloatLayer';
 import ChapterCard from './components/ChapterCard';
 import Timeline from './components/Timeline';
 import TopBar from './components/TopBar';
@@ -16,43 +17,28 @@ function Stage() {
     const stage = stageRef.current;
     if (!stage) return undefined;
 
-    let ignoreDrag = false;
-
     const observer = Observer.create({
       target: stage,
       type: 'wheel,touch,pointer',
       tolerance: 45,
+      dragMinimum: 10,
       preventDefault: true,
-      ignore: '.no-nav, [data-testid="timeline"], [data-testid="topbar"]',
-      onPress: (self) => {
-        ignoreDrag = Boolean(
-          self.event?.target?.closest?.('.no-nav, [data-testid="timeline"], [data-testid="topbar"]')
-        );
-      },
-      onRelease: () => {
-        ignoreDrag = false;
-      },
       onWheel: (self) => {
-        if (self.event?.target?.closest?.('.no-nav')) return;
         if (self.deltaY > 0) {
           next();
         } else if (self.deltaY < 0) {
           prev();
         }
       },
-      onLeft: () => {
-        if (!ignoreDrag) next();
-      },
-      onRight: () => {
-        if (!ignoreDrag) prev();
-      },
+      onLeft: () => next(),
+      onRight: () => prev(),
       onUp: (self) => {
-        if (!ignoreDrag && self.event?.type !== 'wheel') {
+        if (self.event?.type !== 'wheel') {
           next();
         }
       },
       onDown: (self) => {
-        if (!ignoreDrag && self.event?.type !== 'wheel') {
+        if (self.event?.type !== 'wheel') {
           prev();
         }
       },
@@ -100,14 +86,18 @@ function Stage() {
 
   return (
     <main
-      ref={stageRef}
       data-stage=""
       data-chapter={settled}
       data-target={target}
       data-locked={locked ? 'true' : 'false'}
       className={`relative h-[100svh] w-full overflow-hidden select-none${locked ? ' traveling' : ''}`}
     >
-      <World />
+      <div ref={stageRef} className="absolute inset-0">
+        <World />
+      </div>
+      <div id="physics-layer" className="pointer-events-none fixed inset-0 z-20">
+        <FloatLayer />
+      </div>
       <TopBar />
       <ChapterCard />
       <Timeline />

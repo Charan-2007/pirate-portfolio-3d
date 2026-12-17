@@ -73,7 +73,7 @@ export default function FloatLayer() {
 
   const [visible, setVisible] = useState(false);
   const itemRefs = useRef([]);
-  const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const pointerRef = useRef({ x: 0, y: 0, active: false, down: false });
   const canHoverRef = useRef(false);
   const physicsRef = useRef({
     engine: null,
@@ -114,16 +114,34 @@ export default function FloatLayer() {
     const handleWindowPointerLeave = () => {
       pointerRef.current.active = false;
     };
+    const handleWindowPointerDown = () => {
+      pointerRef.current.down = true;
+    };
+    const handleWindowPointerUp = () => {
+      pointerRef.current.down = false;
+    };
 
     window.addEventListener('pointermove', handleWindowPointerMove, {
       passive: true,
     });
     window.addEventListener('pointerleave', handleWindowPointerLeave);
+    window.addEventListener('pointerdown', handleWindowPointerDown, {
+      passive: true,
+    });
+    window.addEventListener('pointerup', handleWindowPointerUp, {
+      passive: true,
+    });
+    window.addEventListener('pointercancel', handleWindowPointerUp, {
+      passive: true,
+    });
 
     return () => {
       mq.removeEventListener('change', syncHover);
       window.removeEventListener('pointermove', handleWindowPointerMove);
       window.removeEventListener('pointerleave', handleWindowPointerLeave);
+      window.removeEventListener('pointerdown', handleWindowPointerDown);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
     };
   }, []);
 
@@ -181,13 +199,13 @@ export default function FloatLayer() {
       const body =
         activeMode === 'contact'
           ? Matter.Bodies.circle(startX, startY, halfW, {
-              frictionAir: 0.012,
+              frictionAir: 0.02,
               restitution: 0.7,
               density: 0.002,
             })
           : Matter.Bodies.rectangle(startX, startY, itemW, itemH, {
               chamfer: { radius: 10 },
-              frictionAir: 0.012,
+              frictionAir: 0.02,
               restitution: 0.7,
               density: 0.002,
             });
@@ -241,8 +259,8 @@ export default function FloatLayer() {
           const m = body.mass;
 
           // Gentle anchor spring so cluster holds without preventing throws
-          const sx = (anchor.x - body.position.x) * 0.000018 * m;
-          const sy = (anchor.y - body.position.y) * 0.000018 * m;
+          const sx = (anchor.x - body.position.x) * 0.000008 * m;
+          const sy = (anchor.y - body.position.y) * 0.000008 * m;
 
           // Subtle buoyancy bob
           const bx = Math.sin(simTime * ph.sx + ph.px) * 0.000025 * m;
@@ -250,20 +268,20 @@ export default function FloatLayer() {
 
           let rx = 0;
           let ry = 0;
-          if (canHoverRef.current && ptr.active && !isDragging) {
+          if (canHoverRef.current && ptr.active && !ptr.down && !isDragging) {
             const dx = body.position.x - ptr.x;
             const dy = body.position.y - ptr.y;
             const distSq = dx * dx + dy * dy;
             if (distSq < REPEL_RADIUS * REPEL_RADIUS) {
               if (distSq > 1) {
                 const dist = Math.sqrt(distSq);
-                const strength = (1 - dist / REPEL_RADIUS) * 0.16 * m;
+                const strength = (1 - dist / REPEL_RADIUS) * 0.065 * m;
                 rx = (dx / dist) * strength;
                 ry = (dy / dist) * strength;
               } else {
                 const fallbackAngle = i * 1.3 + 0.4;
-                rx = Math.cos(fallbackAngle) * 0.16 * m;
-                ry = (dy >= 0 ? 1 : -1) * Math.sin(fallbackAngle) * 0.16 * m;
+                rx = Math.cos(fallbackAngle) * 0.065 * m;
+                ry = (dy >= 0 ? 1 : -1) * Math.sin(fallbackAngle) * 0.065 * m;
               }
             }
           }
@@ -355,27 +373,27 @@ export default function FloatLayer() {
     const item = st.items[index];
     if (!item) return;
 
-    if (activeMode === 'stack') {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-    }
-
     const now = performance.now();
     const pt = { x: event.clientX, y: event.clientY };
 
     if (st.dragConstraint) {
       Matter.Composite.remove(st.engine.world, st.dragConstraint);
+      st.dragConstraint = null;
     }
 
-    const constraint = Matter.Constraint.create({
-      pointA: pt,
-      bodyB: item.body,
-      stiffness: 0.2,
-      damping: 0.1,
-      length: 0,
-    });
-    Matter.Composite.add(st.engine.world, constraint);
+    if (activeMode === 'stack') {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      const constraint = Matter.Constraint.create({
+        pointA: pt,
+        bodyB: item.body,
+        stiffness: 0.2,
+        damping: 0.1,
+        length: 0,
+      });
+      Matter.Composite.add(st.engine.world, constraint);
+      st.dragConstraint = constraint;
+    }
 
-    st.dragConstraint = constraint;
     st.activePointerId = event.pointerId;
     st.dragMeta = {
       index,
@@ -390,38 +408,56 @@ export default function FloatLayer() {
 
   const handlePointerMove = (event) => {
     const st = physicsRef.current;
-    if (!st.dragConstraint || st.activePointerId !== event.pointerId) return;
+    if (!st.engine || st.activePointerId !== event.pointerId || !st.dragMeta) return;
     event.stopPropagation();
 
     const pt = { x: event.clientX, y: event.clientY };
-    st.dragConstraint.pointA = pt;
+    const dist = Math.hypot(
+      pt.x - st.dragMeta.startX,
+      pt.y - st.dragMeta.startY
+    );
 
-    if (st.dragMeta) {
-      const dist = Math.hypot(
-        pt.x - st.dragMeta.startX,
-        pt.y - st.dragMeta.startY
-      );
-      if (dist >= 6) {
-        if (!st.dragMeta.moved) {
+    if (dist >= 6 && !st.dragMeta.moved) {
+      st.dragMeta.moved = true;
+      if (!st.dragConstraint) {
+        const item = st.items[st.dragMeta.index];
+        if (item) {
           event.currentTarget.setPointerCapture?.(event.pointerId);
+          const constraint = Matter.Constraint.create({
+            pointA: pt,
+            bodyB: item.body,
+            stiffness: 0.2,
+            damping: 0.1,
+            length: 0,
+          });
+          Matter.Composite.add(st.engine.world, constraint);
+          st.dragConstraint = constraint;
         }
-        st.dragMeta.moved = true;
       }
-      st.dragMeta.history.push({ x: pt.x, y: pt.y, t: performance.now() });
-      if (st.dragMeta.history.length > 12) {
-        st.dragMeta.history.shift();
-      }
+    }
+
+    if (st.dragConstraint) {
+      st.dragConstraint.pointA = pt;
+    }
+
+    st.dragMeta.history.push({ x: pt.x, y: pt.y, t: performance.now() });
+    if (st.dragMeta.history.length > 12) {
+      st.dragMeta.history.shift();
     }
   };
 
   const releaseDrag = (event) => {
     event.stopPropagation();
     const st = physicsRef.current;
-    if (!st.engine || !st.dragConstraint || st.activePointerId !== event.pointerId) {
+    if (!st.engine || st.activePointerId !== event.pointerId) {
       return;
     }
 
-    Matter.Composite.remove(st.engine.world, st.dragConstraint);
+    if (st.dragConstraint) {
+      Matter.Composite.remove(st.engine.world, st.dragConstraint);
+      st.dragConstraint = null;
+    }
+
     const meta = st.dragMeta;
     if (meta) {
       const item = st.items[meta.index];
@@ -429,9 +465,9 @@ export default function FloatLayer() {
       meta.wasDrag = meta.moved || elapsed >= 300;
       if (item) {
         if (meta.moved) {
-          const vel = computeFlickVelocity(meta.history, 2.0, 36);
+          const vel = computeFlickVelocity(meta.history, 1.4, 28);
           Matter.Body.setVelocity(item.body, vel);
-        } else {
+        } else if (activeMode === 'stack') {
           const dx = item.body.position.x - event.clientX;
           const dy = item.body.position.y - event.clientY;
           const mag = Math.hypot(dx, dy) || 1;
@@ -443,7 +479,6 @@ export default function FloatLayer() {
       }
     }
 
-    st.dragConstraint = null;
     st.activePointerId = null;
   };
 
