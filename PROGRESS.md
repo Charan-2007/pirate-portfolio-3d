@@ -1,0 +1,77 @@
+# 3D Sailing Portfolio — Build Progress (`world-3d`)
+
+## Branch & Status
+- Branch: `world-3d` (created from `islands-redesign` at `6aacef8`)
+- Raw folders `3d/` and `Certificates/` added to `.gitignore` (never committed or shipped)
+
+| Phase | Status | Runs | HARD Result | Commit |
+| --- | --- | --- | --- | --- |
+| Phase 0 — Preflight & Assets | done | 1 | clean (`assets.json` synced) | pending |
+| Phase 1 — Foundation & Harness | in_progress | - | - | - |
+| Phase 2 — World Art & Tiers | pending | - | - | - |
+| Phase 3 — DOM UI, Content & Fallback | pending | - | - | - |
+| Phase 4 — Rapier Floating Objects | pending | - | - | - |
+| Phase 5 — 3D Projects Carousel | pending | - | - | - |
+| Phase 6 — Final Regression & Docs | pending | - | - | - |
+
+## Phase 0 Plan (8 lines)
+1. Branch `world-3d` from `islands-redesign` and ignore raw `3d/` and `Certificates/`.
+2. One best-effort read-only check of the 3 reference sites -> `docs/reference-notes.md`.
+3. Inspect all 9 certificate PDFs + `Full-Stack-Developer-Certificate.pdf` for PII/QR codes and copy the 9 site PDFs into `public/certificates/`.
+4. Inspect `3d/Pirate/Previews/` + `3d/Nature/Side/` -> write `docs/model-catalog.md`, copy 22 GLBs + `Textures/colormap.png` (< 3 MB) to `public/models/`.
+5. Remove `matter-js`, install React 18 compatible `three`, `@react-three/fiber@8`, `@react-three/drei@9`, `@react-three/rapier@1`, `zustand`.
+6. Write `scripts/scan-assets.mjs` (wire `predev`/`prebuild`/`preverify`) and `src/data/models.js` with normalized sizes.
+7. Run `scan-assets.mjs`, verify `src/data/assets.json` parity, update `PROGRESS.md`, commit `"phase 0"`.
+
+## 3 Riskiest Assumptions & Catching Tests
+1. **Pirate GLBs reference external `Textures/colormap.png`** (not embedded) — if missing, models 404 and render white. Caught by HARD test: every GLB/texture request returns `200` and boat material has a `map`.
+2. **Headless SwiftShader WebGL + Rapier WASM timing** — shader compile or WASM init can stall past load timeout or cause frame spikes. Caught by HARD checks: `ready <= 30s`, non-blank canvas pixel variance, and teleport/draw-call/triangle budgets.
+3. **Screen-space floating physics stability (`<Hud>` ortho overlay)** — mixing pointer raycasting, click vs drag, and Rapier impulses can lose fast drags or accidentally trigger links/chapter turns. Caught by Phase 4 HARD checks: nudge `<= 0.6x` width, throw `>= 140px`, click fires link/download while drag does neither.
+
+## Asset Findings & Mappings
+
+### 3D Models (`public/models/`, `22` GLBs + `Textures/colormap.png` = `798.3 KB`)
+- Source: `3d/Pirate/GLB format/` (72 GLBs, 0 unmatched) and `3d/Nature/GLTF format/` (329 GLBs, 7 `ground_*` without PNG previews ignored).
+- Full table in `docs/model-catalog.md`. Normalized targets in `src/data/models.js` (boat `ship-medium.glb` normalized to `3.2` units long).
+- Chosen set reason: cohesive stylized tropical island look (Pirate kit shares one `10 KB` `Textures/colormap.png`; Nature kit adds embedded-color `tree_oak`, `tent_detailedClosed`, `campfire_stones`). Total `798.3 KB` (well under `3 MB` cap).
+- **Missing optional texture issue prevented:** `Textures/colormap.png` copied to `public/models/Textures/colormap.png`.
+
+### Certificate PII Audit & Mapping (`public/certificates/`, 9 PDFs, ~`2.23 MB`)
+Inspected visually via PDF render + OCR. None contained DOB, home address, phone number, email, or college roll number (`24PA...`), so none require gitignoring under Amendment 4:
+
+| Output File (`public/certificates/`) | Source File | Card Mapping | Roll No / DOB / Phone / Addr / Email | QR Code / Other | Needs Review? |
+| --- | --- | --- | --- | --- | --- |
+| `nptel-daa.pdf` | `Nptel/NPTEL_Adsaa.pdf` | `nptel-daa` (featured) | NPTEL exam roll `NPTEL26CS67S352700032` (not college roll); no DOB/phone/addr/email | Verification QR code; portrait photo; printed score `51%` (`13.33/25` + `37.5/75`) | Optional review (exam roll + photo + score visible inside PDF; not shown on site card) |
+| `infosys-ai-first.pdf` | `Al-first Software Engineering Certificate.pdf` | `infosys-aifirst` | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-intro-ai.pdf` | `Introduction to Artificial Intelligence Certificate.pdf` | AI Foundations popover #1 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-deep-learning.pdf` | `Introduction to Deep Learning Certificate.pdf` | AI Foundations popover #2 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-nlp.pdf` | `Introduction to Natural Language Processing Infosys Certificate_.pdf` | AI Foundations popover #3 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-openai-gpt-models.pdf` | `Introduction to OpenAI GPT Models Certificate.pdf` | AI Foundations popover #4 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-openai-gpt3-developers.pdf` | `OpenAl Generative Pre-trained Transformer 3 (GPT-3) for developers Certificate.pdf` | AI Foundations popover #5 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `infosys-prompt-engineering.pdf` | `Prompt Engineering Certificate.pdf` | AI Foundations popover #6 | None | Verification QR code (`verify.onwingspan.com`) | No |
+| `abhinava-hackathon.pdf` | `abhinaya_hackthon.pdf` | `abhinava` | None | Verification QR code; reads "participated in Quiz of ABHINAVA 2-DAY HACKATHON" | No |
+
+### Excluded PDFs in `Certificates/` (NOT copied to site)
+- **`Full-Stack-Developer-Certificate.pdf`** (Amendment 5):
+  - **Issuer:** One Roadmap (`oneroadmap`)
+  - **Title:** Certificate Of Achievement — Full Stack Developer (One Roadmap Skill Certification Test)
+  - **Date:** March 25, 2026
+  - **Verification ID:** `CERT-65532C5E`
+- `Ui_Ux Workshop Certificate.pdf`: ignored per spec.
+
+### Missing Optional Assets
+- `public/resume.pdf`: **missing** → Resume buttons hidden until added (Amendment 8).
+- `public/projects/<slug>.png|jpg|webp`: **0/7 present** (`show-star`, `neovault-paywave`, `eco-plastic`, `algo-visual-pro`, `ecoecho`, `pulse-music-player`, `interactive-portfolio`) → generated `CanvasTexture` posters used.
+
+## Phase 1 Plan (Foundation, Camera Rig, Input & Test Harness)
+1. Update `vite.config.js` (if needed for clean chunking of `FallbackSite`), `src/lib/gsap.js` (core `gsap` only), and `src/data/world.js` (stops `S0..S5`, `CatmullRomCurve3`, island collision circles, sun elevations, desktop & portrait camera poses, clearance checker).
+2. Create `src/lib/worldStore.js` (Zustand store + mutable `worldMotion` ref for `useFrame`), `src/lib/inputController.js` (custom wheel accumulator, keys, touch swipe, hash sync), and `src/lib/testHook.js` (`window.__app` under `?test=1` + `body` dataset attrs).
+3. Delete the old 2D components (`World.jsx`, `Sea.jsx`, `Island.jsx`, `Boat.jsx`, `FloatLayer.jsx`, `DotSphere.jsx`, `ProjectDrawer.jsx`, `src/lib/physics.js`, `src/lib/useReveal.js`).
+4. Build `src/components/scene/Experience.jsx`, `CameraRig.jsx`, `BoatRig.jsx`, `PlaceholderWorld.jsx` (box boat, box islands, grid sea), minimal UI nav (`TopBar`, `Timeline`), and minimal lazy `FallbackSite.jsx`.
+5. Update `scripts/verify.mjs` FIRST with Phase 1 HARD checks (SwiftShader WebGL launch, zero console/warning/page errors, same-origin/no-404, non-blank canvas, ready < 30s, navigation/stuck-input, all 12 pairs + 0↔5 boat/heading/monotonic/teleport, clearance >= 10u, `?webgl=off` zero 3D chunks, privacy scan, `assets.json` parity).
+6. Run baseline `verify` (expect fail before impl or confirm scaffold baseline), implement, run verify loop (max 4 runs), inspect screenshots/filmstrips, commit `"phase 1"`.
+
+### Phase 1 — 3 Riskiest Assumptions & Catching Tests
+1. **GSAP tween interruption during rapid direction changes** could lock inputs or teleport the boat. Caught by: `stuck-input` stress tests + all 12 pairs & `0↔5` teleport/heading/end-position checks.
+2. **Playwright SwiftShader WebGL context loss or slow shader compile** could fail `ready` or leave a blank canvas. Caught by: non-blank pixel variance check + `ready < 30s` + console/pageerror check.
+3. **Fallback lazy chunk accidentally statically importing `three`** via shared helper. Caught by: `?webgl=off` network request audit asserting zero `three`/`@react-three` chunk requests.

@@ -3,3 +3,5 @@ dist
 verify/
 .env
 .env.*
+3d/
+Certificates/

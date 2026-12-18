@@ -1,0 +1,77 @@
+{
+  "models": {
+    "barrel": "/models/barrel.glb",
+    "campfire_stones": "/models/campfire_stones.glb",
+    "chest": "/models/chest.glb",
+    "crate": "/models/crate.glb",
+    "flag-high-pennant": "/models/flag-high-pennant.glb",
+    "palm-bend": "/models/palm-bend.glb",
+    "palm-detailed-bend": "/models/palm-detailed-bend.glb",
+    "palm-detailed-straight": "/models/palm-detailed-straight.glb",
+    "patch-grass-foliage": "/models/patch-grass-foliage.glb",
+    "rocks-a": "/models/rocks-a.glb",
+    "rocks-b": "/models/rocks-b.glb",
+    "rocks-c": "/models/rocks-c.glb",
+    "rocks-sand-a": "/models/rocks-sand-a.glb",
+    "ship-medium": "/models/ship-medium.glb",
+    "structure-platform-dock-small": "/models/structure-platform-dock-small.glb",
+    "structure-platform-dock": "/models/structure-platform-dock.glb",
+    "structure-roof": "/models/structure-roof.glb",
+    "structure": "/models/structure.glb",
+    "tent_detailedClosed": "/models/tent_detailedClosed.glb",
+    "tower-complete-large": "/models/tower-complete-large.glb",
+    "tower-complete-small": "/models/tower-complete-small.glb",
+    "tree_oak": "/models/tree_oak.glb"
+  },
+  "modelTextures": {
+    "colormap": "/models/Textures/colormap.png"
+  },
+  "certificates": {
+    "nptel-daa": "/certificates/nptel-daa.pdf",
+    "infosys-aifirst": "/certificates/infosys-ai-first.pdf",
+    "infosys-foundations": null,
+    "abhinava": "/certificates/abhinava-hackathon.pdf"
+  },
+  "aiFoundationCourses": [
+    {
+      "id": "intro-ai",
+      "title": "Introduction to Artificial Intelligence",
+      "file": "/certificates/infosys-intro-ai.pdf"
+    },
+    {
+      "id": "deep-learning",
+      "title": "Introduction to Deep Learning",
+      "file": "/certificates/infosys-deep-learning.pdf"
+    },
+    {
+      "id": "nlp",
+      "title": "Introduction to Natural Language Processing",
+      "file": "/certificates/infosys-nlp.pdf"
+    },
+    {
+      "id": "openai-gpt-models",
+      "title": "Introduction to OpenAI GPT Models",
+      "file": "/certificates/infosys-openai-gpt-models.pdf"
+    },
+    {
+      "id": "openai-gpt3-developers",
+      "title": "OpenAI GPT-3 for Developers",
+      "file": "/certificates/infosys-openai-gpt3-developers.pdf"
+    },
+    {
+      "id": "prompt-engineering",
+      "title": "Prompt Engineering",
+      "file": "/certificates/infosys-prompt-engineering.pdf"
+    }
+  ],
+  "projects": {
+    "show-star": null,
+    "neovault-paywave": null,
+    "eco-plastic": null,
+    "algo-visual-pro": null,
+    "ecoecho": null,
+    "pulse-music-player": null,
+    "interactive-portfolio": null
+  },
+  "resume": null
+}
