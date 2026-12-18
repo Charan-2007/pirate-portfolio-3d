@@ -33,6 +33,7 @@ export function installTestHookIfEnabled() {
           fps: Number(worldMotion.fps.toFixed(1)),
           drawCalls: worldMotion.drawCalls,
           triangles: worldMotion.triangles,
+          boatHasMap: Boolean(worldMotion.boatHasMap),
           stopPos: { ...worldMotion.stopPos },
           camera: { ...worldMotion.camera },
           boat: {

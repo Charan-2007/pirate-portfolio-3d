@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | Phase 0 — Preflight & Assets | done | 1 | clean (`assets.json` synced, 9 PDFs + 22 GLBs) | `cf0c60d` + cert commit |
 | Phase 1 — Foundation & Harness | done | 6 | 20/20 PASS | `phase 1` |
-| Phase 2 — World Art & Tiers | in_progress | - | - | - |
+| Phase 2 — World Art & Tiers | done | 2 | 28/28 PASS | `phase 2` |
 | Phase 3 — DOM UI, Content & Fallback | pending | - | - | - |
 | Phase 4 — Rapier Floating Objects | pending | - | - | - |
 | Phase 5 — 3D Projects Carousel | pending | - | - | - |
@@ -96,3 +96,16 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 - Risky Assumption 1: `GLTFLoader` resolves relative `Textures/colormap.png` (`material.map !== null`) cleanly across all 22 GLBs without white/untextured fallback or cross-origin asset fetches.
 - Risky Assumption 2: Topographic contour `WaterPlane` GLSL (using radial/island uniform distances up to 8 `SHADER_ISLANDS` + shoreline foam) compiles cleanly on SwiftShader ANGLE without warnings or shader artifacts.
 - Risky Assumption 3: `InstancedMesh` batching + tier prop culling (`100%/60%/30%`) hits strict per-stop budgets (`<=80` draw calls on Low, `<=140` Medium, `<=220` High) even when adjacent islands/archipelago are visible.
+
+
+## Phase 2 — Completion Notes (Run 2 Verified)
+- Result: **28/28 HARD checks PASS** (`HARD failures: 0`) across `1280x720` and `390x844` on `Low`, `Medium`, and `High` quality tiers.
+- Baseline -> Run 2: Run 0 had 6 expected GLB/`boatHasMap` failures; Run 1 fixed 1 `toNonIndexed()` warning in `makeIsland.js` (also refined 3-quarter key lighting, water contour width, and lighthouse scale); Run 2 exited `0` with all GLBs + `Textures/colormap.png` HTTP `200` and `boatHasMap === true`.
+- Peak Tier Budgets observed across stops `0..5`: Low `31 calls / 12,037 tris` (`<=80 / 120k`), Medium `41 calls / 21,845 tris` (`<=140 / 250k`), High `44 calls / 29,633 tris` (`<=220 / 400k`).
+- Visual review: inspected Run 2 `1280x720-{high,medium,low}` and `390x844-{high,medium,low}` stop captures plus `filmstrip-{1to0,2to3,4to3,0to5}-3.png`. Crisp island terraces, GLB landmarks/palms, boat wake quads, warm sunset gradient shifts (`40° -> 10°`), and thin topographic sea contours verified defect-free.
+
+## Phase 3 Plan & 3 Riskiest Assumptions
+- Plan: Extend `scripts/verify.mjs` FIRST with Phase 3 HARD checks (`ChapterCard` inside viewport & clear of TopBar/Timeline, zero `backdrop-filter` across computed styles, Graphics selector updating `state().dpr` & `shadows`, `SeaHeader` headings on `2..5`, full `?webgl=off` profile/project/cert/contact verification). Add `LoadingScreen`, `SeaHeader`, `A11yList`, refine `ChapterCard` (compact desktop `About` fit + big title + Resume hidden until `public/resume.pdf`), upgrade `TopBar` & full `FallbackSite`. Verify and inspect screenshots before committing `phase 3`.
+- Risky Assumption 1: Compacting `ChapterCard` (`About`) on `1280x720` without `backdrop-filter` fits all coursework, CP stats, strengths, AI workflow note, and the `Next: Stack` CTA cleanly inside max-height without internal overflow clipping.
+- Risky Assumption 2: Clicking Graphics quality tiers (`High` / `Medium` / `Low`) in `TopBar` updates `<Canvas dpr shadows gl>` cleanly under R3F / SwiftShader without WebGL context loss or console warnings.
+- Risky Assumption 3: `LoadingScreen` driven by Drei `useProgress` dismisses cleanly on ready and never leaves an invisible `pointer-events` overlay blocking Playwright clicks or canvas input.

@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { getTierConfig, useWorldStore } from '../../lib/worldStore';
 import BoatRig from './BoatRig';
 import CameraRig from './CameraRig';
-import PlaceholderWorld from './PlaceholderWorld';
+import Clouds from './Clouds';
+import Islands from './Islands';
+import Lighting from './Lighting';
+import { ModelCacheProvider } from './ModelCache';
+import SkyDome from './SkyDome';
+import WaterPlane from './WaterPlane';
 
 export default function Experience() {
   const effectiveQuality = useWorldStore((s) => s.effectiveQuality);
@@ -45,11 +50,19 @@ export default function Experience() {
       }}
       className="h-full w-full"
     >
-      <color attach="background" args={['#94B6DF']} />
-      <fog attach="fog" args={['#94B6DF', 140, 620]} />
-      <PlaceholderWorld />
-      <BoatRig />
-      <CameraRig />
+      <color attach="background" args={['#FFD9A8']} />
+      <fog attach="fog" args={['#FFD9A8', 140, 620]} />
+      <Lighting />
+      <SkyDome />
+      <WaterPlane />
+      <Clouds />
+      <Suspense fallback={null}>
+        <ModelCacheProvider>
+          <Islands />
+          <BoatRig />
+          <CameraRig />
+        </ModelCacheProvider>
+      </Suspense>
     </Canvas>
   );
 }

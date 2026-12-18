@@ -13,6 +13,11 @@ const VIEWPORTS = [
   { name: '1280x720', width: 1280, height: 720, mobile: false },
   { name: '390x844', width: 390, height: 844, mobile: true },
 ];
+const TIER_BUDGETS = {
+  low: { drawCalls: 80, triangles: 120000 },
+  medium: { drawCalls: 140, triangles: 250000 },
+  high: { drawCalls: 220, triangles: 400000 },
+};
 const CHROMIUM_ARGS = [
   '--use-angle=swiftshader',
   '--use-gl=angle',
@@ -250,6 +255,7 @@ async function attachTelemetry(page, qualityTier = 'low') {
   const consoleIssues = [];
   const pageErrors = [];
   const badNetwork = [];
+  const assetResponses = [];
   let totalBytes = 0;
 
   page.on('console', (msg) => {
@@ -283,6 +289,9 @@ async function attachTelemetry(page, qualityTier = 'low') {
     const url = res.url();
     if (url.startsWith(BASE_URL)) {
       const status = res.status();
+      if (/\/models\/.*\.(glb|png)$/i.test(url)) {
+        assetResponses.push({ url: url.replace(BASE_URL, ''), status });
+      }
       if (status >= 400) {
         badNetwork.push(`HTTP ${status}: ${url}`);
       }
@@ -292,7 +301,7 @@ async function attachTelemetry(page, qualityTier = 'low') {
   });
 
   return {
-    getErrors: () => ({ consoleIssues, pageErrors, badNetwork, totalBytes }),
+    getErrors: () => ({ consoleIssues, pageErrors, badNetwork, assetResponses, totalBytes }),
   };
 }
 
@@ -666,25 +675,58 @@ async function main() {
       if (loadOk) {
         const blankIssues = [];
         const overflowIssues = [];
+        const framingIssues = [];
+        const budgetIssues = [];
+        let maxCalls = 0;
+        let maxTris = 0;
+        let boatHasMap = false;
+
         for (let i = 0; i < CHAPTER_COUNT; i += 1) {
           if (i > 0) {
             await page.locator('[data-testid="timeline"] button[data-stop]').nth(i).click();
             await waitForSettled(page, i);
           }
+          await sleep(120);
           const png = await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-low-${i}-${LABELS[i]}.png`) });
           const { stdev } = computePngVariance(png);
           if (stdev <= 2.0) blankIssues.push(`ch${i} blank (stdev=${stdev})`);
-          const ov = await page.evaluate(() => ({
+          const snap = await page.evaluate(() => ({
             sw: document.documentElement.scrollWidth,
             cw: document.documentElement.clientWidth,
             sh: document.documentElement.scrollHeight,
             ch: document.documentElement.clientHeight,
+            state: window.__app.state(),
           }));
-          if (ov.sw !== ov.cw || ov.sh !== ov.ch) {
-            overflowIssues.push(`ch${i}: ${ov.sw}x${ov.sh} != ${ov.cw}x${ov.ch}`);
+          if (snap.sw !== snap.cw || snap.sh !== snap.ch) {
+            overflowIssues.push(`ch${i}: ${snap.sw}x${snap.sh} != ${snap.cw}x${snap.ch}`);
+          }
+          if (snap.state.boatHasMap) boatHasMap = true;
+          maxCalls = Math.max(maxCalls, snap.state.drawCalls || 0);
+          maxTris = Math.max(maxTris, snap.state.triangles || 0);
+          if (snap.state.drawCalls > TIER_BUDGETS.low.drawCalls) {
+            budgetIssues.push(`ch${i} calls=${snap.state.drawCalls}>${TIER_BUDGETS.low.drawCalls}`);
+          }
+          if (snap.state.triangles > TIER_BUDGETS.low.triangles) {
+            budgetIssues.push(`ch${i} tris=${snap.state.triangles}>${TIER_BUDGETS.low.triangles}`);
+          }
+          if (i === 0 || i === 1) {
+            const islId = i === 0 ? 'hi' : 'about';
+            const isl = (snap.state.islands || []).find((it) => it.id === islId);
+            if (!isl || !isl.screen) {
+              framingIssues.push(`ch${i} missing projected ${islId}`);
+            } else if (!vp.mobile) {
+              if (isl.screen.x <= 0 || isl.screen.x >= vp.width * 0.55 || isl.screen.y <= 0 || isl.screen.y >= vp.height) {
+                framingIssues.push(`ch${i} ${islId} screen=(${isl.screen.x.toFixed(0)},${isl.screen.y.toFixed(0)})`);
+              }
+            } else if (isl.screen.x <= 0 || isl.screen.x >= vp.width || isl.screen.y <= 0 || isl.screen.y >= vp.height * 0.5) {
+              framingIssues.push(`ch${i} ${islId} mobile screen=(${isl.screen.x.toFixed(0)},${isl.screen.y.toFixed(0)})`);
+            }
           }
         }
         addResult(vp.name, 'Stops 0..5 non-blank canvas & zero overflow', blankIssues.length === 0 && overflowIssues.length === 0, [...blankIssues, ...overflowIssues].join(' | ') || 'clean');
+        addResult(vp.name, 'Island framing (ch0, ch1)', framingIssues.length === 0, framingIssues.join(' | ') || 'clean');
+        addResult(vp.name, 'Low tier budget caps (<=80 calls, <=120k tris)', budgetIssues.length === 0, budgetIssues.join(' | ') || `max=${maxCalls} calls, ${maxTris} tris`);
+        advisory.push({ viewport: vp.name, check: 'Low tier peak stats', details: `calls=${maxCalls} tris=${maxTris}` });
 
         // Navigation & input checks
         const navIssues = [];
@@ -787,44 +829,97 @@ async function main() {
       const errs = tel.getErrors();
       const netOk = errs.consoleIssues.length === 0 && errs.pageErrors.length === 0 && errs.badNetwork.length === 0;
       addResult(vp.name, 'Zero console errors/warnings/pageerrors & valid requests', netOk, errs.consoleIssues.concat(errs.pageErrors, errs.badNetwork).join(' | ') || 'clean');
+      const hasBoatGlb = errs.assetResponses.some((r) => r.url === '/models/ship-medium.glb' && r.status === 200);
+      const hasColormap = errs.assetResponses.some((r) => r.url === '/models/Textures/colormap.png' && r.status === 200);
+      const failedAssets = errs.assetResponses.filter((r) => r.status >= 400).map((r) => `${r.status}:${r.url}`);
+      const boatMapped = await page.evaluate(() => Boolean(window.__app?.state?.()?.boatHasMap)).catch(() => false);
+      const assetOk = hasBoatGlb && hasColormap && failedAssets.length === 0 && boatMapped;
+      addResult(
+        vp.name,
+        'GLB + colormap HTTP 200 & boatHasMap (low)',
+        assetOk,
+        assetOk ? `assets=${errs.assetResponses.length} boatHasMap=true` : `boatGlb=${hasBoatGlb} colormap=${hasColormap} boatHasMap=${boatMapped} failed=${failedAssets.join(',')}`
+      );
       advisory.push({ viewport: vp.name, check: 'First-load HTTP bytes', details: `${(errs.totalBytes / 1024).toFixed(1)} KB` });
       await ctx.close();
     }
 
-    // 3. Medium tier screenshot pass
-    for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({
-        viewport: { width: vp.width, height: vp.height },
-        isMobile: vp.mobile,
-        hasTouch: vp.mobile,
-      });
-      const page = await ctx.newPage();
-      const tel = await attachTelemetry(page, 'medium');
-      let ok = true;
-      const notes = [];
-      try {
-        await page.goto(`${BASE_URL}/?test=1&quality=medium`, { waitUntil: 'domcontentloaded' });
-        await waitForReady(page, 30000);
-        for (let i = 0; i < CHAPTER_COUNT; i += 1) {
-          if (i > 0) {
-            await page.locator('[data-testid="timeline"] button[data-stop]').nth(i).click();
-            await waitForSettled(page, i);
+    // 3. Medium & High tier stops, budgets, GLB texture checks & screenshots
+    for (const tier of ['medium', 'high']) {
+      for (const vp of VIEWPORTS) {
+        const ctx = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.mobile,
+          hasTouch: vp.mobile,
+        });
+        const page = await ctx.newPage();
+        const tel = await attachTelemetry(page, tier);
+        let ok = true;
+        const notes = [];
+        let maxCalls = 0;
+        let maxTris = 0;
+        let boatHasMap = false;
+        const budget = TIER_BUDGETS[tier];
+
+        try {
+          await page.goto(`${BASE_URL}/?test=1&quality=${tier}`, { waitUntil: 'domcontentloaded' });
+          await waitForReady(page, 30000);
+          for (let i = 0; i < CHAPTER_COUNT; i += 1) {
+            if (i > 0) {
+              await page.locator('[data-testid="timeline"] button[data-stop]').nth(i).click();
+              await waitForSettled(page, i);
+            }
+            await sleep(120);
+            const png = await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-${tier}-${i}-${LABELS[i]}.png`) });
+            const { stdev } = computePngVariance(png);
+            if (stdev <= 2.0) notes.push(`ch${i} blank`);
+            const st = await page.evaluate(() => window.__app.state());
+            if (st.boatHasMap) boatHasMap = true;
+            maxCalls = Math.max(maxCalls, st.drawCalls || 0);
+            maxTris = Math.max(maxTris, st.triangles || 0);
+            if (st.drawCalls > budget.drawCalls) {
+              notes.push(`ch${i} calls=${st.drawCalls}>${budget.drawCalls}`);
+            }
+            if (st.triangles > budget.triangles) {
+              notes.push(`ch${i} tris=${st.triangles}>${budget.triangles}`);
+            }
+            if (i === 0 || i === 1) {
+              const islId = i === 0 ? 'hi' : 'about';
+              const isl = (st.islands || []).find((it) => it.id === islId);
+              if (!isl || !isl.screen) {
+                notes.push(`ch${i} missing ${islId}`);
+              } else if (!vp.mobile && (isl.screen.x <= 0 || isl.screen.x >= vp.width * 0.55 || isl.screen.y <= 0 || isl.screen.y >= vp.height)) {
+                notes.push(`ch${i} ${islId} screen=(${isl.screen.x.toFixed(0)},${isl.screen.y.toFixed(0)})`);
+              } else if (vp.mobile && (isl.screen.x <= 0 || isl.screen.x >= vp.width || isl.screen.y <= 0 || isl.screen.y >= vp.height * 0.5)) {
+                notes.push(`ch${i} ${islId} mobile=(${isl.screen.x.toFixed(0)},${isl.screen.y.toFixed(0)})`);
+              }
+            }
           }
-          const png = await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-medium-${i}-${LABELS[i]}.png`) });
-          const { stdev } = computePngVariance(png);
-          if (stdev <= 2.0) notes.push(`ch${i} blank`);
+        } catch (e) {
+          ok = false;
+          notes.push(e.message);
         }
-      } catch (e) {
-        ok = false;
-        notes.push(e.message);
+
+        const err = tel.getErrors();
+        const hasBoatGlb = err.assetResponses.some((r) => r.url === '/models/ship-medium.glb' && r.status === 200);
+        const hasColormap = err.assetResponses.some((r) => r.url === '/models/Textures/colormap.png' && r.status === 200);
+        const failedAssets = err.assetResponses.filter((r) => r.status >= 400).map((r) => `${r.status}:${r.url}`);
+        if (!hasBoatGlb || !hasColormap || !boatHasMap || failedAssets.length) {
+          notes.push(`assets(glb=${hasBoatGlb},map=${hasColormap},boatMap=${boatHasMap},fail=${failedAssets.join(',')})`);
+        }
+        if (err.consoleIssues.length || err.pageErrors.length || err.badNetwork.length) {
+          ok = false;
+          notes.push(...err.consoleIssues, ...err.pageErrors, ...err.badNetwork);
+        }
+        addResult(
+          vp.name,
+          `${tier} tier budgets, framing, GLB/map & zero errors`,
+          ok && notes.length === 0,
+          notes.join(' | ') || `max=${maxCalls} calls, ${maxTris} tris, assets=${err.assetResponses.length}`
+        );
+        advisory.push({ viewport: vp.name, check: `${tier} tier peak stats`, details: `calls=${maxCalls} tris=${maxTris}` });
+        await ctx.close();
       }
-      const err = tel.getErrors();
-      if (err.consoleIssues.length || err.pageErrors.length || err.badNetwork.length) {
-        ok = false;
-        notes.push(...err.consoleIssues, ...err.pageErrors, ...err.badNetwork);
-      }
-      addResult(vp.name, 'Medium tier non-blank screenshots & zero errors', ok && notes.length === 0, notes.join(' | ') || 'clean');
-      await ctx.close();
     }
   } finally {
     await browser.close();

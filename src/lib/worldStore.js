@@ -77,6 +77,7 @@ export const worldMotion = {
   moving: false,
   timeScale: 1,
   boat: { x: 0, y: 0, z: 0, yaw: Math.PI / 2, screen: { x: 0, y: 0 } },
+  boatHasMap: false,
   camera: { x: -30, y: 15, z: 22, progress: 0 },
   sunElev: 40,
   fps: 60,
