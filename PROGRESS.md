@@ -9,8 +9,8 @@
 | Phase 0 — Preflight & Assets | done | 1 | clean (`assets.json` synced, 9 PDFs + 22 GLBs) | `cf0c60d` + cert commit |
 | Phase 1 — Foundation & Harness | done | 6 | 20/20 PASS | `phase 1` |
 | Phase 2 — World Art & Tiers | done | 2 | 28/28 PASS | `phase 2` |
-| Phase 3 — DOM UI, Content & Fallback | pending | - | - | - |
-| Phase 4 — Rapier Floating Objects | pending | - | - | - |
+| Phase 3 — DOM UI, Content & Fallback | done | 1 | 31/31 PASS | `phase 3` |
+| Phase 4 — Rapier Floating Objects | in_progress | - | - | - |
 | Phase 5 — 3D Projects Carousel | pending | - | - | - |
 | Phase 6 — Final Regression & Docs | pending | - | - | - |
 
@@ -109,3 +109,15 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 - Risky Assumption 1: Compacting `ChapterCard` (`About`) on `1280x720` without `backdrop-filter` fits all coursework, CP stats, strengths, AI workflow note, and the `Next: Stack` CTA cleanly inside max-height without internal overflow clipping.
 - Risky Assumption 2: Clicking Graphics quality tiers (`High` / `Medium` / `Low`) in `TopBar` updates `<Canvas dpr shadows gl>` cleanly under R3F / SwiftShader without WebGL context loss or console warnings.
 - Risky Assumption 3: `LoadingScreen` driven by Drei `useProgress` dismisses cleanly on ready and never leaves an invisible `pointer-events` overlay blocking Playwright clicks or canvas input.
+
+
+## Phase 3 — Completion Notes (Run 1 Verified)
+- Result: **31/31 HARD checks PASS** (`HARD failures: 0`) across `1280x720` and `390x844` on `Low`, `Medium`, and `High`, plus `?webgl=off` fallback (desktop & mobile) and `deviceScaleFactor: 2` runtime Graphics switcher check (`dpr` `1 -> 1.5 -> 2`, `shadows` toggle cleanly with 0 console warnings).
+- Key changes: added `LoadingScreen` (`@react-three/drei/core/Progress.js` keeping `vendor-3d` at `883 kB`), `SeaHeader` (ch 2..5 with Contact email & hint-free Projects), `A11yList` (`sr-only` focusable directory), compact desktop `About` fit inside `ChapterCard` + bottom-left island titles, custom chevron styling on `TopBar`, and full `PROFILE` sections in `FallbackSite`.
+- Visual review: inspected `1280x720-low-{0..5}.png`, `390x844-low-{1,2,3,5}.png`, `1280x720-fallback.png`, `390x844-fallback.png`. Verified `Next: Stack` sits cleanly inside `About` desktop card without scroll clip, `SeaHeader` clears `TopBar` and open sea, zero `backdrop-filter` anywhere, and fallback has no overflow.
+
+## Phase 4 Plan & 3 Riskiest Assumptions
+- Plan: Extend `scripts/verify.mjs` FIRST with Rapier physics HARD checks across Chapters 2 (Stack), 4 (Certificates), and 5 (Contact): play-volume bounds 3s after settle, `<=30%` overlap, chip uprightness within `±12°`, hover cursor nudge `<=0.6x` item width, throw `>=140px` glide staying inside play area without chapter advance, Certificate card click firing real `download` event while drag does not, Infosys AI Foundations 6-course DOM popover, and Contact link click vs drag separation. Build `src/lib/textures.js` (system font CanvasTextures + `renderToStaticMarkup` Lucide icons + dispose) and `src/components/scene/FloatPhysics.jsx` inside screen-space `<Hud>` ortho camera with `@react-three/rapier` (`gravity={[0,0,0]}`), synced cleanly into `worldMotion.items` & `A11yList`.
+- Risky Assumption 1: `@react-three/rapier` runs cleanly inside Drei `<Hud>` (`createPortal` separate scene + orthographic camera matching screen coordinates `[-w/2..w/2, -h/2..h/2]`) and pointer events on HUD meshes receive accurate raycasts above/alongside GSAP stage input without triggering camera swipe navigation.
+- Risky Assumption 2: `renderToStaticMarkup` Lucide SVGs rasterized via `Image` (`data:image/svg+xml`) -> `CanvasTexture` render crisply under headless Chromium SwiftShader & HiDPI (`SRGBColorSpace`), load synchronously/fast on canvas without white flicker or cross-origin requests, and clean up memory safely across tier switches.
+- Risky Assumption 3: Gentle anchor restoring springs + angular restoring torque keep Stack IC chips readable (`<=±12°` after settle), gently nudgeable (`<=0.6x` width), AND throwable (`>=140px` glide) while preventing any item from escaping topbar/sea-header/timeline play margins.

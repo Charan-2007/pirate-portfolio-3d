@@ -1,4 +1,4 @@
-import { Download, Github, Linkedin, Mail } from 'lucide-react';
+import { ChevronDown, Download, Github, Linkedin, Mail } from 'lucide-react';
 import ASSETS from '../data/assets.json';
 import { CHAPTER_CONTENT } from '../data/content';
 import { LINKS } from '../data/links';
@@ -25,7 +25,7 @@ export default function TopBar() {
           goTo(0, { force: true });
         }}
         aria-label="Back to start"
-        className={`pointer-events-auto inline-flex min-h-[44px] items-center rounded-lg bg-[#0A0A0A]/[0.82] px-2.5 font-mono text-xs font-medium tracking-wider text-text transition-colors hover:text-accent sm:text-sm ${focusRing}`}
+        className={`pointer-events-auto inline-flex min-h-[44px] items-center rounded-lg bg-[#0A0A0A]/[0.88] px-3 font-mono text-xs font-medium tracking-wider text-text transition-colors hover:text-accent sm:text-sm ${focusRing}`}
       >
         {CHAPTER_CONTENT.hi.name}
       </a>
@@ -34,19 +34,25 @@ export default function TopBar() {
         <label className="sr-only" htmlFor="quality-select">
           Graphics quality
         </label>
-        <select
-          id="quality-select"
-          data-testid="quality-select"
-          aria-label="Graphics quality"
-          value={quality}
-          onChange={(e) => setQuality(e.target.value)}
-          className={`min-h-[44px] cursor-pointer rounded-full border border-border bg-[#111111]/[0.92] px-3 font-mono text-[11px] text-text transition-colors hover:border-white/25 ${focusRing}`}
-        >
-          <option value="auto">Auto</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
+        <div className="relative flex items-center">
+          <select
+            id="quality-select"
+            data-testid="quality-select"
+            aria-label="Graphics quality"
+            value={quality}
+            onChange={(e) => setQuality(e.target.value)}
+            className={`min-h-[44px] cursor-pointer appearance-none rounded-full border border-border bg-[#111111]/[0.94] pl-3.5 pr-8 font-mono text-[11px] text-text transition-colors hover:border-white/25 ${focusRing}`}
+          >
+            <option value="auto">Auto</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-muted"
+            aria-hidden="true"
+          />
+        </div>
 
         {hasResume && (
           <a
@@ -65,7 +71,7 @@ export default function TopBar() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub profile"
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.92] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.94] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
         >
           <Github className="h-4 w-4" aria-hidden="true" />
         </a>
@@ -75,7 +81,7 @@ export default function TopBar() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="LinkedIn profile"
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.92] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.94] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
         >
           <Linkedin className="h-4 w-4" aria-hidden="true" />
         </a>
@@ -83,7 +89,7 @@ export default function TopBar() {
         <a
           href={LINKS.email}
           aria-label="Send email"
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.92] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border bg-[#111111]/[0.94] text-muted transition-colors hover:border-white/20 hover:text-text ${focusRing}`}
         >
           <Mail className="h-4 w-4" aria-hidden="true" />
         </a>

@@ -633,9 +633,13 @@ async function main() {
   try {
     await waitForServer(BASE_URL);
 
-    // 1. ?webgl=off fallback check
-    {
-      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    // 1. ?webgl=off fallback check (desktop & mobile)
+    for (const fbVp of VIEWPORTS) {
+      const ctx = await browser.newContext({
+        viewport: { width: fbVp.width, height: fbVp.height },
+        isMobile: fbVp.mobile,
+        hasTouch: fbVp.mobile,
+      });
       const page = await ctx.newPage();
       const tel = await attachTelemetry(page, 'low');
       const chunkHits = [];
@@ -643,11 +647,48 @@ async function main() {
         if (/three|rapier|drei/i.test(req.url())) chunkHits.push(req.url());
       });
       await page.goto(`${BASE_URL}/?webgl=off`, { waitUntil: 'networkidle' });
-      const hasFallback = await page.evaluate(() => Boolean(document.querySelector('[data-fallback="true"]')));
+      const fbCheck = await page.evaluate(() => {
+        const root = document.querySelector('[data-fallback="true"]');
+        if (!root) return { ok: false, reason: 'no [data-fallback="true"]' };
+        const txt = document.body.innerText || '';
+        const required = [
+          'Kondeti Charan',
+          'B.Tech in Computer Science',
+          'Data Structures & Algorithms',
+          'Show / Star',
+          'AI-First Software Engineering',
+          'Design and Analysis of Algorithms',
+          'charankondeti2007@gmail.com',
+          'CodeChef',
+          'Telegram',
+        ];
+        const missing = required.filter((s) => !txt.includes(s));
+        const overflow =
+          document.documentElement.scrollWidth !== document.documentElement.clientWidth;
+        let hasBlur = false;
+        document.querySelectorAll('[data-fallback="true"] *').forEach((el) => {
+          const cs = getComputedStyle(el);
+          if (cs.backdropFilter && cs.backdropFilter !== 'none') hasBlur = true;
+        });
+        return {
+          ok: missing.length === 0 && !overflow && !hasBlur,
+          reason: `missing=[${missing.join(',')}] overflow=${overflow} hasBlur=${hasBlur}`,
+        };
+      });
       const err = tel.getErrors();
-      const ok = hasFallback && chunkHits.length === 0 && err.consoleIssues.length === 0 && err.pageErrors.length === 0 && err.badNetwork.length === 0;
-      addResult('1280x720', '?webgl=off fallback & zero 3D chunks', ok, ok ? 'clean' : `fallback=${hasFallback} chunks=${chunkHits.length} err=${err.consoleIssues.concat(err.pageErrors, err.badNetwork).join(';')}`);
-      await page.screenshot({ path: path.join(VERIFY_DIR, '1280x720-fallback.png') });
+      const ok =
+        fbCheck.ok &&
+        chunkHits.length === 0 &&
+        err.consoleIssues.length === 0 &&
+        err.pageErrors.length === 0 &&
+        err.badNetwork.length === 0;
+      addResult(
+        fbVp.name,
+        '?webgl=off fallback full profile & zero 3D chunks',
+        ok,
+        ok ? 'clean' : `${fbCheck.reason} chunks=${chunkHits.length} err=${err.consoleIssues.concat(err.pageErrors, err.badNetwork).join(';')}`
+      );
+      await page.screenshot({ path: path.join(VERIFY_DIR, `${fbVp.name}-fallback.png`) });
       await ctx.close();
     }
 
@@ -677,6 +718,7 @@ async function main() {
         const overflowIssues = [];
         const framingIssues = [];
         const budgetIssues = [];
+        const uiIssues = [];
         let maxCalls = 0;
         let maxTris = 0;
         let boatHasMap = false;
@@ -686,17 +728,95 @@ async function main() {
             await page.locator('[data-testid="timeline"] button[data-stop]').nth(i).click();
             await waitForSettled(page, i);
           }
-          await sleep(120);
+          await sleep(160);
           const png = await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-low-${i}-${LABELS[i]}.png`) });
           const { stdev } = computePngVariance(png);
           if (stdev <= 2.0) blankIssues.push(`ch${i} blank (stdev=${stdev})`);
-          const snap = await page.evaluate(() => ({
-            sw: document.documentElement.scrollWidth,
-            cw: document.documentElement.clientWidth,
-            sh: document.documentElement.scrollHeight,
-            ch: document.documentElement.clientHeight,
-            state: window.__app.state(),
-          }));
+          const snap = await page.evaluate(({ idx, vw, vh, isMobile }) => {
+            const overlaps = (a, b) =>
+              a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            const inVp = (r) =>
+              r && r.left >= -1 && r.right <= vw + 1 && r.top >= -1 && r.bottom <= vh + 1;
+            const rectOf = (sel) => {
+              const el = document.querySelector(sel);
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+            };
+            const topbar = rectOf('[data-testid="topbar"]');
+            const timeline = rectOf('[data-testid="timeline"]');
+            const card = rectOf('[data-testid="card"]');
+            const seaHeader = rectOf('[data-testid="sea-header"]');
+            const issues = [];
+
+            if (!topbar || !inVp(topbar)) issues.push(`ch${idx} topbar out of viewport`);
+            if (!timeline || !inVp(timeline)) issues.push(`ch${idx} timeline out of viewport`);
+            if (topbar && timeline && overlaps(topbar, timeline)) issues.push(`ch${idx} topbar overlaps timeline`);
+
+            if (idx === 0 || idx === 1) {
+              if (!card) {
+                issues.push(`ch${idx} missing card`);
+              } else {
+                if (!inVp(card)) issues.push(`ch${idx} card out of viewport`);
+                if (overlaps(card, topbar)) issues.push(`ch${idx} card overlaps topbar`);
+                if (overlaps(card, timeline)) issues.push(`ch${idx} card overlaps timeline`);
+                if (!isMobile && idx === 1) {
+                  const nextBtn = document.querySelector('[data-testid="card"] button');
+                  const btnRect = nextBtn?.getBoundingClientRect();
+                  if (!btnRect || btnRect.bottom > card.bottom + 2) {
+                    issues.push(`ch1 About CTA button clipped below card fold (${btnRect?.bottom?.toFixed(0)}>${card.bottom.toFixed(0)})`);
+                  }
+                }
+              }
+            } else {
+              if (card) issues.push(`ch${idx} unexpected ChapterCard on sea chapter`);
+              if (!seaHeader) {
+                issues.push(`ch${idx} missing SeaHeader`);
+              } else {
+                if (!inVp(seaHeader)) issues.push(`ch${idx} SeaHeader out of viewport`);
+                if (overlaps(seaHeader, topbar)) issues.push(`ch${idx} SeaHeader overlaps topbar`);
+                if (overlaps(seaHeader, timeline)) issues.push(`ch${idx} SeaHeader overlaps timeline`);
+                const shEl = document.querySelector('[data-testid="sea-header"]');
+                const shTxt = shEl?.innerText || '';
+                const hintEl = shEl?.querySelector('[data-testid="sea-hint"]');
+                if (idx === 2 && !shTxt.includes('Drag the skills')) issues.push('ch2 SeaHeader missing hint');
+                if (idx === 3 && (!shTxt.includes('Projects') || Boolean(hintEl))) issues.push('ch3 Projects SeaHeader should show title with no hint');
+                if (idx === 4 && !shTxt.includes('Click a certificate')) issues.push('ch4 SeaHeader missing hint');
+                if (idx === 5 && !shTxt.includes('charankondeti2007@gmail.com')) issues.push('ch5 Contact SeaHeader missing email');
+              }
+            }
+
+            // Zero backdrop-filter rule
+            document.querySelectorAll('#root *').forEach((el) => {
+              const cs = getComputedStyle(el);
+              if (
+                (cs.backdropFilter && cs.backdropFilter !== 'none') ||
+                (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none')
+              ) {
+                issues.push(`ch${idx} forbidden backdrop-filter on <${el.tagName.toLowerCase()}>`);
+              }
+            });
+
+            // LoadingScreen must not block center
+            const loader = document.querySelector('[data-testid="loading-screen"]');
+            if (loader) {
+              const lcs = getComputedStyle(loader);
+              if (lcs.pointerEvents !== 'none' && parseFloat(lcs.opacity || '1') > 0.05) {
+                issues.push(`ch${idx} LoadingScreen still blocking`);
+              }
+            }
+
+            return {
+              sw: document.documentElement.scrollWidth,
+              cw: document.documentElement.clientWidth,
+              sh: document.documentElement.scrollHeight,
+              ch: document.documentElement.clientHeight,
+              state: window.__app.state(),
+              uiIssues: issues,
+            };
+          }, { idx: i, vw: vp.width, vh: vp.height, isMobile: vp.mobile });
+
+          uiIssues.push(...snap.uiIssues);
           if (snap.sw !== snap.cw || snap.sh !== snap.ch) {
             overflowIssues.push(`ch${i}: ${snap.sw}x${snap.sh} != ${snap.cw}x${snap.ch}`);
           }
@@ -724,6 +844,7 @@ async function main() {
           }
         }
         addResult(vp.name, 'Stops 0..5 non-blank canvas & zero overflow', blankIssues.length === 0 && overflowIssues.length === 0, [...blankIssues, ...overflowIssues].join(' | ') || 'clean');
+        addResult(vp.name, 'UI cards, SeaHeader, zero backdrop-filter & clear framing', uiIssues.length === 0, [...new Set(uiIssues)].join(' | ') || 'clean');
         addResult(vp.name, 'Island framing (ch0, ch1)', framingIssues.length === 0, framingIssues.join(' | ') || 'clean');
         addResult(vp.name, 'Low tier budget caps (<=80 calls, <=120k tris)', budgetIssues.length === 0, budgetIssues.join(' | ') || `max=${maxCalls} calls, ${maxTris} tris`);
         advisory.push({ viewport: vp.name, check: 'Low tier peak stats', details: `calls=${maxCalls} tris=${maxTris}` });
@@ -920,6 +1041,46 @@ async function main() {
         advisory.push({ viewport: vp.name, check: `${tier} tier peak stats`, details: `calls=${maxCalls} tris=${maxTris}` });
         await ctx.close();
       }
+    }
+
+    // 4. Graphics selector toggles quality, dpr & shadows cleanly at runtime (deviceScaleFactor: 2)
+    {
+      const ctx = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        deviceScaleFactor: 2,
+      });
+      const page = await ctx.newPage();
+      const tel = await attachTelemetry(page, 'high');
+      const notes = [];
+      try {
+        await page.goto(`${BASE_URL}/?test=1`, { waitUntil: 'domcontentloaded' });
+        await waitForReady(page, 30000);
+        const a11yCount = await page.locator('[data-testid="a11y-list"] a[href]').count();
+        if (a11yCount < 10) notes.push(`a11y-list links=${a11yCount}<10`);
+
+        const expected = [
+          { q: 'low', dpr: 1, shadows: false },
+          { q: 'medium', dpr: 1.5, shadows: true },
+          { q: 'high', dpr: 2, shadows: true },
+          { q: 'low', dpr: 1, shadows: false },
+        ];
+        for (const step of expected) {
+          await page.locator('[data-testid="quality-select"]').selectOption(step.q);
+          await sleep(160);
+          const st = await page.evaluate(() => window.__app.state());
+          if (st.quality !== step.q || Math.abs(st.dpr - step.dpr) > 0.05 || st.shadows !== step.shadows) {
+            notes.push(`select=${step.q} got q=${st.quality},dpr=${st.dpr},sh=${st.shadows}`);
+          }
+        }
+      } catch (e) {
+        notes.push(e.message);
+      }
+      const err = tel.getErrors();
+      if (err.consoleIssues.length || err.pageErrors.length || err.badNetwork.length) {
+        notes.push(...err.consoleIssues, ...err.pageErrors, ...err.badNetwork);
+      }
+      addResult('1280x720', 'Graphics selector toggles dpr & shadows + A11yList links', notes.length === 0, notes.join(' | ') || 'clean');
+      await ctx.close();
     }
   } finally {
     await browser.close();

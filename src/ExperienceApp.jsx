@@ -3,10 +3,13 @@ import { MotionConfig } from 'framer-motion';
 import { attachInputController } from './lib/inputController';
 import { installTestHookIfEnabled } from './lib/testHook';
 import { useWorldStore } from './lib/worldStore';
-import Experience from './components/scene/Experience';
-import TopBar from './components/TopBar';
+import A11yList from './components/A11yList';
 import ChapterCard from './components/ChapterCard';
+import LoadingScreen from './components/LoadingScreen';
+import SeaHeader from './components/SeaHeader';
 import Timeline from './components/Timeline';
+import TopBar from './components/TopBar';
+import Experience from './components/scene/Experience';
 
 export default function ExperienceApp() {
   const stageRef = useRef(null);
@@ -50,8 +53,11 @@ export default function ExperienceApp() {
         />
 
         <TopBar />
+        <SeaHeader />
         <ChapterCard />
         <Timeline />
+        <A11yList />
+        <LoadingScreen />
       </main>
     </MotionConfig>
   );
