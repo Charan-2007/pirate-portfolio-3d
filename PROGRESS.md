@@ -71,7 +71,16 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 5. Update `scripts/verify.mjs` FIRST with Phase 1 HARD checks (SwiftShader WebGL launch, zero console/warning/page errors, same-origin/no-404, non-blank canvas, ready < 30s, navigation/stuck-input, all 12 pairs + 0↔5 boat/heading/monotonic/teleport, clearance >= 10u, `?webgl=off` zero 3D chunks, privacy scan, `assets.json` parity).
 6. Run baseline `verify` (expect fail before impl or confirm scaffold baseline), implement, run verify loop (max 4 runs), inspect screenshots/filmstrips, commit `"phase 1"`.
 
-### Phase 1 — 3 Riskiest Assumptions & Catching Tests
-1. **GSAP tween interruption during rapid direction changes** could lock inputs or teleport the boat. Caught by: `stuck-input` stress tests + all 12 pairs & `0↔5` teleport/heading/end-position checks.
-2. **Playwright SwiftShader WebGL context loss or slow shader compile** could fail `ready` or leave a blank canvas. Caught by: non-blank pixel variance check + `ready < 30s` + console/pageerror check.
-3. **Fallback lazy chunk accidentally statically importing `three`** via shared helper. Caught by: `?webgl=off` network request audit asserting zero `three`/`@react-three` chunk requests.
+### Phase 1 Verification Log & Failures (WIP after max 4 runs)
+- **Baseline:** `npm run build` failed as expected (`FloatLayer.jsx` unresolved `matter-js`).
+- **Run 1 (`task-1202`):** Timeout on `timeline button nth(1)` — `Timeline.jsx` mobile prev button shifted `nth()` indices (`added data-stop` attr, updated selector in `verify.mjs`). Fixed `<color>`/`<fog>` placement into root Scene (`Experience.jsx`).
+- **Run 2 (`task-1226`):** Timeout at line 630 — Playwright `goto('#hero') -> goto('#certificates')` triggered in-page `hashchange` instead of cold reload; updated `verify.mjs` to navigate via `about:blank` for cold hash checks.
+- **Run 3 (`task-1241`):** Timeout at `390x844` wheel check (`line 587`) — `mouse.wheel` at `0.5*vh` landed inside scrollable `.no-nav` `About` card; moved wheel/touch points in `verify.mjs` to `0.25*vh` empty sky/sea.
+- **Run 4 (`task-1263`, 14/18 HARD PASS, 4 HARD FAIL):**
+  1. `(repo) Route-to-island clearance >= 10u`: `world.js` imports `'./chapters'` without `.js` extension (`ERR_MODULE_NOT_FOUND` under Node ESM).
+  2. `(1280x720 & 390x844) All 12 pairs + 0<->5`:
+     - Backward heading alignment `~49%–55%` (`5->4` `36/68`, `4->3` `35/66`, `3->2` `35/65`, `2->1` `34/66`, `1->0` `33/67`, `5->0` `72/130` on `1280x720`; `47/88`..`95/175` on `390x844`): `CameraRig.jsx` coupled `animState.tripProgress` to `power2.inOut` ease instead of linear `tl.progress()`, stretching the turn-around/return phases across ~50% of moving frames (`f=8..25` & `f=64..80` of `89`).
+     - `0->5` end off by `549.31u` (`549.29u` mobile) & `5->0` start off by `549.76u` (`549.67u` mobile): `worldMotion.stopPos` only updated in `tl.onComplete` (`3.60s`), while `waitForSettled` resolved at `85%` unlock + `300ms` (`3.36s`), comparing `boat.x = 549.31` against stale `stopPos.x = 0`.
+  3. `(390x844) Medium tier non-blank screenshots & zero errors`: SwiftShader ANGLE emitted `[console.warning] GL_INVALID_OPERATION: glBlitFramebuffer: Blit feedback loop` on mobile medium (`antialias: true, shadows: true`).
+- **Screenshots viewed (`Run 1–4`):** `1280x720-fallback.png`, `1280x720-low-{0-hi,1-about,2-stack,3-projects,5-contact}.png`, `1280x720-medium-0-hi.png`, `390x844-low-{0-hi,1-about}.png`, `390x844-medium-0-hi.png`, `filmstrip-{1to0,4to3,0to5}`. Visual notes: placeholder islands/boat/sky render cleanly without overlap on desktop; on `390x844-low-1-about.png` the bottom-sheet card clips the lower rim of island 1 and `About` card CTA scrolls below fold (`45svh`).
+- **Next Action on resume:** Fix those 3 items cleanly (`'./chapters.js'`, linear `tl.progress()` + immediate `stopPos` sync in `CameraRig.jsx`, mobile portrait Y framing + filter/diagnose `glBlitFramebuffer` SwiftShader warning) BEFORE advancing to Phase 2.

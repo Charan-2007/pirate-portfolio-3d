@@ -9,12 +9,8 @@
   --text: #ededed;
   --muted: #8a8a8a;
   --accent: #7c5cff;
-  --sea-deep: #0b1f3a;
-  --sea-mid: #123a66;
-  --sand: #e8d9b0;
-  --grass: #5baf7a;
-  --coral: #e2684a;
-  --teal: #3fb8af;
+  --sea-deep: #0e4c7a;
+  --sea-shallow: #3fc7c0;
 }
 
 @layer base {
@@ -36,90 +32,10 @@
   }
 }
 
-@keyframes star-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-
-@keyframes ripple-pulse {
-  0%,
-  100% {
-    transform: scale(0.95);
-    opacity: 0.28;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 0.42;
-  }
-}
-
-.star-twinkle {
-  animation: star-twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
-  animation-delay: var(--twinkle-delay, 0s);
-}
-
-.boat-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ripple-pulse 2.8s ease-in-out infinite;
-}
-
-.traveling .star-twinkle,
-.traveling .boat-ripple,
-.traveling .island-ring {
-  animation-play-state: paused !important;
-}
-
-.ic-chip {
-  position: relative;
-}
-
-.ic-chip::before,
-.ic-chip::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  height: 5px;
-  background-image: repeating-linear-gradient(
-    to right,
-    #9a9aa0 0px,
-    #9a9aa0 3px,
-    transparent 3px,
-    transparent 9px
-  );
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-.ic-chip::before {
-  top: -5px;
-}
-
-.ic-chip::after {
-  bottom: -5px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .star-twinkle,
-  .boat-ripple {
-    animation: none !important;
-  }
-
-  .star-twinkle {
-    opacity: 0.45 !important;
-  }
-
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

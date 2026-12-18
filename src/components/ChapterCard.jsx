@@ -1,18 +1,21 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Download, ExternalLink, Github } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
+import ASSETS from '../data/assets.json';
+import { CHAPTER_META } from '../data/chapters';
 import { CHAPTER_CONTENT } from '../data/content';
-import { CHAPTERS } from '../data/world';
-import { LINKS } from '../data/links';
-import { useChapter } from '../lib/ChapterContext';
+import { useWorldStore } from '../lib/worldStore';
 
 export default function ChapterCard() {
-  const { settled, target, locked, next } = useChapter();
+  const chapterIdx = useWorldStore((s) => s.chapter);
+  const target = useWorldStore((s) => s.target);
+  const locked = useWorldStore((s) => s.locked);
+  const next = useWorldStore((s) => s.next);
   const prefersReducedMotion = useReducedMotion();
 
-  const chapter = CHAPTERS[settled] ?? CHAPTERS[0];
+  const chapter = CHAPTER_META[chapterIdx] ?? CHAPTER_META[0];
   const isIsland = chapter.type === 'island';
-  const showCard = isIsland && !locked && target === settled;
-  const chapterId = chapter.id;
+  const showCard = isIsland && !locked && target === chapterIdx;
+  const hasResume = Boolean(ASSETS.resume);
 
   const initialMotion = prefersReducedMotion
     ? { opacity: 0 }
@@ -34,7 +37,7 @@ export default function ChapterCard() {
       <AnimatePresence mode="wait" initial={false}>
         {showCard && (
           <motion.div
-            key={settled}
+            key={chapterIdx}
             data-testid="card"
             initial={initialMotion}
             animate={animateMotion}
@@ -47,28 +50,20 @@ export default function ChapterCard() {
           >
             <span className="sr-only">{chapter.label}</span>
 
-            {chapterId === 'hi' && (
+            {chapter.id === 'hi' && (
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:text-[11px]">
                   {CHAPTER_CONTENT.hi.label}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5">
                   <h1 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">
-                    {CHAPTER_CONTENT.hi.name.split('').map((char, idx) => (
-                      <span
-                        key={idx}
-                        data-i={idx}
-                        className="letter inline-block"
-                      >
-                        {char === ' ' ? '\u00A0' : char}
-                      </span>
-                    ))}
+                    {CHAPTER_CONTENT.hi.name}
                   </h1>
                   <span className="font-mono text-xs text-accent">
                     ({CHAPTER_CONTENT.hi.nickname})
                   </span>
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-muted/80">
+                <p className="mt-1 font-mono text-[11px] text-muted/90">
                   {CHAPTER_CONTENT.hi.location}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
@@ -83,22 +78,24 @@ export default function ChapterCard() {
                     <span>{CHAPTER_CONTENT.hi.primaryCta}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <a
-                    href={LINKS.resume}
-                    download
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition-colors hover:border-white/20 hover:bg-white/[0.06] ${focusRing}`}
-                  >
-                    <Download
-                      className="h-4 w-4 text-muted"
-                      aria-hidden="true"
-                    />
-                    <span>{CHAPTER_CONTENT.hi.secondaryCta}</span>
-                  </a>
+                  {hasResume && (
+                    <a
+                      href={ASSETS.resume}
+                      download
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition-colors hover:border-white/20 hover:bg-white/[0.06] ${focusRing}`}
+                    >
+                      <Download
+                        className="h-4 w-4 text-muted"
+                        aria-hidden="true"
+                      />
+                      <span>{CHAPTER_CONTENT.hi.secondaryCta}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             )}
 
-            {chapterId === 'about' && (
+            {chapter.id === 'about' && (
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                   02 / About
@@ -127,25 +124,25 @@ export default function ChapterCard() {
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="rounded-lg border border-border bg-surface/80 p-2.5">
+                  <div className="rounded-lg border border-border bg-surface/90 p-2.5">
                     <p className="font-mono text-base font-semibold text-text">
                       {CHAPTER_CONTENT.about.competitive.problemsSolved}
                     </p>
                     <p className="text-[11px] text-muted">Problems solved</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-surface/80 p-2.5">
+                  <div className="rounded-lg border border-border bg-surface/90 p-2.5">
                     <p className="font-mono text-base font-semibold text-text">
                       {CHAPTER_CONTENT.about.competitive.ratedContests}
                     </p>
                     <p className="text-[11px] text-muted">Rated contests</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-surface/80 p-2.5">
+                  <div className="rounded-lg border border-border bg-surface/90 p-2.5">
                     <p className="font-mono text-base font-semibold text-accent">
                       {CHAPTER_CONTENT.about.competitive.codechefMax}
                     </p>
                     <p className="text-[11px] text-muted">CodeChef max</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-surface/80 p-2.5">
+                  <div className="rounded-lg border border-border bg-surface/90 p-2.5">
                     <p className="font-mono text-xs font-semibold text-text">
                       {CHAPTER_CONTENT.about.competitive.batchRanks}
                     </p>
@@ -167,91 +164,6 @@ export default function ChapterCard() {
                   className={`mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition-colors hover:border-white/20 hover:bg-white/[0.06] ${focusRing}`}
                 >
                   <span>{CHAPTER_CONTENT.about.nextLabel}</span>
-                  <ArrowRight
-                    className="h-4 w-4 text-accent"
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-            )}
-
-            {chapterId === 'projects' && (
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                  04 / Projects
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-text sm:text-3xl">
-                  {CHAPTER_CONTENT.projects.heading}
-                </h2>
-                <ul className="mt-3 divide-y divide-border border-y border-border">
-                  {CHAPTER_CONTENT.projects.items.map((item) => (
-                    <li key={item.id} className="py-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-mono text-[11px] text-muted">
-                              {item.id}
-                            </span>
-                            <span className="text-sm font-semibold text-text">
-                              {item.title}
-                            </span>
-                            {item.status && (
-                              <span className="rounded border border-accent/40 bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent">
-                                {item.status}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-xs text-muted">
-                            {item.tagline}
-                          </p>
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {item.stack.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {(item.github || item.live) && (
-                          <div className="flex shrink-0 items-center gap-1">
-                            {item.github && (
-                              <a
-                                href={item.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${item.title} GitHub`}
-                                className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:border-white/25 hover:text-text ${focusRing}`}
-                              >
-                                <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                              </a>
-                            )}
-                            {item.live && (
-                              <a
-                                href={item.live}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${item.title} Live`}
-                                className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/50 bg-accent/20 text-text transition-colors hover:bg-accent/35 ${focusRing}`}
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={next}
-                  className={`mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition-colors hover:border-white/20 hover:bg-white/[0.06] ${focusRing}`}
-                >
-                  <span>{CHAPTER_CONTENT.projects.nextLabel}</span>
                   <ArrowRight
                     className="h-4 w-4 text-accent"
                     aria-hidden="true"

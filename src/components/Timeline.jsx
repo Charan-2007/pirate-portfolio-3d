@@ -1,28 +1,41 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CHAPTERS } from '../data/world';
-import { useChapter } from '../lib/ChapterContext';
+import { CHAPTER_META } from '../data/chapters';
+import { useWorldStore } from '../lib/worldStore';
 
 export default function Timeline() {
-  const { target, goTo } = useChapter();
+  const target = useWorldStore((s) => s.target);
+  const goTo = useWorldStore((s) => s.goTo);
+  const next = useWorldStore((s) => s.next);
+  const prev = useWorldStore((s) => s.prev);
   const prefersReducedMotion = useReducedMotion();
 
-  const progressRatio = CHAPTERS.length > 1 ? target / (CHAPTERS.length - 1) : 0;
+  const progressRatio =
+    CHAPTER_META.length > 1 ? target / (CHAPTER_META.length - 1) : 0;
 
   return (
     <nav
       data-testid="timeline"
       aria-label="Chapter timeline"
       style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom, 0px))' }}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 px-4 pt-2 sm:px-10 md:px-16"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pt-2 sm:px-10 md:px-16"
     >
-      <div className="pointer-events-auto relative mx-auto max-w-3xl">
-        <div className="relative flex items-center justify-between">
-          {/* Base 1px track */}
+      <div className="pointer-events-auto relative mx-auto flex max-w-3xl items-center gap-2">
+        <button
+          type="button"
+          onClick={prev}
+          disabled={target <= 0}
+          aria-label="Previous chapter"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-[#111111]/[0.9] text-text disabled:opacity-35 sm:hidden"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+
+        <div className="relative flex flex-1 items-center justify-between">
           <div
             aria-hidden="true"
-            className="absolute left-3 right-3 top-[9px] h-px bg-white/15"
+            className="absolute left-3 right-3 top-[9px] h-px bg-white/25"
           />
-          {/* Accent progress fill */}
           <motion.div
             aria-hidden="true"
             initial={false}
@@ -35,7 +48,7 @@ export default function Timeline() {
             className="absolute left-3 right-3 top-[9px] h-px origin-left bg-accent"
           />
 
-          {CHAPTERS.map((chapter, index) => {
+          {CHAPTER_META.map((chapter, index) => {
             const isActive = target === index;
             const isPast = index < target;
 
@@ -43,6 +56,7 @@ export default function Timeline() {
               <button
                 key={chapter.id}
                 type="button"
+                data-stop={index}
                 onClick={() => goTo(index)}
                 aria-label={`Go to ${chapter.label}`}
                 aria-current={isActive ? 'step' : undefined}
@@ -55,14 +69,14 @@ export default function Timeline() {
                       ? 'scale-125 border-accent bg-accent'
                       : isPast
                         ? 'border-accent bg-accent/60'
-                        : 'border-white/35 bg-[#0B1F3A] group-hover:border-white/70'
+                        : 'border-white/40 bg-[#0E4C7A] group-hover:border-white/80'
                   }`}
                 />
                 <span
                   className={`font-mono text-[10px] tracking-wide transition-colors sm:text-[11px] ${
                     isActive
-                      ? 'block text-text'
-                      : 'hidden text-muted group-hover:text-text sm:block'
+                      ? 'block text-white'
+                      : 'hidden text-white/70 group-hover:text-white sm:block'
                   }`}
                 >
                   <span className="sm:hidden">{chapter.shortLabel}</span>
@@ -72,6 +86,16 @@ export default function Timeline() {
             );
           })}
         </div>
+
+        <button
+          type="button"
+          onClick={next}
+          disabled={target >= CHAPTER_META.length - 1}
+          aria-label="Next chapter"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-[#111111]/[0.9] text-text disabled:opacity-35 sm:hidden"
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </nav>
   );

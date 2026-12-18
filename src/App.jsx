@@ -1,116 +1,63 @@
-import { useEffect, useRef } from 'react';
-import { MotionConfig } from 'framer-motion';
-import { Observer } from './lib/gsap';
-import { ISLANDS } from './data/world';
-import { ChapterProvider, useChapter } from './lib/ChapterContext';
-import World from './components/World';
-import FloatLayer from './components/FloatLayer';
-import ChapterCard from './components/ChapterCard';
-import Timeline from './components/Timeline';
-import TopBar from './components/TopBar';
+import { Component, Suspense, lazy, useEffect, useState } from 'react';
+import { detectWebGLSupport } from './lib/webglDetect';
 
-function Stage() {
-  const stageRef = useRef(null);
-  const { target, settled, locked, goTo, next, prev } = useChapter();
+const ExperienceApp = lazy(() => import('./ExperienceApp'));
+const FallbackSite = lazy(() => import('./components/FallbackSite'));
 
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return undefined;
+class SceneErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
 
-    const observer = Observer.create({
-      target: stage,
-      type: 'wheel,touch,pointer',
-      tolerance: 45,
-      dragMinimum: 10,
-      preventDefault: true,
-      onWheel: (self) => {
-        if (self.deltaY > 0) {
-          next();
-        } else if (self.deltaY < 0) {
-          prev();
-        }
-      },
-      onLeft: () => next(),
-      onRight: () => prev(),
-      onUp: (self) => {
-        if (self.event?.type !== 'wheel') {
-          next();
-        }
-      },
-      onDown: (self) => {
-        if (self.event?.type !== 'wheel') {
-          prev();
-        }
-      },
-    });
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
 
-    const handleKeyDown = (event) => {
-      const tag = event.target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-      switch (event.key) {
-        case 'ArrowRight':
-        case 'ArrowDown':
-        case 'PageDown':
-        case ' ':
-          event.preventDefault();
-          next();
-          break;
-        case 'ArrowLeft':
-        case 'ArrowUp':
-        case 'PageUp':
-          event.preventDefault();
-          prev();
-          break;
-        case 'Home':
-          event.preventDefault();
-          goTo(0);
-          break;
-        case 'End':
-          event.preventDefault();
-          goTo(ISLANDS.length - 1);
-          break;
-        default:
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      observer.kill();
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [goTo, next, prev]);
-
-  return (
-    <main
-      data-stage=""
-      data-chapter={settled}
-      data-target={target}
-      data-locked={locked ? 'true' : 'false'}
-      className={`relative h-[100svh] w-full overflow-hidden select-none${locked ? ' traveling' : ''}`}
-    >
-      <div ref={stageRef} className="absolute inset-0">
-        <World />
-      </div>
-      <div id="physics-layer" className="pointer-events-none fixed inset-0 z-20">
-        <FloatLayer />
-      </div>
-      <TopBar />
-      <ChapterCard />
-      <Timeline />
-    </main>
-  );
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
 }
 
 export default function App() {
+  const [useFallback, setUseFallback] = useState(() => !detectWebGLSupport());
+
+  useEffect(() => {
+    const handleLost = () => setUseFallback(true);
+    window.addEventListener('webglcontextlost', handleLost, true);
+    return () => window.removeEventListener('webglcontextlost', handleLost, true);
+  }, []);
+
+  const fallbackEl = (
+    <Suspense
+      fallback={
+        <div className="flex h-[100svh] items-center justify-center bg-[#0A0A0A] font-mono text-xs text-[#8A8A8A]">
+          Loading portfolio...
+        </div>
+      }
+    >
+      <FallbackSite />
+    </Suspense>
+  );
+
+  if (useFallback) {
+    return fallbackEl;
+  }
+
   return (
-    <MotionConfig reducedMotion="user">
-      <ChapterProvider>
-        <Stage />
-      </ChapterProvider>
-    </MotionConfig>
+    <SceneErrorBoundary fallback={fallbackEl}>
+      <Suspense
+        fallback={
+          <div className="flex h-[100svh] items-center justify-center bg-[#0E4C7A] font-mono text-xs text-white/80">
+            Preparing sea &amp; islands...
+          </div>
+        }
+      >
+        <ExperienceApp />
+      </Suspense>
+    </SceneErrorBoundary>
   );
 }

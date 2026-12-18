@@ -1,0 +1,66 @@
+import { gsap } from './gsap';
+import { getTierConfig, useWorldStore, worldMotion } from './worldStore';
+
+export function installTestHookIfEnabled() {
+  if (typeof window === 'undefined') return () => {};
+  const params = new URLSearchParams(window.location.search);
+  const isTest = params.get('test') === '1';
+
+  const syncBodyAttrs = (state) => {
+    document.body.dataset.ready = state.ready ? 'true' : 'false';
+    document.body.dataset.chapter = String(state.chapter);
+    document.body.dataset.target = String(state.target);
+    document.body.dataset.locked = state.locked ? 'true' : 'false';
+  };
+
+  syncBodyAttrs(useWorldStore.getState());
+  const unsub = useWorldStore.subscribe(syncBodyAttrs);
+
+  if (isTest) {
+    window.__app = {
+      state: () => {
+        const s = useWorldStore.getState();
+        const cfg = getTierConfig(s.effectiveQuality);
+        return {
+          ready: s.ready,
+          chapter: s.chapter,
+          target: s.target,
+          locked: s.locked,
+          quality: s.effectiveQuality,
+          dpr: cfg.dpr,
+          shadows: cfg.shadows,
+          fps: Number(worldMotion.fps.toFixed(1)),
+          drawCalls: worldMotion.drawCalls,
+          triangles: worldMotion.triangles,
+          stopPos: { ...worldMotion.stopPos },
+          camera: { ...worldMotion.camera },
+          boat: {
+            x: worldMotion.boat.x,
+            y: worldMotion.boat.y,
+            z: worldMotion.boat.z,
+            yaw: worldMotion.boat.yaw,
+            screen: { ...worldMotion.boat.screen },
+          },
+          items: worldMotion.items,
+          carousel: { ...worldMotion.carousel },
+          islands: worldMotion.islands,
+        };
+      },
+      timeScale: (scale) => {
+        const nextScale = Number(scale) || 1;
+        worldMotion.timeScale = nextScale;
+        gsap.globalTimeline.timeScale(nextScale);
+      },
+      setQuality: (q) => {
+        useWorldStore.getState().setQuality(q);
+      },
+    };
+  }
+
+  return () => {
+    unsub();
+    if (isTest && window.__app) {
+      delete window.__app;
+    }
+  };
+}
