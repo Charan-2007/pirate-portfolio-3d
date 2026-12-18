@@ -6,7 +6,7 @@
 
 | Phase | Status | Runs | HARD Result | Commit |
 | --- | --- | --- | --- | --- |
-| Phase 0 — Preflight & Assets | done | 1 | clean (`assets.json` synced) | pending |
+| Phase 0 — Preflight & Assets | done | 1 | clean (`assets.json` synced, 9 PDFs + 22 GLBs) | `cf0c60d` + cert commit |
 | Phase 1 — Foundation & Harness | in_progress | - | - | - |
 | Phase 2 — World Art & Tiers | pending | - | - | - |
 | Phase 3 — DOM UI, Content & Fallback | pending | - | - | - |
