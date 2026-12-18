@@ -26,6 +26,7 @@ export function installTestHookIfEnabled() {
           chapter: s.chapter,
           target: s.target,
           locked: s.locked,
+          moving: Boolean(worldMotion.moving || s.moving),
           quality: s.effectiveQuality,
           dpr: cfg.dpr,
           shadows: cfg.shadows,

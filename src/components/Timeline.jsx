@@ -57,7 +57,7 @@ export default function Timeline() {
                 key={chapter.id}
                 type="button"
                 data-stop={index}
-                onClick={() => goTo(index)}
+                onClick={() => goTo(index, { force: true })}
                 aria-label={`Go to ${chapter.label}`}
                 aria-current={isActive ? 'step' : undefined}
                 className="group relative z-10 flex flex-col items-center gap-1.5 rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"

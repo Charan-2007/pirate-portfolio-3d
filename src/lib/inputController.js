@@ -109,7 +109,7 @@ export function attachInputController(stageEl) {
 
   const handleHashChange = () => {
     const idx = getIndexFromHash(window.location.hash);
-    useWorldStore.getState().goTo(idx);
+    useWorldStore.getState().goTo(idx, { force: true });
   };
 
   stageEl.addEventListener('wheel', handleWheel, { passive: false });

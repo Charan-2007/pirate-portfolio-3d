@@ -15,27 +15,31 @@ function shortestAngleLerp(a, b, t) {
   return a + diff * t;
 }
 
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
 export default function CameraRig() {
   const { camera, size, gl } = useThree();
   const target = useWorldStore((s) => s.target);
+  const tripId = useWorldStore((s) => s.tripId);
   const reducedMotion = useWorldStore((s) => s.reducedMotion);
   const setSettled = useWorldStore((s) => s.setSettled);
   const unlock = useWorldStore((s) => s.unlock);
+  const finishMoving = useWorldStore((s) => s.finishMoving);
   const setReady = useWorldStore((s) => s.setReady);
 
   const activeTlRef = useRef(null);
-  const prevTargetRef = useRef(target);
   const tripMetaRef = useRef({
     active: false,
     backward: false,
-    startDockYaw: Math.PI / 2,
-    progress: 1,
+    startYaw: Math.PI / 2,
+    targetIndex: target,
     endU: STOP_U[target] ?? 0,
   });
   const readyMarkedRef = useRef(false);
   const fpsAccRef = useRef({ frames: 0, elapsed: 0 });
 
-  // Snap on initial mount
   useEffect(() => {
     const initIdx = useWorldStore.getState().target;
     const initU = STOP_U[initIdx] ?? 0;
@@ -44,7 +48,7 @@ export default function CameraRig() {
     worldMotion.camU = initU;
     worldMotion.pullback = 0;
     worldMotion.fovBoost = 0;
-    worldMotion.transitioning = false;
+    worldMotion.moving = false;
     worldMotion.boat.x = pose.pos.x;
     worldMotion.boat.y = pose.pos.y;
     worldMotion.boat.z = pose.pos.z;
@@ -55,7 +59,6 @@ export default function CameraRig() {
       z: STOPS[initIdx].z,
     };
     worldMotion.sunElev = CHAPTER_META[initIdx]?.sunElev ?? 40;
-    prevTargetRef.current = initIdx;
 
     return () => {
       activeTlRef.current?.kill();
@@ -64,8 +67,7 @@ export default function CameraRig() {
   }, []);
 
   useEffect(() => {
-    const fromIdx = prevTargetRef.current;
-    if (fromIdx === target) return undefined;
+    if (tripId === 0) return undefined;
 
     if (activeTlRef.current) {
       activeTlRef.current.kill();
@@ -81,41 +83,44 @@ export default function CameraRig() {
       worldMotion.camU = endU;
       worldMotion.pullback = 0;
       worldMotion.fovBoost = 0;
-      worldMotion.transitioning = false;
+      worldMotion.moving = false;
       worldMotion.boat.x = endPose.pos.x;
       worldMotion.boat.y = endPose.pos.y;
       worldMotion.boat.z = endPose.pos.z;
       worldMotion.boat.yaw = endPose.tangentYaw;
       worldMotion.stopPos = { x: stopVec.x, y: stopVec.y, z: stopVec.z };
       worldMotion.sunElev = CHAPTER_META[target]?.sunElev ?? 40;
-      prevTargetRef.current = target;
       tripMetaRef.current.active = false;
       return undefined;
     }
 
+    // Derive trip from LIVE worldMotion state (never from cached stop index / onComplete)
     const startBoatU = worldMotion.boatU;
     const startCamU = worldMotion.camU;
+    const startPull = worldMotion.pullback;
+    const startFov = worldMotion.fovBoost;
+    const startYaw = worldMotion.boat.yaw;
     const backward = endU < startBoatU;
-    const jumps = Math.max(1, Math.abs(target - fromIdx));
-    const totalDuration = Math.min(3.6, 1.8 + 0.5 * (jumps - 1));
+
+    const uSpan = Math.abs(endU - startBoatU);
+    const approxJumps = Math.max(1, uSpan * (CHAPTER_META.length - 1));
+    const totalDuration = Math.min(3.6, 1.8 + 0.5 * (approxJumps - 1));
     const camDelay = 0.1;
     const camDuration = Math.max(0.5, totalDuration - camDelay);
-    const startPose = getBoatPoseAtU(startBoatU);
 
-    prevTargetRef.current = target;
     tripMetaRef.current = {
       active: true,
       backward,
-      startDockYaw: worldMotion.boat.yaw || startPose.tangentYaw,
-      progress: 0,
+      startYaw,
+      targetIndex: target,
       endU,
     };
-    worldMotion.transitioning = true;
+    worldMotion.moving = true;
+    worldMotion.stopPos = { x: stopVec.x, y: stopVec.y, z: stopVec.z };
 
     const animState = {
       boatU: startBoatU,
       camU: startCamU,
-      tripProgress: 0,
       pullPhase: 0,
       sunElev: worldMotion.sunElev,
     };
@@ -128,7 +133,7 @@ export default function CameraRig() {
       onComplete: () => {
         activeTlRef.current = null;
         tripMetaRef.current.active = false;
-        worldMotion.transitioning = false;
+        worldMotion.moving = false;
         worldMotion.boatU = endU;
         worldMotion.camU = endU;
         worldMotion.pullback = 0;
@@ -138,10 +143,7 @@ export default function CameraRig() {
           settledDone = true;
           setSettled(target);
         }
-        if (!unlockedDone) {
-          unlockedDone = true;
-          unlock();
-        }
+        finishMoving();
       },
     });
     activeTlRef.current = tl;
@@ -151,12 +153,10 @@ export default function CameraRig() {
       animState,
       {
         boatU: endU,
-        tripProgress: 1,
         duration: totalDuration,
         ease: 'power2.inOut',
         onUpdate: () => {
           worldMotion.boatU = animState.boatU;
-          tripMetaRef.current.progress = animState.tripProgress;
         },
       },
       0
@@ -184,9 +184,11 @@ export default function CameraRig() {
         duration: camDuration,
         ease: 'none',
         onUpdate: () => {
-          const bell = 0.5 * (1 - Math.cos(Math.PI * 2 * animState.pullPhase));
-          worldMotion.pullback = bell * 5;
-          worldMotion.fovBoost = bell * 4;
+          const q = animState.pullPhase;
+          const bell = 0.5 * (1 - Math.cos(Math.PI * 2 * q));
+          const blend = Math.min(1, q / 0.22);
+          worldMotion.pullback = lerp(startPull, bell * 5, blend);
+          worldMotion.fovBoost = lerp(startFov, bell * 4, blend);
         },
       },
       camDelay
@@ -215,7 +217,7 @@ export default function CameraRig() {
     );
 
     return undefined;
-  }, [target, reducedMotion, setSettled, unlock]);
+  }, [tripId, target, reducedMotion, setSettled, unlock, finishMoving]);
 
   useFrame((_, delta) => {
     const dt = Math.min(0.1, Math.max(0.001, delta));
@@ -234,31 +236,28 @@ export default function CameraRig() {
     worldMotion.boat.z = boatPose.pos.z;
 
     const trip = tripMetaRef.current;
-    if (trip.active) {
-      const p = trip.progress;
-      if (trip.backward) {
-        const revYaw = boatPose.tangentYaw + Math.PI;
-        if (p < 0.12) {
-          worldMotion.boat.yaw = shortestAngleLerp(
-            trip.startDockYaw,
-            revYaw,
-            p / 0.12
-          );
-        } else if (p > 0.9) {
-          worldMotion.boat.yaw = shortestAngleLerp(
-            revYaw,
-            boatPose.tangentYaw,
-            (p - 0.9) / 0.1
-          );
-        } else {
-          worldMotion.boat.yaw = revYaw;
-        }
-      } else {
+    const tl = activeTlRef.current;
+    if (trip.active && tl) {
+      // Yaw turn phases strictly use linear timeline progress (tl.progress())
+      const p = tl.progress();
+      const travelYaw = trip.backward
+        ? boatPose.tangentYaw + Math.PI
+        : boatPose.tangentYaw;
+
+      if (p < 0.12) {
         worldMotion.boat.yaw = shortestAngleLerp(
-          trip.startDockYaw,
-          boatPose.tangentYaw,
-          Math.min(1, p / 0.12)
+          trip.startYaw,
+          travelYaw,
+          p / 0.12
         );
+      } else if (trip.backward && p > 0.88) {
+        worldMotion.boat.yaw = shortestAngleLerp(
+          travelYaw,
+          boatPose.tangentYaw,
+          (p - 0.88) / 0.12
+        );
+      } else {
+        worldMotion.boat.yaw = travelYaw;
       }
     } else {
       worldMotion.boat.yaw = boatPose.tangentYaw;
@@ -276,7 +275,6 @@ export default function CameraRig() {
       worldMotion.camU,
       isPortrait
     );
-    // Mid-trip orthogonal pull-out (Y up, Z away from route) keeps X monotonic
     camPos.y += worldMotion.pullback * 0.72;
     camPos.z += worldMotion.pullback * 0.7;
 

@@ -23,7 +23,7 @@ export default function BoatRig() {
     outer.rotation.set(0, worldMotion.boat.yaw, 0);
 
     if (inner) {
-      if (worldMotion.reducedMotion || worldMotion.transitioning) {
+      if (worldMotion.reducedMotion || worldMotion.moving) {
         inner.position.y = 0;
         inner.rotation.z = 0;
       } else {

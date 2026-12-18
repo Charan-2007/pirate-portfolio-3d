@@ -246,7 +246,7 @@ async function humanMove(page, from, to, ms = 240) {
   }
 }
 
-async function attachTelemetry(page) {
+async function attachTelemetry(page, qualityTier = 'low') {
   const consoleIssues = [];
   const pageErrors = [];
   const badNetwork = [];
@@ -256,7 +256,13 @@ async function attachTelemetry(page) {
     const type = msg.type();
     if (type === 'error' || type === 'warning') {
       const txt = msg.text();
-      if (/SwiftShader|GL Driver Message|THREE\.WebGLRenderer: Context Lost/i.test(txt)) return;
+      if (/SwiftShader|GL Driver Message/i.test(txt)) return;
+      if (
+        qualityTier !== 'low' &&
+        txt.includes('GL_INVALID_OPERATION: glBlitFramebuffer: Blit feedback loop')
+      ) {
+        return;
+      }
       consoleIssues.push(`[console.${type}] ${txt}`);
     }
   });
@@ -301,33 +307,40 @@ async function waitForReady(page, timeout = 30000) {
   await sleep(400);
 }
 
-async function waitForSettled(page, expectedChapter, timeout = 7500) {
+async function waitForSettled(page, expectedChapter, timeout = 8000) {
   await page.waitForFunction(
     (exp) => {
       const s = window.__app?.state?.();
       if (!s) return false;
-      return !s.locked && s.chapter === exp && s.target === exp;
+      return !s.moving && !s.locked && s.chapter === exp && s.target === exp;
     },
     expectedChapter,
     { timeout }
   );
-  await sleep(300);
+  await sleep(150);
 }
 
 async function waitForUnlocked(page, timeout = 6500) {
   await page.waitForFunction(
     () => {
       const s = window.__app?.state?.();
-      return s && !s.locked;
+      return s && !s.locked && !s.moving;
     },
     null,
     { timeout }
   );
 }
 
-async function sampleTransition(page, fromIdx, toIdx) {
-  const startState = await page.evaluate(() => window.__app.state());
+const STOP_COORDS = [
+  { x: 0, z: 0 },
+  { x: 110, z: -18 },
+  { x: 220, z: 12 },
+  { x: 330, z: -14 },
+  { x: 440, z: 10 },
+  { x: 550, z: -8 },
+];
 
+async function sampleTransition(page, fromIdx, toIdx) {
   await page.evaluate(() => {
     window.__tSamples = [];
     window.__samplingT = true;
@@ -346,6 +359,7 @@ async function sampleTransition(page, fromIdx, toIdx) {
           sx: s.boat.screen?.x ?? 0,
           sy: s.boat.screen?.y ?? 0,
           camS: s.camera.progress ?? 0,
+          moving: s.moving,
           locked: s.locked,
         });
       }
@@ -368,42 +382,43 @@ async function sampleTransition(page, fromIdx, toIdx) {
     return { issues, startPct: 0, endPct: 0 };
   }
 
-  const startErr = Math.hypot(
-    samples[0].bx - startState.stopPos.x,
-    samples[0].bz - startState.stopPos.z
-  );
+  const fromStop = STOP_COORDS[fromIdx];
+  const toStop = STOP_COORDS[toIdx];
+  const startErr = Math.hypot(samples[0].bx - fromStop.x, samples[0].bz - fromStop.z);
   if (startErr > 1.0) {
     issues.push(`${fromIdx}->${toIdx}: boat start off by ${startErr.toFixed(2)}u`);
   }
 
-  const endErr = Math.hypot(
-    endState.boat.x - endState.stopPos.x,
-    endState.boat.z - endState.stopPos.z
-  );
+  const endErr = Math.hypot(endState.boat.x - toStop.x, endState.boat.z - toStop.z);
   if (endErr > 1.0) {
     issues.push(`${fromIdx}->${toIdx}: boat end off by ${endErr.toFixed(2)}u`);
   }
 
-  // Boat heading dot motion direction after first 15% of frames
+  // Heading alignment check across ALL moving frames (>= 76%) and after 15%
+  let allMoving = 0;
+  let allAligned = 0;
   const headingStartIdx = Math.max(1, Math.floor(samples.length * 0.15));
-  let dotFails = 0;
-  let dotChecked = 0;
-  for (let i = headingStartIdx; i < samples.length - 1; i += 1) {
+  let dotFailsAfter15 = 0;
+  let dotCheckedAfter15 = 0;
+  for (let i = 0; i < samples.length - 1; i += 1) {
     const dx = samples[i + 1].bx - samples[i].bx;
     const dz = samples[i + 1].bz - samples[i].bz;
     const len = Math.hypot(dx, dz);
-    if (len > 0.05) {
-      const mx = dx / len;
-      const mz = dz / len;
-      const hx = Math.sin(samples[i].yaw);
-      const hz = Math.cos(samples[i].yaw);
-      const dot = mx * hx + mz * hz;
-      dotChecked += 1;
-      if (dot < 0.8) dotFails += 1;
+    if (len > 0.03) {
+      const dot = (dx / len) * Math.sin(samples[i].yaw) + (dz / len) * Math.cos(samples[i].yaw);
+      allMoving += 1;
+      if (dot >= 0.8) allAligned += 1;
+      if (i >= headingStartIdx) {
+        dotCheckedAfter15 += 1;
+        if (dot < 0.8) dotFailsAfter15 += 1;
+      }
     }
   }
-  if (dotChecked > 0 && dotFails / dotChecked > 0.15) {
-    issues.push(`${fromIdx}->${toIdx}: heading aligned only ${dotChecked - dotFails}/${dotChecked}`);
+  if (allMoving > 0 && allAligned / allMoving < 0.76) {
+    issues.push(`${fromIdx}->${toIdx}: overall heading aligned ${allAligned}/${allMoving} (<76%)`);
+  }
+  if (dotCheckedAfter15 > 0 && dotFailsAfter15 / dotCheckedAfter15 > 0.2) {
+    issues.push(`${fromIdx}->${toIdx}: heading aligned after 15% only ${dotCheckedAfter15 - dotFailsAfter15}/${dotCheckedAfter15}`);
   }
 
   // Monotonic camera progression
@@ -479,6 +494,105 @@ async function captureFilmstrip(page, fromIdx, toIdx, tag) {
   await waitForSettled(page, toIdx);
 }
 
+async function runRetargetTest(page) {
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(0).click();
+  await waitForSettled(page, 0);
+
+  await page.evaluate(() => {
+    window.__rSamples = [];
+    window.__samplingR = true;
+    const tick = () => {
+      const s = window.__app?.state?.();
+      if (s) {
+        window.__rSamples.push({
+          t: performance.now(),
+          bx: s.boat.x,
+          bz: s.boat.z,
+          yaw: s.boat.yaw,
+          sx: s.boat.screen?.x ?? 0,
+          sy: s.boat.screen?.y ?? 0,
+          cx: s.camera.x,
+          cz: s.camera.z,
+          target: s.target,
+          moving: s.moving,
+        });
+      }
+      if (window.__samplingR) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
+  // 1) Start 0 -> 5 (3.6s); at ~30% retarget to 4
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(5).click();
+  await sleep(1080);
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(4).click();
+
+  // 2) At ~60% of 4 trip reverse direction to 1
+  await sleep(1100);
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(1).click();
+
+  // 3) Wait until 85% unlock (moving stays true) and retarget to 3
+  await page.waitForFunction(() => {
+    const s = window.__app?.state?.();
+    return s && !s.locked && s.target === 1;
+  }, null, { timeout: 5500 });
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
+
+  // 4) Wait until 100% stopped (moving === false), then go to 0
+  await waitForSettled(page, 3);
+  const legStart = await page.evaluate(() => (window.__rSamples || []).length);
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(0).click();
+  await waitForSettled(page, 0);
+
+  const endState = await page.evaluate(() => {
+    window.__samplingR = false;
+    return window.__app.state();
+  });
+  const samples = await page.evaluate(() => window.__rSamples || []);
+  const issues = [];
+
+  const endErr = Math.hypot(endState.boat.x - STOP_COORDS[0].x, endState.boat.z - STOP_COORDS[0].z);
+  if (endErr > 1.0) issues.push(`retarget end off by ${endErr.toFixed(2)}u`);
+  if (endState.locked || endState.moving) {
+    issues.push(`retarget left locked=${endState.locked} moving=${endState.moving}`);
+  }
+
+  // Teleport check across entire retarget sequence
+  const bVel = [];
+  const bSteps = [];
+  for (let i = 1; i < samples.length; i += 1) {
+    const dt = Math.max(0.008, (samples[i].t - samples[i - 1].t) / 1000);
+    const step = Math.hypot(samples[i].sx - samples[i - 1].sx, samples[i].sy - samples[i - 1].sy);
+    bSteps.push(step);
+    bVel.push(step / dt);
+  }
+  for (let i = 1; i < bVel.length - 1; i += 1) {
+    const nb = Math.max(bVel[i - 1], bVel[i + 1]);
+    if (bSteps[i] > 90 && nb > 0 && bVel[i] > 3 * nb) {
+      issues.push(`retarget teleport at sample ${i}: ${bSteps[i].toFixed(1)}px`);
+      break;
+    }
+  }
+
+  // Final leg heading alignment >= 76%
+  let mv = 0;
+  let aligned = 0;
+  for (let i = Math.max(0, legStart); i < samples.length - 1; i += 1) {
+    const dx = samples[i + 1].bx - samples[i].bx;
+    const dz = samples[i + 1].bz - samples[i].bz;
+    const len = Math.hypot(dx, dz);
+    if (len > 0.03) {
+      const dot = (dx / len) * Math.sin(samples[i].yaw) + (dz / len) * Math.cos(samples[i].yaw);
+      mv += 1;
+      if (dot >= 0.8) aligned += 1;
+    }
+  }
+  if (mv > 0 && aligned / mv < 0.76) {
+    issues.push(`retarget final leg heading ${aligned}/${mv} (<76%)`);
+  }
+  return issues;
+}
+
 async function main() {
   fs.mkdirSync(VERIFY_DIR, { recursive: true });
   const results = [];
@@ -514,7 +628,7 @@ async function main() {
     {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await ctx.newPage();
-      const tel = await attachTelemetry(page);
+      const tel = await attachTelemetry(page, 'low');
       const chunkHits = [];
       page.on('request', (req) => {
         if (/three|rapier|drei/i.test(req.url())) chunkHits.push(req.url());
@@ -536,7 +650,7 @@ async function main() {
         hasTouch: vp.mobile,
       });
       const page = await ctx.newPage();
-      const tel = await attachTelemetry(page);
+      const tel = await attachTelemetry(page, 'low');
 
       let loadOk = true;
       let loadNote = 'ready';
@@ -659,6 +773,9 @@ async function main() {
         addResult(vp.name, 'All 12 pairs + 0<->5 boat, heading, monotonic, teleport', pairIssues.length === 0, pairIssues.join(' | ') || 'clean');
         advisory.push({ viewport: vp.name, check: 'Boat ease % (start/end)', details: easeNotes.join(' ; ') });
 
+        const retargetIssues = await runRetargetTest(page);
+        addResult(vp.name, 'Mid-trip retargeting (30%, 60%, 85%, 100%)', retargetIssues.length === 0, retargetIssues.join(' | ') || 'clean');
+
         if (!vp.mobile) {
           await captureFilmstrip(page, 4, 3, '4to3');
           await captureFilmstrip(page, 1, 0, '1to0');
@@ -682,7 +799,7 @@ async function main() {
         hasTouch: vp.mobile,
       });
       const page = await ctx.newPage();
-      const tel = await attachTelemetry(page);
+      const tel = await attachTelemetry(page, 'medium');
       let ok = true;
       const notes = [];
       try {

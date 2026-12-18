@@ -22,7 +22,7 @@ export default function TopBar() {
         href="#hi"
         onClick={(e) => {
           e.preventDefault();
-          goTo(0);
+          goTo(0, { force: true });
         }}
         aria-label="Back to start"
         className={`pointer-events-auto inline-flex min-h-[44px] items-center rounded-lg bg-[#0A0A0A]/[0.82] px-2.5 font-mono text-xs font-medium tracking-wider text-text transition-colors hover:text-accent sm:text-sm ${focusRing}`}

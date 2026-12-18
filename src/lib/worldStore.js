@@ -74,6 +74,7 @@ export const worldMotion = {
   camU: 0,
   pullback: 0,
   fovBoost: 0,
+  moving: false,
   timeScale: 1,
   boat: { x: 0, y: 0, z: 0, yaw: Math.PI / 2, screen: { x: 0, y: 0 } },
   camera: { x: -30, y: 15, z: 22, progress: 0 },
@@ -107,6 +108,8 @@ export const useWorldStore = create((set, get) => ({
   chapter: initialIdx,
   target: initialIdx,
   locked: false,
+  moving: false,
+  tripId: 0,
   quality: initialQ.quality,
   effectiveQuality: initialQ.effectiveQuality,
   webglFallback: false,
@@ -161,9 +164,10 @@ export const useWorldStore = create((set, get) => ({
   setSelectedProjectId: (id) => set({ selectedProjectId: id }),
   setAiPopoverOpen: (open) => set({ aiPopoverOpen: Boolean(open) }),
 
-  goTo: (index) => {
+  goTo: (index, options = {}) => {
+    const force = Boolean(options?.force);
     const state = get();
-    if (state.locked) return;
+    if (!force && state.locked) return;
     if (index < 0 || index >= CHAPTER_META.length) return;
     if (index === state.target) return;
 
@@ -171,10 +175,13 @@ export const useWorldStore = create((set, get) => ({
 
     if (state.reducedMotion) {
       if (reducedFadeTimer !== null) clearTimeout(reducedFadeTimer);
+      worldMotion.moving = false;
       set({
         target: index,
         chapter: index,
         locked: false,
+        moving: false,
+        tripId: state.tripId + 1,
         transitionFade: true,
         aiPopoverOpen: false,
         selectedProjectId: null,
@@ -193,16 +200,20 @@ export const useWorldStore = create((set, get) => ({
       return;
     }
 
+    worldMotion.moving = true;
     set({
       target: index,
       locked: true,
+      moving: true,
+      tripId: state.tripId + 1,
       aiPopoverOpen: false,
       selectedProjectId: null,
     });
     failsafeTimer = setTimeout(() => {
       failsafeTimer = null;
-      if (get().locked) {
-        set({ locked: false });
+      worldMotion.moving = false;
+      if (get().locked || get().moving) {
+        set({ locked: false, moving: false });
       }
     }, 5000);
   },
@@ -233,5 +244,11 @@ export const useWorldStore = create((set, get) => ({
     if (get().locked) {
       set({ locked: false });
     }
+  },
+
+  finishMoving: () => {
+    clearFailsafe();
+    worldMotion.moving = false;
+    set({ locked: false, moving: false });
   },
 }));

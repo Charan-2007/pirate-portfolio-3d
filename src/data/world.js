@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CHAPTER_META } from './chapters';
+import { CHAPTER_META } from './chapters.js';
 
 export { CHAPTER_META as CHAPTERS };
 
@@ -81,9 +81,8 @@ export const SCENIC_DEFS = [
     radius: 9,
     seed: 503,
   },
-  ...[0, 1, 2, 3, 4, 5].map((i) => {
-    const angle = (i / 6) * Math.PI * 2 + 0.35;
-    const dist = i % 2 === 0 ? 40 : 46;
+  ...[-2.15, -1.55, -0.95, 0.95, 1.55, 2.15].map((angle, i) => {
+    const dist = i % 2 === 0 ? 48 : 56;
     return {
       id: `stack-rock-${i}`,
       chapterIndex: 2,
@@ -123,14 +122,14 @@ export function getCameraPoseAtU(u, isPortrait) {
 
   if (isPortrait) {
     const camPos = new THREE.Vector3(
-      boatPos.x - 42 - islandWeight * 6,
-      boatPos.y + 24 + islandWeight * 8,
-      boatPos.z + 24 + islandWeight * 18
+      boatPos.x - 44 - islandWeight * 6,
+      boatPos.y + 27 + islandWeight * 10,
+      boatPos.z + 24 + islandWeight * 22
     );
     const lookTarget = new THREE.Vector3(
-      boatPos.x - islandWeight * 4,
-      boatPos.y - 4 - islandWeight * 8,
-      boatPos.z - islandWeight * 22
+      boatPos.x - islandWeight * 1.5,
+      boatPos.y - 6 - islandWeight * 10,
+      boatPos.z - islandWeight * 20
     );
     return { camPos, lookTarget };
   }
