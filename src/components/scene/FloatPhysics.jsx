@@ -694,6 +694,10 @@ function ActiveChapterBodies({ chapterIdx, items, playArea }) {
 }
 
 export default function FloatPhysics() {
+  const injectPhysicsError = useWorldStore((s) => s.injectPhysicsError);
+  if (injectPhysicsError) {
+    throw new Error('Injected physics test error');
+  }
   const chapterIdx = useWorldStore((s) => s.chapter);
   const target = useWorldStore((s) => s.target);
   const locked = useWorldStore((s) => s.locked);

@@ -1,6 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import { detectWebGLSupport } from './lib/webglDetect';
 
+import { useWorldStore } from './lib/worldStore';
+
 const ExperienceApp = lazy(() => import('./ExperienceApp'));
 const FallbackSite = lazy(() => import('./components/FallbackSite'));
 
@@ -24,11 +26,42 @@ class SceneErrorBoundary extends Component {
 
 export default function App() {
   const [useFallback, setUseFallback] = useState(() => !detectWebGLSupport());
+  const webglFallback = useWorldStore((s) => s.webglFallback);
 
   useEffect(() => {
-    const handleLost = () => setUseFallback(true);
+    let restoreTimer = null;
+
+    const clearTimer = () => {
+      if (restoreTimer !== null) {
+        clearTimeout(restoreTimer);
+        restoreTimer = null;
+      }
+    };
+
+    const handleLost = (e) => {
+      if (typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      clearTimer();
+      restoreTimer = setTimeout(() => {
+        restoreTimer = null;
+        useWorldStore.getState().setWebglFallback(true);
+        setUseFallback(true);
+      }, 3000);
+    };
+
+    const handleRestored = () => {
+      clearTimer();
+      useWorldStore.getState().setWebglFallback(false);
+    };
+
     window.addEventListener('webglcontextlost', handleLost, true);
-    return () => window.removeEventListener('webglcontextlost', handleLost, true);
+    window.addEventListener('webglcontextrestored', handleRestored, true);
+    return () => {
+      clearTimer();
+      window.removeEventListener('webglcontextlost', handleLost, true);
+      window.removeEventListener('webglcontextrestored', handleRestored, true);
+    };
   }, []);
 
   const fallbackEl = (
@@ -43,7 +76,7 @@ export default function App() {
     </Suspense>
   );
 
-  if (useFallback) {
+  if (useFallback || webglFallback) {
     return fallbackEl;
   }
 

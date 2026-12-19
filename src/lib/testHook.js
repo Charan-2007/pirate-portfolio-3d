@@ -57,6 +57,14 @@ export function installTestHookIfEnabled() {
       setQuality: (q) => {
         useWorldStore.getState().setQuality(q);
       },
+      injectPhysicsError: (msg) => {
+        if (msg === false) {
+          useWorldStore.getState().retryPhysics();
+        } else {
+          useWorldStore.getState().setInjectPhysicsError(true);
+        }
+      },
+      physicsError: () => useWorldStore.getState().physicsError,
     };
   }
 

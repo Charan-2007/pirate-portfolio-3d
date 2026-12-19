@@ -116,6 +116,9 @@ export const useWorldStore = create((set, get) => ({
   quality: initialQ.quality,
   effectiveQuality: initialQ.effectiveQuality,
   webglFallback: false,
+  physicsError: null,
+  physicsRetryKey: 0,
+  injectPhysicsError: false,
   reducedMotion: false,
   transitionFade: false,
   carouselIndex: 0,
@@ -133,6 +136,18 @@ export const useWorldStore = create((set, get) => ({
   },
 
   setWebglFallback: (val) => set({ webglFallback: Boolean(val) }),
+
+  setPhysicsError: (err) =>
+    set({ physicsError: err ? String(err?.message || err) : null }),
+
+  retryPhysics: () =>
+    set((s) => ({
+      physicsError: null,
+      injectPhysicsError: false,
+      physicsRetryKey: s.physicsRetryKey + 1,
+    })),
+
+  setInjectPhysicsError: (val) => set({ injectPhysicsError: Boolean(val) }),
 
   setReducedMotion: (val) => {
     worldMotion.reducedMotion = Boolean(val);

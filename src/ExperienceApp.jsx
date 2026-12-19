@@ -9,6 +9,7 @@ import ChapterCard from './components/ChapterCard';
 import LoadingScreen from './components/LoadingScreen';
 import ProjectsUI from './components/ProjectsUI';
 import SeaHeader from './components/SeaHeader';
+import StaticFloatFallback from './components/StaticFloatFallback';
 import Timeline from './components/Timeline';
 import TopBar from './components/TopBar';
 import Experience from './components/scene/Experience';
@@ -56,6 +57,7 @@ export default function ExperienceApp() {
 
         <TopBar />
         <SeaHeader />
+        <StaticFloatFallback />
         <ChapterCard />
         <ProjectsUI />
         <CertificatesPopover />

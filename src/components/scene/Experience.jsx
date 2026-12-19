@@ -9,6 +9,7 @@ import Islands from './Islands';
 import Lighting from './Lighting';
 import { ModelCacheProvider } from './ModelCache';
 import ProjectsCarousel from './ProjectsCarousel';
+import PhysicsErrorBoundary from './PhysicsErrorBoundary';
 import SkyDome from './SkyDome';
 import WaterPlane from './WaterPlane';
 
@@ -34,6 +35,7 @@ function MainWorldRenderer() {
 export default function Experience() {
   const effectiveQuality = useWorldStore((s) => s.effectiveQuality);
   const setWebglFallback = useWorldStore((s) => s.setWebglFallback);
+  const physicsRetryKey = useWorldStore((s) => s.physicsRetryKey);
   const [canvasEl, setCanvasEl] = useState(null);
 
   const tierCfg = getTierConfig(effectiveQuality);
@@ -42,13 +44,35 @@ export default function Experience() {
 
   useEffect(() => {
     if (!canvasEl) return undefined;
+    let restoreTimer = null;
+
+    const clearTimer = () => {
+      if (restoreTimer !== null) {
+        clearTimeout(restoreTimer);
+        restoreTimer = null;
+      }
+    };
+
     const handleLost = (e) => {
       e.preventDefault();
-      setWebglFallback(true);
+      clearTimer();
+      restoreTimer = setTimeout(() => {
+        restoreTimer = null;
+        setWebglFallback(true);
+      }, 3000);
     };
+
+    const handleRestored = () => {
+      clearTimer();
+      setWebglFallback(false);
+    };
+
     canvasEl.addEventListener('webglcontextlost', handleLost, false);
+    canvasEl.addEventListener('webglcontextrestored', handleRestored, false);
     return () => {
+      clearTimer();
       canvasEl.removeEventListener('webglcontextlost', handleLost, false);
+      canvasEl.removeEventListener('webglcontextrestored', handleRestored, false);
     };
   }, [canvasEl, setWebglFallback]);
 
@@ -84,7 +108,9 @@ export default function Experience() {
           <BoatRig />
           <CameraRig />
           <MainWorldRenderer />
-          <FloatPhysics />
+          <PhysicsErrorBoundary key={physicsRetryKey}>
+            <FloatPhysics />
+          </PhysicsErrorBoundary>
         </ModelCacheProvider>
       </Suspense>
     </Canvas>
