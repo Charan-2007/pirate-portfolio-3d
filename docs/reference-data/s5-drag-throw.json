@@ -1,0 +1,3466 @@
+[
+  {
+    "name": "chip-slow",
+    "target": "chip",
+    "dur": 300,
+    "dx": 200,
+    "dy": -40,
+    "start": {
+      "cx": 424,
+      "cy": 280,
+      "x": 407,
+      "y": 272,
+      "w": 36,
+      "h": 20,
+      "area": 576,
+      "fill": 0.8,
+      "orangeRatio": 0
+    },
+    "fps": 58.8,
+    "frameCount": 143,
+    "frameMeta": [
+      {
+        "idx": 0,
+        "file": "s5-chip-slow/f-0000.png",
+        "tMs": 61.5,
+        "metaTs": 1797680069.688444,
+        "relMs": 0
+      },
+      {
+        "idx": 1,
+        "file": "s5-chip-slow/f-0001.png",
+        "tMs": 82.8,
+        "metaTs": 1797680069.705041,
+        "relMs": 16.6
+      },
+      {
+        "idx": 2,
+        "file": "s5-chip-slow/f-0002.png",
+        "tMs": 91.5,
+        "metaTs": 1797680069.72178,
+        "relMs": 33.3
+      },
+      {
+        "idx": 3,
+        "file": "s5-chip-slow/f-0003.png",
+        "tMs": 112.7,
+        "metaTs": 1797680069.738481,
+        "relMs": 50
+      },
+      {
+        "idx": 4,
+        "file": "s5-chip-slow/f-0004.png",
+        "tMs": 127.8,
+        "metaTs": 1797680069.755084,
+        "relMs": 66.6
+      },
+      {
+        "idx": 5,
+        "file": "s5-chip-slow/f-0005.png",
+        "tMs": 144,
+        "metaTs": 1797680069.771794,
+        "relMs": 83.4
+      },
+      {
+        "idx": 6,
+        "file": "s5-chip-slow/f-0006.png",
+        "tMs": 161.3,
+        "metaTs": 1797680069.788475,
+        "relMs": 100
+      },
+      {
+        "idx": 7,
+        "file": "s5-chip-slow/f-0007.png",
+        "tMs": 177.5,
+        "metaTs": 1797680069.805101,
+        "relMs": 116.7
+      },
+      {
+        "idx": 8,
+        "file": "s5-chip-slow/f-0008.png",
+        "tMs": 193.7,
+        "metaTs": 1797680069.821766,
+        "relMs": 133.3
+      },
+      {
+        "idx": 9,
+        "file": "s5-chip-slow/f-0009.png",
+        "tMs": 213,
+        "metaTs": 1797680069.838454,
+        "relMs": 150
+      },
+      {
+        "idx": 10,
+        "file": "s5-chip-slow/f-0010.png",
+        "tMs": 235.6,
+        "metaTs": 1797680069.855071,
+        "relMs": 166.6
+      },
+      {
+        "idx": 11,
+        "file": "s5-chip-slow/f-0011.png",
+        "tMs": 260.8,
+        "metaTs": 1797680069.871823,
+        "relMs": 183.4
+      },
+      {
+        "idx": 12,
+        "file": "s5-chip-slow/f-0012.png",
+        "tMs": 279.5,
+        "metaTs": 1797680069.905168,
+        "relMs": 216.7
+      },
+      {
+        "idx": 13,
+        "file": "s5-chip-slow/f-0013.png",
+        "tMs": 292.3,
+        "metaTs": 1797680069.921656,
+        "relMs": 233.2
+      },
+      {
+        "idx": 14,
+        "file": "s5-chip-slow/f-0014.png",
+        "tMs": 310.2,
+        "metaTs": 1797680069.938486,
+        "relMs": 250
+      },
+      {
+        "idx": 15,
+        "file": "s5-chip-slow/f-0015.png",
+        "tMs": 323,
+        "metaTs": 1797680069.955082,
+        "relMs": 266.6
+      },
+      {
+        "idx": 16,
+        "file": "s5-chip-slow/f-0016.png",
+        "tMs": 338.6,
+        "metaTs": 1797680069.971842,
+        "relMs": 283.4
+      },
+      {
+        "idx": 17,
+        "file": "s5-chip-slow/f-0017.png",
+        "tMs": 354.3,
+        "metaTs": 1797680069.988407,
+        "relMs": 300
+      },
+      {
+        "idx": 18,
+        "file": "s5-chip-slow/f-0018.png",
+        "tMs": 399.1,
+        "metaTs": 1797680070.021738,
+        "relMs": 333.3
+      },
+      {
+        "idx": 19,
+        "file": "s5-chip-slow/f-0019.png",
+        "tMs": 411.1,
+        "metaTs": 1797680070.038514,
+        "relMs": 350.1
+      },
+      {
+        "idx": 20,
+        "file": "s5-chip-slow/f-0020.png",
+        "tMs": 426.8,
+        "metaTs": 1797680070.055093,
+        "relMs": 366.6
+      },
+      {
+        "idx": 21,
+        "file": "s5-chip-slow/f-0021.png",
+        "tMs": 444.4,
+        "metaTs": 1797680070.071653,
+        "relMs": 383.2
+      },
+      {
+        "idx": 22,
+        "file": "s5-chip-slow/f-0022.png",
+        "tMs": 461.4,
+        "metaTs": 1797680070.088385,
+        "relMs": 399.9
+      },
+      {
+        "idx": 23,
+        "file": "s5-chip-slow/f-0023.png",
+        "tMs": 472.4,
+        "metaTs": 1797680070.105201,
+        "relMs": 416.8
+      },
+      {
+        "idx": 24,
+        "file": "s5-chip-slow/f-0024.png",
+        "tMs": 499.6,
+        "metaTs": 1797680070.121763,
+        "relMs": 433.3
+      },
+      {
+        "idx": 25,
+        "file": "s5-chip-slow/f-0025.png",
+        "tMs": 509.2,
+        "metaTs": 1797680070.138487,
+        "relMs": 450
+      },
+      {
+        "idx": 26,
+        "file": "s5-chip-slow/f-0026.png",
+        "tMs": 527.8,
+        "metaTs": 1797680070.155081,
+        "relMs": 466.6
+      },
+      {
+        "idx": 27,
+        "file": "s5-chip-slow/f-0027.png",
+        "tMs": 544.4,
+        "metaTs": 1797680070.172216,
+        "relMs": 483.8
+      },
+      {
+        "idx": 28,
+        "file": "s5-chip-slow/f-0028.png",
+        "tMs": 561.6,
+        "metaTs": 1797680070.188391,
+        "relMs": 499.9
+      },
+      {
+        "idx": 29,
+        "file": "s5-chip-slow/f-0029.png",
+        "tMs": 573,
+        "metaTs": 1797680070.205349,
+        "relMs": 516.9
+      },
+      {
+        "idx": 30,
+        "file": "s5-chip-slow/f-0030.png",
+        "tMs": 587,
+        "metaTs": 1797680070.221757,
+        "relMs": 533.3
+      },
+      {
+        "idx": 31,
+        "file": "s5-chip-slow/f-0031.png",
+        "tMs": 612.4,
+        "metaTs": 1797680070.238438,
+        "relMs": 550
+      },
+      {
+        "idx": 32,
+        "file": "s5-chip-slow/f-0032.png",
+        "tMs": 627.3,
+        "metaTs": 1797680070.255008,
+        "relMs": 566.6
+      },
+      {
+        "idx": 33,
+        "file": "s5-chip-slow/f-0033.png",
+        "tMs": 637,
+        "metaTs": 1797680070.271781,
+        "relMs": 583.3
+      },
+      {
+        "idx": 34,
+        "file": "s5-chip-slow/f-0034.png",
+        "tMs": 662.2,
+        "metaTs": 1797680070.288386,
+        "relMs": 599.9
+      },
+      {
+        "idx": 35,
+        "file": "s5-chip-slow/f-0035.png",
+        "tMs": 669.6,
+        "metaTs": 1797680070.305071,
+        "relMs": 616.6
+      },
+      {
+        "idx": 36,
+        "file": "s5-chip-slow/f-0036.png",
+        "tMs": 693.4,
+        "metaTs": 1797680070.321701,
+        "relMs": 633.3
+      },
+      {
+        "idx": 37,
+        "file": "s5-chip-slow/f-0037.png",
+        "tMs": 707,
+        "metaTs": 1797680070.338301,
+        "relMs": 649.9
+      },
+      {
+        "idx": 38,
+        "file": "s5-chip-slow/f-0038.png",
+        "tMs": 724.3,
+        "metaTs": 1797680070.355012,
+        "relMs": 666.6
+      },
+      {
+        "idx": 39,
+        "file": "s5-chip-slow/f-0039.png",
+        "tMs": 748.4,
+        "metaTs": 1797680070.371779,
+        "relMs": 683.3
+      },
+      {
+        "idx": 40,
+        "file": "s5-chip-slow/f-0040.png",
+        "tMs": 766.9,
+        "metaTs": 1797680070.388531,
+        "relMs": 700.1
+      },
+      {
+        "idx": 41,
+        "file": "s5-chip-slow/f-0041.png",
+        "tMs": 781,
+        "metaTs": 1797680070.405136,
+        "relMs": 716.7
+      },
+      {
+        "idx": 42,
+        "file": "s5-chip-slow/f-0042.png",
+        "tMs": 796.2,
+        "metaTs": 1797680070.42166,
+        "relMs": 733.2
+      },
+      {
+        "idx": 43,
+        "file": "s5-chip-slow/f-0043.png",
+        "tMs": 814.1,
+        "metaTs": 1797680070.438642,
+        "relMs": 750.2
+      },
+      {
+        "idx": 44,
+        "file": "s5-chip-slow/f-0044.png",
+        "tMs": 829.5,
+        "metaTs": 1797680070.45507,
+        "relMs": 766.6
+      },
+      {
+        "idx": 45,
+        "file": "s5-chip-slow/f-0045.png",
+        "tMs": 847.3,
+        "metaTs": 1797680070.471704,
+        "relMs": 783.3
+      },
+      {
+        "idx": 46,
+        "file": "s5-chip-slow/f-0046.png",
+        "tMs": 863.1,
+        "metaTs": 1797680070.488352,
+        "relMs": 799.9
+      },
+      {
+        "idx": 47,
+        "file": "s5-chip-slow/f-0047.png",
+        "tMs": 881,
+        "metaTs": 1797680070.505126,
+        "relMs": 816.7
+      },
+      {
+        "idx": 48,
+        "file": "s5-chip-slow/f-0048.png",
+        "tMs": 900.4,
+        "metaTs": 1797680070.521687,
+        "relMs": 833.2
+      },
+      {
+        "idx": 49,
+        "file": "s5-chip-slow/f-0049.png",
+        "tMs": 925.1,
+        "metaTs": 1797680070.538396,
+        "relMs": 850
+      },
+      {
+        "idx": 50,
+        "file": "s5-chip-slow/f-0050.png",
+        "tMs": 930.1,
+        "metaTs": 1797680070.555017,
+        "relMs": 866.6
+      },
+      {
+        "idx": 51,
+        "file": "s5-chip-slow/f-0051.png",
+        "tMs": 948,
+        "metaTs": 1797680070.571839,
+        "relMs": 883.4
+      },
+      {
+        "idx": 52,
+        "file": "s5-chip-slow/f-0052.png",
+        "tMs": 964.4,
+        "metaTs": 1797680070.588329,
+        "relMs": 899.9
+      },
+      {
+        "idx": 53,
+        "file": "s5-chip-slow/f-0053.png",
+        "tMs": 981.5,
+        "metaTs": 1797680070.605081,
+        "relMs": 916.6
+      },
+      {
+        "idx": 54,
+        "file": "s5-chip-slow/f-0054.png",
+        "tMs": 994.8,
+        "metaTs": 1797680070.621676,
+        "relMs": 933.2
+      },
+      {
+        "idx": 55,
+        "file": "s5-chip-slow/f-0055.png",
+        "tMs": 1012.9,
+        "metaTs": 1797680070.638459,
+        "relMs": 950
+      },
+      {
+        "idx": 56,
+        "file": "s5-chip-slow/f-0056.png",
+        "tMs": 1031,
+        "metaTs": 1797680070.655035,
+        "relMs": 966.6
+      },
+      {
+        "idx": 57,
+        "file": "s5-chip-slow/f-0057.png",
+        "tMs": 1052.6,
+        "metaTs": 1797680070.671693,
+        "relMs": 983.2
+      },
+      {
+        "idx": 58,
+        "file": "s5-chip-slow/f-0058.png",
+        "tMs": 1064,
+        "metaTs": 1797680070.688331,
+        "relMs": 999.9
+      },
+      {
+        "idx": 59,
+        "file": "s5-chip-slow/f-0059.png",
+        "tMs": 1076.9,
+        "metaTs": 1797680070.705183,
+        "relMs": 1016.7
+      },
+      {
+        "idx": 60,
+        "file": "s5-chip-slow/f-0060.png",
+        "tMs": 1123,
+        "metaTs": 1797680070.754963,
+        "relMs": 1066.5
+      },
+      {
+        "idx": 61,
+        "file": "s5-chip-slow/f-0061.png",
+        "tMs": 1144.3,
+        "metaTs": 1797680070.771692,
+        "relMs": 1083.2
+      },
+      {
+        "idx": 62,
+        "file": "s5-chip-slow/f-0062.png",
+        "tMs": 1158.6,
+        "metaTs": 1797680070.788272,
+        "relMs": 1099.8
+      },
+      {
+        "idx": 63,
+        "file": "s5-chip-slow/f-0063.png",
+        "tMs": 1174.8,
+        "metaTs": 1797680070.805006,
+        "relMs": 1116.6
+      },
+      {
+        "idx": 64,
+        "file": "s5-chip-slow/f-0064.png",
+        "tMs": 1196,
+        "metaTs": 1797680070.821642,
+        "relMs": 1133.2
+      },
+      {
+        "idx": 65,
+        "file": "s5-chip-slow/f-0065.png",
+        "tMs": 1209.8,
+        "metaTs": 1797680070.838358,
+        "relMs": 1149.9
+      },
+      {
+        "idx": 66,
+        "file": "s5-chip-slow/f-0066.png",
+        "tMs": 1225.8,
+        "metaTs": 1797680070.855016,
+        "relMs": 1166.6
+      },
+      {
+        "idx": 67,
+        "file": "s5-chip-slow/f-0067.png",
+        "tMs": 1244.2,
+        "metaTs": 1797680070.871695,
+        "relMs": 1183.3
+      },
+      {
+        "idx": 68,
+        "file": "s5-chip-slow/f-0068.png",
+        "tMs": 1259.3,
+        "metaTs": 1797680070.88828,
+        "relMs": 1199.8
+      },
+      {
+        "idx": 69,
+        "file": "s5-chip-slow/f-0069.png",
+        "tMs": 1276,
+        "metaTs": 1797680070.905145,
+        "relMs": 1216.7
+      },
+      {
+        "idx": 70,
+        "file": "s5-chip-slow/f-0070.png",
+        "tMs": 1292.1,
+        "metaTs": 1797680070.921704,
+        "relMs": 1233.3
+      },
+      {
+        "idx": 71,
+        "file": "s5-chip-slow/f-0071.png",
+        "tMs": 1305.7,
+        "metaTs": 1797680070.938335,
+        "relMs": 1249.9
+      },
+      {
+        "idx": 72,
+        "file": "s5-chip-slow/f-0072.png",
+        "tMs": 1317.3,
+        "metaTs": 1797680070.955029,
+        "relMs": 1266.6
+      },
+      {
+        "idx": 73,
+        "file": "s5-chip-slow/f-0073.png",
+        "tMs": 1343.3,
+        "metaTs": 1797680070.97172,
+        "relMs": 1283.3
+      },
+      {
+        "idx": 74,
+        "file": "s5-chip-slow/f-0074.png",
+        "tMs": 1350.6,
+        "metaTs": 1797680070.98829,
+        "relMs": 1299.8
+      },
+      {
+        "idx": 75,
+        "file": "s5-chip-slow/f-0075.png",
+        "tMs": 1377.5,
+        "metaTs": 1797680071.005202,
+        "relMs": 1316.8
+      },
+      {
+        "idx": 76,
+        "file": "s5-chip-slow/f-0076.png",
+        "tMs": 1396,
+        "metaTs": 1797680071.021688,
+        "relMs": 1333.2
+      },
+      {
+        "idx": 77,
+        "file": "s5-chip-slow/f-0077.png",
+        "tMs": 1412.7,
+        "metaTs": 1797680071.038367,
+        "relMs": 1349.9
+      },
+      {
+        "idx": 78,
+        "file": "s5-chip-slow/f-0078.png",
+        "tMs": 1426.8,
+        "metaTs": 1797680071.055007,
+        "relMs": 1366.6
+      },
+      {
+        "idx": 79,
+        "file": "s5-chip-slow/f-0079.png",
+        "tMs": 1444.8,
+        "metaTs": 1797680071.071897,
+        "relMs": 1383.5
+      },
+      {
+        "idx": 80,
+        "file": "s5-chip-slow/f-0080.png",
+        "tMs": 1460.7,
+        "metaTs": 1797680071.088343,
+        "relMs": 1399.9
+      },
+      {
+        "idx": 81,
+        "file": "s5-chip-slow/f-0081.png",
+        "tMs": 1477.2,
+        "metaTs": 1797680071.105031,
+        "relMs": 1416.6
+      },
+      {
+        "idx": 82,
+        "file": "s5-chip-slow/f-0082.png",
+        "tMs": 1494.7,
+        "metaTs": 1797680071.121633,
+        "relMs": 1433.2
+      },
+      {
+        "idx": 83,
+        "file": "s5-chip-slow/f-0083.png",
+        "tMs": 1508.3,
+        "metaTs": 1797680071.138428,
+        "relMs": 1450
+      },
+      {
+        "idx": 84,
+        "file": "s5-chip-slow/f-0084.png",
+        "tMs": 1526.4,
+        "metaTs": 1797680071.154958,
+        "relMs": 1466.5
+      },
+      {
+        "idx": 85,
+        "file": "s5-chip-slow/f-0085.png",
+        "tMs": 1540.4,
+        "metaTs": 1797680071.171706,
+        "relMs": 1483.3
+      },
+      {
+        "idx": 86,
+        "file": "s5-chip-slow/f-0086.png",
+        "tMs": 1563,
+        "metaTs": 1797680071.188321,
+        "relMs": 1499.9
+      },
+      {
+        "idx": 87,
+        "file": "s5-chip-slow/f-0087.png",
+        "tMs": 1579.1,
+        "metaTs": 1797680071.20502,
+        "relMs": 1516.6
+      },
+      {
+        "idx": 88,
+        "file": "s5-chip-slow/f-0088.png",
+        "tMs": 1595.2,
+        "metaTs": 1797680071.221756,
+        "relMs": 1533.3
+      },
+      {
+        "idx": 89,
+        "file": "s5-chip-slow/f-0089.png",
+        "tMs": 1622.7,
+        "metaTs": 1797680071.238347,
+        "relMs": 1549.9
+      },
+      {
+        "idx": 90,
+        "file": "s5-chip-slow/f-0090.png",
+        "tMs": 1628.8,
+        "metaTs": 1797680071.254998,
+        "relMs": 1566.6
+      },
+      {
+        "idx": 91,
+        "file": "s5-chip-slow/f-0091.png",
+        "tMs": 1644.2,
+        "metaTs": 1797680071.271687,
+        "relMs": 1583.2
+      },
+      {
+        "idx": 92,
+        "file": "s5-chip-slow/f-0092.png",
+        "tMs": 1660.8,
+        "metaTs": 1797680071.288392,
+        "relMs": 1599.9
+      },
+      {
+        "idx": 93,
+        "file": "s5-chip-slow/f-0093.png",
+        "tMs": 1677.8,
+        "metaTs": 1797680071.304939,
+        "relMs": 1616.5
+      },
+      {
+        "idx": 94,
+        "file": "s5-chip-slow/f-0094.png",
+        "tMs": 1693.8,
+        "metaTs": 1797680071.321621,
+        "relMs": 1633.2
+      },
+      {
+        "idx": 95,
+        "file": "s5-chip-slow/f-0095.png",
+        "tMs": 1708.4,
+        "metaTs": 1797680071.33827,
+        "relMs": 1649.8
+      },
+      {
+        "idx": 96,
+        "file": "s5-chip-slow/f-0096.png",
+        "tMs": 1722.3,
+        "metaTs": 1797680071.354928,
+        "relMs": 1666.5
+      },
+      {
+        "idx": 97,
+        "file": "s5-chip-slow/f-0097.png",
+        "tMs": 1737.3,
+        "metaTs": 1797680071.37167,
+        "relMs": 1683.2
+      },
+      {
+        "idx": 98,
+        "file": "s5-chip-slow/f-0098.png",
+        "tMs": 1752.7,
+        "metaTs": 1797680071.388343,
+        "relMs": 1699.9
+      },
+      {
+        "idx": 99,
+        "file": "s5-chip-slow/f-0099.png",
+        "tMs": 1768.6,
+        "metaTs": 1797680071.40506,
+        "relMs": 1716.6
+      },
+      {
+        "idx": 100,
+        "file": "s5-chip-slow/f-0100.png",
+        "tMs": 1783.9,
+        "metaTs": 1797680071.421653,
+        "relMs": 1733.2
+      },
+      {
+        "idx": 101,
+        "file": "s5-chip-slow/f-0101.png",
+        "tMs": 1799.7,
+        "metaTs": 1797680071.438353,
+        "relMs": 1749.9
+      },
+      {
+        "idx": 102,
+        "file": "s5-chip-slow/f-0102.png",
+        "tMs": 1819.8,
+        "metaTs": 1797680071.455019,
+        "relMs": 1766.6
+      },
+      {
+        "idx": 103,
+        "file": "s5-chip-slow/f-0103.png",
+        "tMs": 1845.5,
+        "metaTs": 1797680071.471638,
+        "relMs": 1783.2
+      },
+      {
+        "idx": 104,
+        "file": "s5-chip-slow/f-0104.png",
+        "tMs": 1862.8,
+        "metaTs": 1797680071.488329,
+        "relMs": 1799.9
+      },
+      {
+        "idx": 105,
+        "file": "s5-chip-slow/f-0105.png",
+        "tMs": 1879.5,
+        "metaTs": 1797680071.505,
+        "relMs": 1816.6
+      },
+      {
+        "idx": 106,
+        "file": "s5-chip-slow/f-0106.png",
+        "tMs": 1895.7,
+        "metaTs": 1797680071.521717,
+        "relMs": 1833.3
+      },
+      {
+        "idx": 107,
+        "file": "s5-chip-slow/f-0107.png",
+        "tMs": 1909.2,
+        "metaTs": 1797680071.538319,
+        "relMs": 1849.9
+      },
+      {
+        "idx": 108,
+        "file": "s5-chip-slow/f-0108.png",
+        "tMs": 1929.9,
+        "metaTs": 1797680071.555005,
+        "relMs": 1866.6
+      },
+      {
+        "idx": 109,
+        "file": "s5-chip-slow/f-0109.png",
+        "tMs": 1944.1,
+        "metaTs": 1797680071.571829,
+        "relMs": 1883.4
+      },
+      {
+        "idx": 110,
+        "file": "s5-chip-slow/f-0110.png",
+        "tMs": 1959.9,
+        "metaTs": 1797680071.588311,
+        "relMs": 1899.9
+      },
+      {
+        "idx": 111,
+        "file": "s5-chip-slow/f-0111.png",
+        "tMs": 1974.7,
+        "metaTs": 1797680071.605056,
+        "relMs": 1916.6
+      },
+      {
+        "idx": 112,
+        "file": "s5-chip-slow/f-0112.png",
+        "tMs": 1990.3,
+        "metaTs": 1797680071.621674,
+        "relMs": 1933.2
+      },
+      {
+        "idx": 113,
+        "file": "s5-chip-slow/f-0113.png",
+        "tMs": 2002.9,
+        "metaTs": 1797680071.638351,
+        "relMs": 1949.9
+      },
+      {
+        "idx": 114,
+        "file": "s5-chip-slow/f-0114.png",
+        "tMs": 2021.9,
+        "metaTs": 1797680071.654995,
+        "relMs": 1966.6
+      },
+      {
+        "idx": 115,
+        "file": "s5-chip-slow/f-0115.png",
+        "tMs": 2035.2,
+        "metaTs": 1797680071.671628,
+        "relMs": 1983.2
+      },
+      {
+        "idx": 116,
+        "file": "s5-chip-slow/f-0116.png",
+        "tMs": 2050.2,
+        "metaTs": 1797680071.688356,
+        "relMs": 1999.9
+      },
+      {
+        "idx": 117,
+        "file": "s5-chip-slow/f-0117.png",
+        "tMs": 2075.1,
+        "metaTs": 1797680071.70495,
+        "relMs": 2016.5
+      },
+      {
+        "idx": 118,
+        "file": "s5-chip-slow/f-0118.png",
+        "tMs": 2090.8,
+        "metaTs": 1797680071.721677,
+        "relMs": 2033.2
+      },
+      {
+        "idx": 119,
+        "file": "s5-chip-slow/f-0119.png",
+        "tMs": 2104.3,
+        "metaTs": 1797680071.738268,
+        "relMs": 2049.8
+      },
+      {
+        "idx": 120,
+        "file": "s5-chip-slow/f-0120.png",
+        "tMs": 2129.9,
+        "metaTs": 1797680071.754919,
+        "relMs": 2066.5
+      },
+      {
+        "idx": 121,
+        "file": "s5-chip-slow/f-0121.png",
+        "tMs": 2141.9,
+        "metaTs": 1797680071.771627,
+        "relMs": 2083.2
+      },
+      {
+        "idx": 122,
+        "file": "s5-chip-slow/f-0122.png",
+        "tMs": 2157.3,
+        "metaTs": 1797680071.788269,
+        "relMs": 2099.8
+      },
+      {
+        "idx": 123,
+        "file": "s5-chip-slow/f-0123.png",
+        "tMs": 2172.7,
+        "metaTs": 1797680071.804943,
+        "relMs": 2116.5
+      },
+      {
+        "idx": 124,
+        "file": "s5-chip-slow/f-0124.png",
+        "tMs": 2186.7,
+        "metaTs": 1797680071.82174,
+        "relMs": 2133.3
+      },
+      {
+        "idx": 125,
+        "file": "s5-chip-slow/f-0125.png",
+        "tMs": 2200.9,
+        "metaTs": 1797680071.838303,
+        "relMs": 2149.9
+      },
+      {
+        "idx": 126,
+        "file": "s5-chip-slow/f-0126.png",
+        "tMs": 2213.6,
+        "metaTs": 1797680071.854969,
+        "relMs": 2166.5
+      },
+      {
+        "idx": 127,
+        "file": "s5-chip-slow/f-0127.png",
+        "tMs": 2232.5,
+        "metaTs": 1797680071.871595,
+        "relMs": 2183.2
+      },
+      {
+        "idx": 128,
+        "file": "s5-chip-slow/f-0128.png",
+        "tMs": 2248,
+        "metaTs": 1797680071.888264,
+        "relMs": 2199.8
+      },
+      {
+        "idx": 129,
+        "file": "s5-chip-slow/f-0129.png",
+        "tMs": 2262.1,
+        "metaTs": 1797680071.904955,
+        "relMs": 2216.5
+      },
+      {
+        "idx": 130,
+        "file": "s5-chip-slow/f-0130.png",
+        "tMs": 2281,
+        "metaTs": 1797680071.921608,
+        "relMs": 2233.2
+      },
+      {
+        "idx": 131,
+        "file": "s5-chip-slow/f-0131.png",
+        "tMs": 2294.5,
+        "metaTs": 1797680071.938261,
+        "relMs": 2249.8
+      },
+      {
+        "idx": 132,
+        "file": "s5-chip-slow/f-0132.png",
+        "tMs": 2320.5,
+        "metaTs": 1797680071.954924,
+        "relMs": 2266.5
+      },
+      {
+        "idx": 133,
+        "file": "s5-chip-slow/f-0133.png",
+        "tMs": 2344.2,
+        "metaTs": 1797680071.971642,
+        "relMs": 2283.2
+      },
+      {
+        "idx": 134,
+        "file": "s5-chip-slow/f-0134.png",
+        "tMs": 2357.3,
+        "metaTs": 1797680071.988236,
+        "relMs": 2299.8
+      },
+      {
+        "idx": 135,
+        "file": "s5-chip-slow/f-0135.png",
+        "tMs": 2372.1,
+        "metaTs": 1797680072.004938,
+        "relMs": 2316.5
+      },
+      {
+        "idx": 136,
+        "file": "s5-chip-slow/f-0136.png",
+        "tMs": 2392.4,
+        "metaTs": 1797680072.021576,
+        "relMs": 2333.1
+      },
+      {
+        "idx": 137,
+        "file": "s5-chip-slow/f-0137.png",
+        "tMs": 2402.7,
+        "metaTs": 1797680072.038262,
+        "relMs": 2349.8
+      },
+      {
+        "idx": 138,
+        "file": "s5-chip-slow/f-0138.png",
+        "tMs": 2421.7,
+        "metaTs": 1797680072.054936,
+        "relMs": 2366.5
+      },
+      {
+        "idx": 139,
+        "file": "s5-chip-slow/f-0139.png",
+        "tMs": 2436.4,
+        "metaTs": 1797680072.071567,
+        "relMs": 2383.1
+      },
+      {
+        "idx": 140,
+        "file": "s5-chip-slow/f-0140.png",
+        "tMs": 2456.8,
+        "metaTs": 1797680072.088373,
+        "relMs": 2399.9
+      },
+      {
+        "idx": 141,
+        "file": "s5-chip-slow/f-0141.png",
+        "tMs": 2467.4,
+        "metaTs": 1797680072.104916,
+        "relMs": 2416.5
+      },
+      {
+        "idx": 142,
+        "file": "s5-chip-slow/f-0142.png",
+        "tMs": 2482.8,
+        "metaTs": 1797680072.12158,
+        "relMs": 2433.1
+      }
+    ]
+  },
+  {
+    "name": "chip-med",
+    "target": "chip",
+    "dur": 120,
+    "dx": 220,
+    "dy": -50,
+    "start": {
+      "cx": 441,
+      "cy": 247,
+      "x": 423,
+      "y": 238,
+      "w": 38,
+      "h": 20,
+      "area": 564,
+      "fill": 0.74,
+      "orangeRatio": 0
+    },
+    "fps": 59,
+    "frameCount": 119,
+    "frameMeta": [
+      {
+        "idx": 0,
+        "file": "s5-chip-med/f-0000.png",
+        "tMs": 57.1,
+        "metaTs": 1797680073.371509,
+        "relMs": 0
+      },
+      {
+        "idx": 1,
+        "file": "s5-chip-med/f-0001.png",
+        "tMs": 77.2,
+        "metaTs": 1797680073.388095,
+        "relMs": 16.6
+      },
+      {
+        "idx": 2,
+        "file": "s5-chip-med/f-0002.png",
+        "tMs": 93.8,
+        "metaTs": 1797680073.40495,
+        "relMs": 33.4
+      },
+      {
+        "idx": 3,
+        "file": "s5-chip-med/f-0003.png",
+        "tMs": 107.6,
+        "metaTs": 1797680073.42147,
+        "relMs": 50
+      },
+      {
+        "idx": 4,
+        "file": "s5-chip-med/f-0004.png",
+        "tMs": 124.2,
+        "metaTs": 1797680073.438189,
+        "relMs": 66.7
+      },
+      {
+        "idx": 5,
+        "file": "s5-chip-med/f-0005.png",
+        "tMs": 141.1,
+        "metaTs": 1797680073.454878,
+        "relMs": 83.4
+      },
+      {
+        "idx": 6,
+        "file": "s5-chip-med/f-0006.png",
+        "tMs": 156.2,
+        "metaTs": 1797680073.471516,
+        "relMs": 100
+      },
+      {
+        "idx": 7,
+        "file": "s5-chip-med/f-0007.png",
+        "tMs": 177.8,
+        "metaTs": 1797680073.488335,
+        "relMs": 116.8
+      },
+      {
+        "idx": 8,
+        "file": "s5-chip-med/f-0008.png",
+        "tMs": 189.9,
+        "metaTs": 1797680073.504932,
+        "relMs": 133.4
+      },
+      {
+        "idx": 9,
+        "file": "s5-chip-med/f-0009.png",
+        "tMs": 210.3,
+        "metaTs": 1797680073.521506,
+        "relMs": 150
+      },
+      {
+        "idx": 10,
+        "file": "s5-chip-med/f-0010.png",
+        "tMs": 221.6,
+        "metaTs": 1797680073.538239,
+        "relMs": 166.7
+      },
+      {
+        "idx": 11,
+        "file": "s5-chip-med/f-0011.png",
+        "tMs": 240.2,
+        "metaTs": 1797680073.554859,
+        "relMs": 183.3
+      },
+      {
+        "idx": 12,
+        "file": "s5-chip-med/f-0012.png",
+        "tMs": 264.1,
+        "metaTs": 1797680073.58813,
+        "relMs": 216.6
+      },
+      {
+        "idx": 13,
+        "file": "s5-chip-med/f-0013.png",
+        "tMs": 280.5,
+        "metaTs": 1797680073.604779,
+        "relMs": 233.3
+      },
+      {
+        "idx": 14,
+        "file": "s5-chip-med/f-0014.png",
+        "tMs": 295.6,
+        "metaTs": 1797680073.621467,
+        "relMs": 250
+      },
+      {
+        "idx": 15,
+        "file": "s5-chip-med/f-0015.png",
+        "tMs": 314.5,
+        "metaTs": 1797680073.63817,
+        "relMs": 266.7
+      },
+      {
+        "idx": 16,
+        "file": "s5-chip-med/f-0016.png",
+        "tMs": 333.4,
+        "metaTs": 1797680073.654805,
+        "relMs": 283.3
+      },
+      {
+        "idx": 17,
+        "file": "s5-chip-med/f-0017.png",
+        "tMs": 358.1,
+        "metaTs": 1797680073.671501,
+        "relMs": 300
+      },
+      {
+        "idx": 18,
+        "file": "s5-chip-med/f-0018.png",
+        "tMs": 373.9,
+        "metaTs": 1797680073.688137,
+        "relMs": 316.6
+      },
+      {
+        "idx": 19,
+        "file": "s5-chip-med/f-0019.png",
+        "tMs": 384.9,
+        "metaTs": 1797680073.704772,
+        "relMs": 333.3
+      },
+      {
+        "idx": 20,
+        "file": "s5-chip-med/f-0020.png",
+        "tMs": 408.9,
+        "metaTs": 1797680073.72153,
+        "relMs": 350
+      },
+      {
+        "idx": 21,
+        "file": "s5-chip-med/f-0021.png",
+        "tMs": 413.5,
+        "metaTs": 1797680073.738122,
+        "relMs": 366.6
+      },
+      {
+        "idx": 22,
+        "file": "s5-chip-med/f-0022.png",
+        "tMs": 438.5,
+        "metaTs": 1797680073.7548,
+        "relMs": 383.3
+      },
+      {
+        "idx": 23,
+        "file": "s5-chip-med/f-0023.png",
+        "tMs": 458.8,
+        "metaTs": 1797680073.77146,
+        "relMs": 400
+      },
+      {
+        "idx": 24,
+        "file": "s5-chip-med/f-0024.png",
+        "tMs": 479.3,
+        "metaTs": 1797680073.788169,
+        "relMs": 416.7
+      },
+      {
+        "idx": 25,
+        "file": "s5-chip-med/f-0025.png",
+        "tMs": 488.1,
+        "metaTs": 1797680073.804882,
+        "relMs": 433.4
+      },
+      {
+        "idx": 26,
+        "file": "s5-chip-med/f-0026.png",
+        "tMs": 500.7,
+        "metaTs": 1797680073.821567,
+        "relMs": 450.1
+      },
+      {
+        "idx": 27,
+        "file": "s5-chip-med/f-0027.png",
+        "tMs": 528.2,
+        "metaTs": 1797680073.854765,
+        "relMs": 483.3
+      },
+      {
+        "idx": 28,
+        "file": "s5-chip-med/f-0028.png",
+        "tMs": 552.7,
+        "metaTs": 1797680073.871455,
+        "relMs": 499.9
+      },
+      {
+        "idx": 29,
+        "file": "s5-chip-med/f-0029.png",
+        "tMs": 562.1,
+        "metaTs": 1797680073.888126,
+        "relMs": 516.6
+      },
+      {
+        "idx": 30,
+        "file": "s5-chip-med/f-0030.png",
+        "tMs": 575.4,
+        "metaTs": 1797680073.904789,
+        "relMs": 533.3
+      },
+      {
+        "idx": 31,
+        "file": "s5-chip-med/f-0031.png",
+        "tMs": 608.7,
+        "metaTs": 1797680073.921483,
+        "relMs": 550
+      },
+      {
+        "idx": 32,
+        "file": "s5-chip-med/f-0032.png",
+        "tMs": 625.7,
+        "metaTs": 1797680073.938293,
+        "relMs": 566.8
+      },
+      {
+        "idx": 33,
+        "file": "s5-chip-med/f-0033.png",
+        "tMs": 640.7,
+        "metaTs": 1797680073.954809,
+        "relMs": 583.3
+      },
+      {
+        "idx": 34,
+        "file": "s5-chip-med/f-0034.png",
+        "tMs": 658,
+        "metaTs": 1797680073.971442,
+        "relMs": 599.9
+      },
+      {
+        "idx": 35,
+        "file": "s5-chip-med/f-0035.png",
+        "tMs": 672.2,
+        "metaTs": 1797680073.988105,
+        "relMs": 616.6
+      },
+      {
+        "idx": 36,
+        "file": "s5-chip-med/f-0036.png",
+        "tMs": 701.4,
+        "metaTs": 1797680074.004786,
+        "relMs": 633.3
+      },
+      {
+        "idx": 37,
+        "file": "s5-chip-med/f-0037.png",
+        "tMs": 727.5,
+        "metaTs": 1797680074.038188,
+        "relMs": 666.7
+      },
+      {
+        "idx": 38,
+        "file": "s5-chip-med/f-0038.png",
+        "tMs": 741.5,
+        "metaTs": 1797680074.05469,
+        "relMs": 683.2
+      },
+      {
+        "idx": 39,
+        "file": "s5-chip-med/f-0039.png",
+        "tMs": 757.9,
+        "metaTs": 1797680074.071445,
+        "relMs": 699.9
+      },
+      {
+        "idx": 40,
+        "file": "s5-chip-med/f-0040.png",
+        "tMs": 775.7,
+        "metaTs": 1797680074.088075,
+        "relMs": 716.6
+      },
+      {
+        "idx": 41,
+        "file": "s5-chip-med/f-0041.png",
+        "tMs": 793.1,
+        "metaTs": 1797680074.10477,
+        "relMs": 733.3
+      },
+      {
+        "idx": 42,
+        "file": "s5-chip-med/f-0042.png",
+        "tMs": 810.3,
+        "metaTs": 1797680074.121439,
+        "relMs": 749.9
+      },
+      {
+        "idx": 43,
+        "file": "s5-chip-med/f-0043.png",
+        "tMs": 826.5,
+        "metaTs": 1797680074.138116,
+        "relMs": 766.6
+      },
+      {
+        "idx": 44,
+        "file": "s5-chip-med/f-0044.png",
+        "tMs": 843.7,
+        "metaTs": 1797680074.154775,
+        "relMs": 783.3
+      },
+      {
+        "idx": 45,
+        "file": "s5-chip-med/f-0045.png",
+        "tMs": 863.2,
+        "metaTs": 1797680074.171447,
+        "relMs": 799.9
+      },
+      {
+        "idx": 46,
+        "file": "s5-chip-med/f-0046.png",
+        "tMs": 876.5,
+        "metaTs": 1797680074.188098,
+        "relMs": 816.6
+      },
+      {
+        "idx": 47,
+        "file": "s5-chip-med/f-0047.png",
+        "tMs": 891.4,
+        "metaTs": 1797680074.204811,
+        "relMs": 833.3
+      },
+      {
+        "idx": 48,
+        "file": "s5-chip-med/f-0048.png",
+        "tMs": 909.8,
+        "metaTs": 1797680074.221452,
+        "relMs": 849.9
+      },
+      {
+        "idx": 49,
+        "file": "s5-chip-med/f-0049.png",
+        "tMs": 926,
+        "metaTs": 1797680074.23825,
+        "relMs": 866.7
+      },
+      {
+        "idx": 50,
+        "file": "s5-chip-med/f-0050.png",
+        "tMs": 943.6,
+        "metaTs": 1797680074.254763,
+        "relMs": 883.3
+      },
+      {
+        "idx": 51,
+        "file": "s5-chip-med/f-0051.png",
+        "tMs": 960,
+        "metaTs": 1797680074.271455,
+        "relMs": 899.9
+      },
+      {
+        "idx": 52,
+        "file": "s5-chip-med/f-0052.png",
+        "tMs": 978.3,
+        "metaTs": 1797680074.288111,
+        "relMs": 916.6
+      },
+      {
+        "idx": 53,
+        "file": "s5-chip-med/f-0053.png",
+        "tMs": 995.5,
+        "metaTs": 1797680074.304808,
+        "relMs": 933.3
+      },
+      {
+        "idx": 54,
+        "file": "s5-chip-med/f-0054.png",
+        "tMs": 1012.3,
+        "metaTs": 1797680074.321424,
+        "relMs": 949.9
+      },
+      {
+        "idx": 55,
+        "file": "s5-chip-med/f-0055.png",
+        "tMs": 1027.4,
+        "metaTs": 1797680074.338082,
+        "relMs": 966.6
+      },
+      {
+        "idx": 56,
+        "file": "s5-chip-med/f-0056.png",
+        "tMs": 1045,
+        "metaTs": 1797680074.354737,
+        "relMs": 983.2
+      },
+      {
+        "idx": 57,
+        "file": "s5-chip-med/f-0057.png",
+        "tMs": 1061.4,
+        "metaTs": 1797680074.371443,
+        "relMs": 999.9
+      },
+      {
+        "idx": 58,
+        "file": "s5-chip-med/f-0058.png",
+        "tMs": 1077.5,
+        "metaTs": 1797680074.388114,
+        "relMs": 1016.6
+      },
+      {
+        "idx": 59,
+        "file": "s5-chip-med/f-0059.png",
+        "tMs": 1093,
+        "metaTs": 1797680074.404724,
+        "relMs": 1033.2
+      },
+      {
+        "idx": 60,
+        "file": "s5-chip-med/f-0060.png",
+        "tMs": 1109,
+        "metaTs": 1797680074.421412,
+        "relMs": 1049.9
+      },
+      {
+        "idx": 61,
+        "file": "s5-chip-med/f-0061.png",
+        "tMs": 1126.7,
+        "metaTs": 1797680074.438123,
+        "relMs": 1066.6
+      },
+      {
+        "idx": 62,
+        "file": "s5-chip-med/f-0062.png",
+        "tMs": 1141.9,
+        "metaTs": 1797680074.454773,
+        "relMs": 1083.3
+      },
+      {
+        "idx": 63,
+        "file": "s5-chip-med/f-0063.png",
+        "tMs": 1158,
+        "metaTs": 1797680074.471382,
+        "relMs": 1099.9
+      },
+      {
+        "idx": 64,
+        "file": "s5-chip-med/f-0064.png",
+        "tMs": 1175.6,
+        "metaTs": 1797680074.488114,
+        "relMs": 1116.6
+      },
+      {
+        "idx": 65,
+        "file": "s5-chip-med/f-0065.png",
+        "tMs": 1192.1,
+        "metaTs": 1797680074.504728,
+        "relMs": 1133.2
+      },
+      {
+        "idx": 66,
+        "file": "s5-chip-med/f-0066.png",
+        "tMs": 1208.8,
+        "metaTs": 1797680074.521393,
+        "relMs": 1149.9
+      },
+      {
+        "idx": 67,
+        "file": "s5-chip-med/f-0067.png",
+        "tMs": 1225.4,
+        "metaTs": 1797680074.538089,
+        "relMs": 1166.6
+      },
+      {
+        "idx": 68,
+        "file": "s5-chip-med/f-0068.png",
+        "tMs": 1242.1,
+        "metaTs": 1797680074.554741,
+        "relMs": 1183.2
+      },
+      {
+        "idx": 69,
+        "file": "s5-chip-med/f-0069.png",
+        "tMs": 1258.7,
+        "metaTs": 1797680074.571386,
+        "relMs": 1199.9
+      },
+      {
+        "idx": 70,
+        "file": "s5-chip-med/f-0070.png",
+        "tMs": 1275.9,
+        "metaTs": 1797680074.58809,
+        "relMs": 1216.6
+      },
+      {
+        "idx": 71,
+        "file": "s5-chip-med/f-0071.png",
+        "tMs": 1292.1,
+        "metaTs": 1797680074.604718,
+        "relMs": 1233.2
+      },
+      {
+        "idx": 72,
+        "file": "s5-chip-med/f-0072.png",
+        "tMs": 1308.8,
+        "metaTs": 1797680074.621418,
+        "relMs": 1249.9
+      },
+      {
+        "idx": 73,
+        "file": "s5-chip-med/f-0073.png",
+        "tMs": 1326,
+        "metaTs": 1797680074.638037,
+        "relMs": 1266.5
+      },
+      {
+        "idx": 74,
+        "file": "s5-chip-med/f-0074.png",
+        "tMs": 1357.4,
+        "metaTs": 1797680074.654709,
+        "relMs": 1283.2
+      },
+      {
+        "idx": 75,
+        "file": "s5-chip-med/f-0075.png",
+        "tMs": 1361,
+        "metaTs": 1797680074.671418,
+        "relMs": 1299.9
+      },
+      {
+        "idx": 76,
+        "file": "s5-chip-med/f-0076.png",
+        "tMs": 1375.6,
+        "metaTs": 1797680074.688064,
+        "relMs": 1316.6
+      },
+      {
+        "idx": 77,
+        "file": "s5-chip-med/f-0077.png",
+        "tMs": 1391.9,
+        "metaTs": 1797680074.70473,
+        "relMs": 1333.2
+      },
+      {
+        "idx": 78,
+        "file": "s5-chip-med/f-0078.png",
+        "tMs": 1407.4,
+        "metaTs": 1797680074.721395,
+        "relMs": 1349.9
+      },
+      {
+        "idx": 79,
+        "file": "s5-chip-med/f-0079.png",
+        "tMs": 1432.5,
+        "metaTs": 1797680074.738082,
+        "relMs": 1366.6
+      },
+      {
+        "idx": 80,
+        "file": "s5-chip-med/f-0080.png",
+        "tMs": 1443.8,
+        "metaTs": 1797680074.754735,
+        "relMs": 1383.2
+      },
+      {
+        "idx": 81,
+        "file": "s5-chip-med/f-0081.png",
+        "tMs": 1458.2,
+        "metaTs": 1797680074.771371,
+        "relMs": 1399.9
+      },
+      {
+        "idx": 82,
+        "file": "s5-chip-med/f-0082.png",
+        "tMs": 1473.8,
+        "metaTs": 1797680074.788029,
+        "relMs": 1416.5
+      },
+      {
+        "idx": 83,
+        "file": "s5-chip-med/f-0083.png",
+        "tMs": 1490.7,
+        "metaTs": 1797680074.804722,
+        "relMs": 1433.2
+      },
+      {
+        "idx": 84,
+        "file": "s5-chip-med/f-0084.png",
+        "tMs": 1505.7,
+        "metaTs": 1797680074.821373,
+        "relMs": 1449.9
+      },
+      {
+        "idx": 85,
+        "file": "s5-chip-med/f-0085.png",
+        "tMs": 1528.4,
+        "metaTs": 1797680074.838018,
+        "relMs": 1466.5
+      },
+      {
+        "idx": 86,
+        "file": "s5-chip-med/f-0086.png",
+        "tMs": 1543.3,
+        "metaTs": 1797680074.854703,
+        "relMs": 1483.2
+      },
+      {
+        "idx": 87,
+        "file": "s5-chip-med/f-0087.png",
+        "tMs": 1560.7,
+        "metaTs": 1797680074.871376,
+        "relMs": 1499.9
+      },
+      {
+        "idx": 88,
+        "file": "s5-chip-med/f-0088.png",
+        "tMs": 1580,
+        "metaTs": 1797680074.888002,
+        "relMs": 1516.5
+      },
+      {
+        "idx": 89,
+        "file": "s5-chip-med/f-0089.png",
+        "tMs": 1595.3,
+        "metaTs": 1797680074.904659,
+        "relMs": 1533.1
+      },
+      {
+        "idx": 90,
+        "file": "s5-chip-med/f-0090.png",
+        "tMs": 1609.2,
+        "metaTs": 1797680074.921453,
+        "relMs": 1549.9
+      },
+      {
+        "idx": 91,
+        "file": "s5-chip-med/f-0091.png",
+        "tMs": 1622.6,
+        "metaTs": 1797680074.938114,
+        "relMs": 1566.6
+      },
+      {
+        "idx": 92,
+        "file": "s5-chip-med/f-0092.png",
+        "tMs": 1647.5,
+        "metaTs": 1797680074.954694,
+        "relMs": 1583.2
+      },
+      {
+        "idx": 93,
+        "file": "s5-chip-med/f-0093.png",
+        "tMs": 1660.2,
+        "metaTs": 1797680074.971412,
+        "relMs": 1599.9
+      },
+      {
+        "idx": 94,
+        "file": "s5-chip-med/f-0094.png",
+        "tMs": 1675.5,
+        "metaTs": 1797680074.988041,
+        "relMs": 1616.5
+      },
+      {
+        "idx": 95,
+        "file": "s5-chip-med/f-0095.png",
+        "tMs": 1691.4,
+        "metaTs": 1797680075.004689,
+        "relMs": 1633.2
+      },
+      {
+        "idx": 96,
+        "file": "s5-chip-med/f-0096.png",
+        "tMs": 1709.4,
+        "metaTs": 1797680075.021354,
+        "relMs": 1649.8
+      },
+      {
+        "idx": 97,
+        "file": "s5-chip-med/f-0097.png",
+        "tMs": 1724.8,
+        "metaTs": 1797680075.038003,
+        "relMs": 1666.5
+      },
+      {
+        "idx": 98,
+        "file": "s5-chip-med/f-0098.png",
+        "tMs": 1739.6,
+        "metaTs": 1797680075.054679,
+        "relMs": 1683.2
+      },
+      {
+        "idx": 99,
+        "file": "s5-chip-med/f-0099.png",
+        "tMs": 1760.5,
+        "metaTs": 1797680075.071346,
+        "relMs": 1699.8
+      },
+      {
+        "idx": 100,
+        "file": "s5-chip-med/f-0100.png",
+        "tMs": 1774.1,
+        "metaTs": 1797680075.087997,
+        "relMs": 1716.5
+      },
+      {
+        "idx": 101,
+        "file": "s5-chip-med/f-0101.png",
+        "tMs": 1791,
+        "metaTs": 1797680075.1047,
+        "relMs": 1733.2
+      },
+      {
+        "idx": 102,
+        "file": "s5-chip-med/f-0102.png",
+        "tMs": 1805,
+        "metaTs": 1797680075.121361,
+        "relMs": 1749.9
+      },
+      {
+        "idx": 103,
+        "file": "s5-chip-med/f-0103.png",
+        "tMs": 1825.3,
+        "metaTs": 1797680075.138084,
+        "relMs": 1766.6
+      },
+      {
+        "idx": 104,
+        "file": "s5-chip-med/f-0104.png",
+        "tMs": 1840.2,
+        "metaTs": 1797680075.154676,
+        "relMs": 1783.2
+      },
+      {
+        "idx": 105,
+        "file": "s5-chip-med/f-0105.png",
+        "tMs": 1855,
+        "metaTs": 1797680075.171377,
+        "relMs": 1799.9
+      },
+      {
+        "idx": 106,
+        "file": "s5-chip-med/f-0106.png",
+        "tMs": 1876.3,
+        "metaTs": 1797680075.187986,
+        "relMs": 1816.5
+      },
+      {
+        "idx": 107,
+        "file": "s5-chip-med/f-0107.png",
+        "tMs": 1892,
+        "metaTs": 1797680075.204682,
+        "relMs": 1833.2
+      },
+      {
+        "idx": 108,
+        "file": "s5-chip-med/f-0108.png",
+        "tMs": 1909,
+        "metaTs": 1797680075.221309,
+        "relMs": 1849.8
+      },
+      {
+        "idx": 109,
+        "file": "s5-chip-med/f-0109.png",
+        "tMs": 1926.4,
+        "metaTs": 1797680075.237986,
+        "relMs": 1866.5
+      },
+      {
+        "idx": 110,
+        "file": "s5-chip-med/f-0110.png",
+        "tMs": 1942.8,
+        "metaTs": 1797680075.254692,
+        "relMs": 1883.2
+      },
+      {
+        "idx": 111,
+        "file": "s5-chip-med/f-0111.png",
+        "tMs": 1959.4,
+        "metaTs": 1797680075.271323,
+        "relMs": 1899.8
+      },
+      {
+        "idx": 112,
+        "file": "s5-chip-med/f-0112.png",
+        "tMs": 1974.9,
+        "metaTs": 1797680075.288025,
+        "relMs": 1916.5
+      },
+      {
+        "idx": 113,
+        "file": "s5-chip-med/f-0113.png",
+        "tMs": 1990,
+        "metaTs": 1797680075.304669,
+        "relMs": 1933.2
+      },
+      {
+        "idx": 114,
+        "file": "s5-chip-med/f-0114.png",
+        "tMs": 2003.1,
+        "metaTs": 1797680075.321342,
+        "relMs": 1949.8
+      },
+      {
+        "idx": 115,
+        "file": "s5-chip-med/f-0115.png",
+        "tMs": 2024.8,
+        "metaTs": 1797680075.337994,
+        "relMs": 1966.5
+      },
+      {
+        "idx": 116,
+        "file": "s5-chip-med/f-0116.png",
+        "tMs": 2042,
+        "metaTs": 1797680075.3547,
+        "relMs": 1983.2
+      },
+      {
+        "idx": 117,
+        "file": "s5-chip-med/f-0117.png",
+        "tMs": 2058.6,
+        "metaTs": 1797680075.371349,
+        "relMs": 1999.8
+      },
+      {
+        "idx": 118,
+        "file": "s5-chip-med/f-0118.png",
+        "tMs": 2074.5,
+        "metaTs": 1797680075.387983,
+        "relMs": 2016.5
+      }
+    ]
+  },
+  {
+    "name": "chip-fast",
+    "target": "chip",
+    "dur": 48,
+    "dx": 240,
+    "dy": -40,
+    "start": {
+      "cx": 447,
+      "cy": 291,
+      "x": 417,
+      "y": 278,
+      "w": 62,
+      "h": 28,
+      "area": 1112,
+      "fill": 0.64,
+      "orangeRatio": 0
+    },
+    "fps": 59.5,
+    "frameCount": 110,
+    "frameMeta": [
+      {
+        "idx": 0,
+        "file": "s5-chip-fast/f-0000.png",
+        "tMs": 47.9,
+        "metaTs": 1797680076.654625,
+        "relMs": 0
+      },
+      {
+        "idx": 1,
+        "file": "s5-chip-fast/f-0001.png",
+        "tMs": 70.1,
+        "metaTs": 1797680076.671285,
+        "relMs": 16.7
+      },
+      {
+        "idx": 2,
+        "file": "s5-chip-fast/f-0002.png",
+        "tMs": 83.5,
+        "metaTs": 1797680076.687922,
+        "relMs": 33.3
+      },
+      {
+        "idx": 3,
+        "file": "s5-chip-fast/f-0003.png",
+        "tMs": 99.3,
+        "metaTs": 1797680076.704558,
+        "relMs": 49.9
+      },
+      {
+        "idx": 4,
+        "file": "s5-chip-fast/f-0004.png",
+        "tMs": 116.4,
+        "metaTs": 1797680076.721243,
+        "relMs": 66.6
+      },
+      {
+        "idx": 5,
+        "file": "s5-chip-fast/f-0005.png",
+        "tMs": 129.2,
+        "metaTs": 1797680076.737916,
+        "relMs": 83.3
+      },
+      {
+        "idx": 6,
+        "file": "s5-chip-fast/f-0006.png",
+        "tMs": 152.7,
+        "metaTs": 1797680076.754564,
+        "relMs": 99.9
+      },
+      {
+        "idx": 7,
+        "file": "s5-chip-fast/f-0007.png",
+        "tMs": 166.3,
+        "metaTs": 1797680076.771226,
+        "relMs": 116.6
+      },
+      {
+        "idx": 8,
+        "file": "s5-chip-fast/f-0008.png",
+        "tMs": 182.8,
+        "metaTs": 1797680076.787902,
+        "relMs": 133.3
+      },
+      {
+        "idx": 9,
+        "file": "s5-chip-fast/f-0009.png",
+        "tMs": 199,
+        "metaTs": 1797680076.804572,
+        "relMs": 149.9
+      },
+      {
+        "idx": 10,
+        "file": "s5-chip-fast/f-0010.png",
+        "tMs": 215.2,
+        "metaTs": 1797680076.821264,
+        "relMs": 166.6
+      },
+      {
+        "idx": 11,
+        "file": "s5-chip-fast/f-0011.png",
+        "tMs": 228.6,
+        "metaTs": 1797680076.837934,
+        "relMs": 183.3
+      },
+      {
+        "idx": 12,
+        "file": "s5-chip-fast/f-0012.png",
+        "tMs": 251.8,
+        "metaTs": 1797680076.854582,
+        "relMs": 200
+      },
+      {
+        "idx": 13,
+        "file": "s5-chip-fast/f-0013.png",
+        "tMs": 267.2,
+        "metaTs": 1797680076.871278,
+        "relMs": 216.7
+      },
+      {
+        "idx": 14,
+        "file": "s5-chip-fast/f-0014.png",
+        "tMs": 283.1,
+        "metaTs": 1797680076.888071,
+        "relMs": 233.4
+      },
+      {
+        "idx": 15,
+        "file": "s5-chip-fast/f-0015.png",
+        "tMs": 299,
+        "metaTs": 1797680076.904569,
+        "relMs": 249.9
+      },
+      {
+        "idx": 16,
+        "file": "s5-chip-fast/f-0016.png",
+        "tMs": 312.4,
+        "metaTs": 1797680076.921258,
+        "relMs": 266.6
+      },
+      {
+        "idx": 17,
+        "file": "s5-chip-fast/f-0017.png",
+        "tMs": 336.4,
+        "metaTs": 1797680076.937908,
+        "relMs": 283.3
+      },
+      {
+        "idx": 18,
+        "file": "s5-chip-fast/f-0018.png",
+        "tMs": 365.2,
+        "metaTs": 1797680076.954589,
+        "relMs": 300
+      },
+      {
+        "idx": 19,
+        "file": "s5-chip-fast/f-0019.png",
+        "tMs": 371,
+        "metaTs": 1797680076.971224,
+        "relMs": 316.6
+      },
+      {
+        "idx": 20,
+        "file": "s5-chip-fast/f-0020.png",
+        "tMs": 386.3,
+        "metaTs": 1797680076.988259,
+        "relMs": 333.6
+      },
+      {
+        "idx": 21,
+        "file": "s5-chip-fast/f-0021.png",
+        "tMs": 395.9,
+        "metaTs": 1797680077.004545,
+        "relMs": 349.9
+      },
+      {
+        "idx": 22,
+        "file": "s5-chip-fast/f-0022.png",
+        "tMs": 415.1,
+        "metaTs": 1797680077.021205,
+        "relMs": 366.6
+      },
+      {
+        "idx": 23,
+        "file": "s5-chip-fast/f-0023.png",
+        "tMs": 444.3,
+        "metaTs": 1797680077.05455,
+        "relMs": 399.9
+      },
+      {
+        "idx": 24,
+        "file": "s5-chip-fast/f-0024.png",
+        "tMs": 453,
+        "metaTs": 1797680077.071167,
+        "relMs": 416.5
+      },
+      {
+        "idx": 25,
+        "file": "s5-chip-fast/f-0025.png",
+        "tMs": 479.5,
+        "metaTs": 1797680077.087862,
+        "relMs": 433.2
+      },
+      {
+        "idx": 26,
+        "file": "s5-chip-fast/f-0026.png",
+        "tMs": 486.9,
+        "metaTs": 1797680077.104465,
+        "relMs": 449.8
+      },
+      {
+        "idx": 27,
+        "file": "s5-chip-fast/f-0027.png",
+        "tMs": 501.4,
+        "metaTs": 1797680077.12124,
+        "relMs": 466.6
+      },
+      {
+        "idx": 28,
+        "file": "s5-chip-fast/f-0028.png",
+        "tMs": 546.6,
+        "metaTs": 1797680077.15454,
+        "relMs": 499.9
+      },
+      {
+        "idx": 29,
+        "file": "s5-chip-fast/f-0029.png",
+        "tMs": 561.5,
+        "metaTs": 1797680077.171245,
+        "relMs": 516.6
+      },
+      {
+        "idx": 30,
+        "file": "s5-chip-fast/f-0030.png",
+        "tMs": 582.1,
+        "metaTs": 1797680077.187918,
+        "relMs": 533.3
+      },
+      {
+        "idx": 31,
+        "file": "s5-chip-fast/f-0031.png",
+        "tMs": 596.6,
+        "metaTs": 1797680077.204524,
+        "relMs": 549.9
+      },
+      {
+        "idx": 32,
+        "file": "s5-chip-fast/f-0032.png",
+        "tMs": 611.5,
+        "metaTs": 1797680077.221249,
+        "relMs": 566.6
+      },
+      {
+        "idx": 33,
+        "file": "s5-chip-fast/f-0033.png",
+        "tMs": 625.4,
+        "metaTs": 1797680077.237882,
+        "relMs": 583.3
+      },
+      {
+        "idx": 34,
+        "file": "s5-chip-fast/f-0034.png",
+        "tMs": 641.5,
+        "metaTs": 1797680077.254527,
+        "relMs": 599.9
+      },
+      {
+        "idx": 35,
+        "file": "s5-chip-fast/f-0035.png",
+        "tMs": 654.7,
+        "metaTs": 1797680077.271223,
+        "relMs": 616.6
+      },
+      {
+        "idx": 36,
+        "file": "s5-chip-fast/f-0036.png",
+        "tMs": 674.6,
+        "metaTs": 1797680077.287876,
+        "relMs": 633.3
+      },
+      {
+        "idx": 37,
+        "file": "s5-chip-fast/f-0037.png",
+        "tMs": 688.8,
+        "metaTs": 1797680077.30454,
+        "relMs": 649.9
+      },
+      {
+        "idx": 38,
+        "file": "s5-chip-fast/f-0038.png",
+        "tMs": 701.9,
+        "metaTs": 1797680077.321198,
+        "relMs": 666.6
+      },
+      {
+        "idx": 39,
+        "file": "s5-chip-fast/f-0039.png",
+        "tMs": 720.2,
+        "metaTs": 1797680077.337882,
+        "relMs": 683.3
+      },
+      {
+        "idx": 40,
+        "file": "s5-chip-fast/f-0040.png",
+        "tMs": 735.9,
+        "metaTs": 1797680077.354518,
+        "relMs": 699.9
+      },
+      {
+        "idx": 41,
+        "file": "s5-chip-fast/f-0041.png",
+        "tMs": 752.4,
+        "metaTs": 1797680077.371227,
+        "relMs": 716.6
+      },
+      {
+        "idx": 42,
+        "file": "s5-chip-fast/f-0042.png",
+        "tMs": 766.1,
+        "metaTs": 1797680077.387877,
+        "relMs": 733.3
+      },
+      {
+        "idx": 43,
+        "file": "s5-chip-fast/f-0043.png",
+        "tMs": 793.5,
+        "metaTs": 1797680077.40455,
+        "relMs": 749.9
+      },
+      {
+        "idx": 44,
+        "file": "s5-chip-fast/f-0044.png",
+        "tMs": 813,
+        "metaTs": 1797680077.421192,
+        "relMs": 766.6
+      },
+      {
+        "idx": 45,
+        "file": "s5-chip-fast/f-0045.png",
+        "tMs": 827.1,
+        "metaTs": 1797680077.437835,
+        "relMs": 783.2
+      },
+      {
+        "idx": 46,
+        "file": "s5-chip-fast/f-0046.png",
+        "tMs": 848,
+        "metaTs": 1797680077.454564,
+        "relMs": 799.9
+      },
+      {
+        "idx": 47,
+        "file": "s5-chip-fast/f-0047.png",
+        "tMs": 862,
+        "metaTs": 1797680077.471158,
+        "relMs": 816.5
+      },
+      {
+        "idx": 48,
+        "file": "s5-chip-fast/f-0048.png",
+        "tMs": 883.2,
+        "metaTs": 1797680077.487831,
+        "relMs": 833.2
+      },
+      {
+        "idx": 49,
+        "file": "s5-chip-fast/f-0049.png",
+        "tMs": 894.9,
+        "metaTs": 1797680077.504515,
+        "relMs": 849.9
+      },
+      {
+        "idx": 50,
+        "file": "s5-chip-fast/f-0050.png",
+        "tMs": 910,
+        "metaTs": 1797680077.521213,
+        "relMs": 866.6
+      },
+      {
+        "idx": 51,
+        "file": "s5-chip-fast/f-0051.png",
+        "tMs": 925.6,
+        "metaTs": 1797680077.537861,
+        "relMs": 883.2
+      },
+      {
+        "idx": 52,
+        "file": "s5-chip-fast/f-0052.png",
+        "tMs": 940.6,
+        "metaTs": 1797680077.554498,
+        "relMs": 899.9
+      },
+      {
+        "idx": 53,
+        "file": "s5-chip-fast/f-0053.png",
+        "tMs": 955.3,
+        "metaTs": 1797680077.571152,
+        "relMs": 916.5
+      },
+      {
+        "idx": 54,
+        "file": "s5-chip-fast/f-0054.png",
+        "tMs": 968.9,
+        "metaTs": 1797680077.587822,
+        "relMs": 933.2
+      },
+      {
+        "idx": 55,
+        "file": "s5-chip-fast/f-0055.png",
+        "tMs": 988.7,
+        "metaTs": 1797680077.604486,
+        "relMs": 949.9
+      },
+      {
+        "idx": 56,
+        "file": "s5-chip-fast/f-0056.png",
+        "tMs": 1003.1,
+        "metaTs": 1797680077.621198,
+        "relMs": 966.6
+      },
+      {
+        "idx": 57,
+        "file": "s5-chip-fast/f-0057.png",
+        "tMs": 1022.2,
+        "metaTs": 1797680077.63784,
+        "relMs": 983.2
+      },
+      {
+        "idx": 58,
+        "file": "s5-chip-fast/f-0058.png",
+        "tMs": 1036.2,
+        "metaTs": 1797680077.654578,
+        "relMs": 1000
+      },
+      {
+        "idx": 59,
+        "file": "s5-chip-fast/f-0059.png",
+        "tMs": 1051.3,
+        "metaTs": 1797680077.671151,
+        "relMs": 1016.5
+      },
+      {
+        "idx": 60,
+        "file": "s5-chip-fast/f-0060.png",
+        "tMs": 1080.2,
+        "metaTs": 1797680077.687824,
+        "relMs": 1033.2
+      },
+      {
+        "idx": 61,
+        "file": "s5-chip-fast/f-0061.png",
+        "tMs": 1095.6,
+        "metaTs": 1797680077.704507,
+        "relMs": 1049.9
+      },
+      {
+        "idx": 62,
+        "file": "s5-chip-fast/f-0062.png",
+        "tMs": 1117,
+        "metaTs": 1797680077.721178,
+        "relMs": 1066.6
+      },
+      {
+        "idx": 63,
+        "file": "s5-chip-fast/f-0063.png",
+        "tMs": 1131.7,
+        "metaTs": 1797680077.737871,
+        "relMs": 1083.2
+      },
+      {
+        "idx": 64,
+        "file": "s5-chip-fast/f-0064.png",
+        "tMs": 1145.2,
+        "metaTs": 1797680077.754485,
+        "relMs": 1099.9
+      },
+      {
+        "idx": 65,
+        "file": "s5-chip-fast/f-0065.png",
+        "tMs": 1165.9,
+        "metaTs": 1797680077.771121,
+        "relMs": 1116.5
+      },
+      {
+        "idx": 66,
+        "file": "s5-chip-fast/f-0066.png",
+        "tMs": 1176,
+        "metaTs": 1797680077.788045,
+        "relMs": 1133.4
+      },
+      {
+        "idx": 67,
+        "file": "s5-chip-fast/f-0067.png",
+        "tMs": 1190.7,
+        "metaTs": 1797680077.804513,
+        "relMs": 1149.9
+      },
+      {
+        "idx": 68,
+        "file": "s5-chip-fast/f-0068.png",
+        "tMs": 1211.5,
+        "metaTs": 1797680077.821169,
+        "relMs": 1166.5
+      },
+      {
+        "idx": 69,
+        "file": "s5-chip-fast/f-0069.png",
+        "tMs": 1221.3,
+        "metaTs": 1797680077.837858,
+        "relMs": 1183.2
+      },
+      {
+        "idx": 70,
+        "file": "s5-chip-fast/f-0070.png",
+        "tMs": 1240.5,
+        "metaTs": 1797680077.85448,
+        "relMs": 1199.9
+      },
+      {
+        "idx": 71,
+        "file": "s5-chip-fast/f-0071.png",
+        "tMs": 1254.7,
+        "metaTs": 1797680077.871219,
+        "relMs": 1216.6
+      },
+      {
+        "idx": 72,
+        "file": "s5-chip-fast/f-0072.png",
+        "tMs": 1270,
+        "metaTs": 1797680077.887841,
+        "relMs": 1233.2
+      },
+      {
+        "idx": 73,
+        "file": "s5-chip-fast/f-0073.png",
+        "tMs": 1286.2,
+        "metaTs": 1797680077.904485,
+        "relMs": 1249.9
+      },
+      {
+        "idx": 74,
+        "file": "s5-chip-fast/f-0074.png",
+        "tMs": 1299.8,
+        "metaTs": 1797680077.92115,
+        "relMs": 1266.5
+      },
+      {
+        "idx": 75,
+        "file": "s5-chip-fast/f-0075.png",
+        "tMs": 1326.7,
+        "metaTs": 1797680077.937851,
+        "relMs": 1283.2
+      },
+      {
+        "idx": 76,
+        "file": "s5-chip-fast/f-0076.png",
+        "tMs": 1346.8,
+        "metaTs": 1797680077.954471,
+        "relMs": 1299.8
+      },
+      {
+        "idx": 77,
+        "file": "s5-chip-fast/f-0077.png",
+        "tMs": 1360.8,
+        "metaTs": 1797680077.971164,
+        "relMs": 1316.5
+      },
+      {
+        "idx": 78,
+        "file": "s5-chip-fast/f-0078.png",
+        "tMs": 1397.9,
+        "metaTs": 1797680077.987771,
+        "relMs": 1333.1
+      },
+      {
+        "idx": 79,
+        "file": "s5-chip-fast/f-0079.png",
+        "tMs": 1401.6,
+        "metaTs": 1797680078.004477,
+        "relMs": 1349.9
+      },
+      {
+        "idx": 80,
+        "file": "s5-chip-fast/f-0080.png",
+        "tMs": 1407.1,
+        "metaTs": 1797680078.021306,
+        "relMs": 1366.7
+      },
+      {
+        "idx": 81,
+        "file": "s5-chip-fast/f-0081.png",
+        "tMs": 1429.1,
+        "metaTs": 1797680078.037834,
+        "relMs": 1383.2
+      },
+      {
+        "idx": 82,
+        "file": "s5-chip-fast/f-0082.png",
+        "tMs": 1443,
+        "metaTs": 1797680078.0545,
+        "relMs": 1399.9
+      },
+      {
+        "idx": 83,
+        "file": "s5-chip-fast/f-0083.png",
+        "tMs": 1458.7,
+        "metaTs": 1797680078.071158,
+        "relMs": 1416.5
+      },
+      {
+        "idx": 84,
+        "file": "s5-chip-fast/f-0084.png",
+        "tMs": 1473.7,
+        "metaTs": 1797680078.087838,
+        "relMs": 1433.2
+      },
+      {
+        "idx": 85,
+        "file": "s5-chip-fast/f-0085.png",
+        "tMs": 1489.8,
+        "metaTs": 1797680078.104483,
+        "relMs": 1449.9
+      },
+      {
+        "idx": 86,
+        "file": "s5-chip-fast/f-0086.png",
+        "tMs": 1506.5,
+        "metaTs": 1797680078.12111,
+        "relMs": 1466.5
+      },
+      {
+        "idx": 87,
+        "file": "s5-chip-fast/f-0087.png",
+        "tMs": 1521.1,
+        "metaTs": 1797680078.137836,
+        "relMs": 1483.2
+      },
+      {
+        "idx": 88,
+        "file": "s5-chip-fast/f-0088.png",
+        "tMs": 1536.9,
+        "metaTs": 1797680078.154441,
+        "relMs": 1499.8
+      },
+      {
+        "idx": 89,
+        "file": "s5-chip-fast/f-0089.png",
+        "tMs": 1551.2,
+        "metaTs": 1797680078.171132,
+        "relMs": 1516.5
+      },
+      {
+        "idx": 90,
+        "file": "s5-chip-fast/f-0090.png",
+        "tMs": 1577.5,
+        "metaTs": 1797680078.187807,
+        "relMs": 1533.2
+      },
+      {
+        "idx": 91,
+        "file": "s5-chip-fast/f-0091.png",
+        "tMs": 1603.3,
+        "metaTs": 1797680078.204488,
+        "relMs": 1549.9
+      },
+      {
+        "idx": 92,
+        "file": "s5-chip-fast/f-0092.png",
+        "tMs": 1616.9,
+        "metaTs": 1797680078.221118,
+        "relMs": 1566.5
+      },
+      {
+        "idx": 93,
+        "file": "s5-chip-fast/f-0093.png",
+        "tMs": 1630.9,
+        "metaTs": 1797680078.237779,
+        "relMs": 1583.2
+      },
+      {
+        "idx": 94,
+        "file": "s5-chip-fast/f-0094.png",
+        "tMs": 1644.6,
+        "metaTs": 1797680078.254449,
+        "relMs": 1599.8
+      },
+      {
+        "idx": 95,
+        "file": "s5-chip-fast/f-0095.png",
+        "tMs": 1665.3,
+        "metaTs": 1797680078.271131,
+        "relMs": 1616.5
+      },
+      {
+        "idx": 96,
+        "file": "s5-chip-fast/f-0096.png",
+        "tMs": 1680.1,
+        "metaTs": 1797680078.287782,
+        "relMs": 1633.2
+      },
+      {
+        "idx": 97,
+        "file": "s5-chip-fast/f-0097.png",
+        "tMs": 1694.4,
+        "metaTs": 1797680078.304481,
+        "relMs": 1649.9
+      },
+      {
+        "idx": 98,
+        "file": "s5-chip-fast/f-0098.png",
+        "tMs": 1710.2,
+        "metaTs": 1797680078.321126,
+        "relMs": 1666.5
+      },
+      {
+        "idx": 99,
+        "file": "s5-chip-fast/f-0099.png",
+        "tMs": 1725.9,
+        "metaTs": 1797680078.337835,
+        "relMs": 1683.2
+      },
+      {
+        "idx": 100,
+        "file": "s5-chip-fast/f-0100.png",
+        "tMs": 1740.2,
+        "metaTs": 1797680078.354483,
+        "relMs": 1699.9
+      },
+      {
+        "idx": 101,
+        "file": "s5-chip-fast/f-0101.png",
+        "tMs": 1758.1,
+        "metaTs": 1797680078.371121,
+        "relMs": 1716.5
+      },
+      {
+        "idx": 102,
+        "file": "s5-chip-fast/f-0102.png",
+        "tMs": 1773.5,
+        "metaTs": 1797680078.387823,
+        "relMs": 1733.2
+      },
+      {
+        "idx": 103,
+        "file": "s5-chip-fast/f-0103.png",
+        "tMs": 1787,
+        "metaTs": 1797680078.404417,
+        "relMs": 1749.8
+      },
+      {
+        "idx": 104,
+        "file": "s5-chip-fast/f-0104.png",
+        "tMs": 1801.4,
+        "metaTs": 1797680078.421129,
+        "relMs": 1766.5
+      },
+      {
+        "idx": 105,
+        "file": "s5-chip-fast/f-0105.png",
+        "tMs": 1830.6,
+        "metaTs": 1797680078.437765,
+        "relMs": 1783.1
+      },
+      {
+        "idx": 106,
+        "file": "s5-chip-fast/f-0106.png",
+        "tMs": 1849.2,
+        "metaTs": 1797680078.454415,
+        "relMs": 1799.8
+      },
+      {
+        "idx": 107,
+        "file": "s5-chip-fast/f-0107.png",
+        "tMs": 1863.9,
+        "metaTs": 1797680078.471072,
+        "relMs": 1816.4
+      },
+      {
+        "idx": 108,
+        "file": "s5-chip-fast/f-0108.png",
+        "tMs": 1876.7,
+        "metaTs": 1797680078.487775,
+        "relMs": 1833.2
+      },
+      {
+        "idx": 109,
+        "file": "s5-chip-fast/f-0109.png",
+        "tMs": 1899.2,
+        "metaTs": 1797680078.504449,
+        "relMs": 1849.8
+      }
+    ]
+  },
+  {
+    "name": "letters-med",
+    "target": "letters",
+    "dur": 140,
+    "dx": 220,
+    "dy": -20,
+    "start": {
+      "cx": 640,
+      "cy": 520,
+      "w": 200,
+      "h": 60
+    },
+    "fps": 59.5,
+    "frameCount": 111,
+    "frameMeta": [
+      {
+        "idx": 0,
+        "file": "s5-letters-med/f-0000.png",
+        "tMs": 60.2,
+        "metaTs": 1797680079.787753,
+        "relMs": 0
+      },
+      {
+        "idx": 1,
+        "file": "s5-letters-med/f-0001.png",
+        "tMs": 76.1,
+        "metaTs": 1797680079.804303,
+        "relMs": 16.5
+      },
+      {
+        "idx": 2,
+        "file": "s5-letters-med/f-0002.png",
+        "tMs": 88.9,
+        "metaTs": 1797680079.821069,
+        "relMs": 33.3
+      },
+      {
+        "idx": 3,
+        "file": "s5-letters-med/f-0003.png",
+        "tMs": 110.8,
+        "metaTs": 1797680079.837658,
+        "relMs": 49.9
+      },
+      {
+        "idx": 4,
+        "file": "s5-letters-med/f-0004.png",
+        "tMs": 126,
+        "metaTs": 1797680079.854308,
+        "relMs": 66.6
+      },
+      {
+        "idx": 5,
+        "file": "s5-letters-med/f-0005.png",
+        "tMs": 147.2,
+        "metaTs": 1797680079.870985,
+        "relMs": 83.2
+      },
+      {
+        "idx": 6,
+        "file": "s5-letters-med/f-0006.png",
+        "tMs": 159.6,
+        "metaTs": 1797680079.887693,
+        "relMs": 99.9
+      },
+      {
+        "idx": 7,
+        "file": "s5-letters-med/f-0007.png",
+        "tMs": 174.4,
+        "metaTs": 1797680079.904315,
+        "relMs": 116.6
+      },
+      {
+        "idx": 8,
+        "file": "s5-letters-med/f-0008.png",
+        "tMs": 195.2,
+        "metaTs": 1797680079.921034,
+        "relMs": 133.3
+      },
+      {
+        "idx": 9,
+        "file": "s5-letters-med/f-0009.png",
+        "tMs": 208,
+        "metaTs": 1797680079.937646,
+        "relMs": 149.9
+      },
+      {
+        "idx": 10,
+        "file": "s5-letters-med/f-0010.png",
+        "tMs": 228.7,
+        "metaTs": 1797680079.954328,
+        "relMs": 166.6
+      },
+      {
+        "idx": 11,
+        "file": "s5-letters-med/f-0011.png",
+        "tMs": 242.5,
+        "metaTs": 1797680079.970983,
+        "relMs": 183.2
+      },
+      {
+        "idx": 12,
+        "file": "s5-letters-med/f-0012.png",
+        "tMs": 255.2,
+        "metaTs": 1797680079.987622,
+        "relMs": 199.9
+      },
+      {
+        "idx": 13,
+        "file": "s5-letters-med/f-0013.png",
+        "tMs": 275,
+        "metaTs": 1797680080.004303,
+        "relMs": 216.5
+      },
+      {
+        "idx": 14,
+        "file": "s5-letters-med/f-0014.png",
+        "tMs": 295.1,
+        "metaTs": 1797680080.021034,
+        "relMs": 233.3
+      },
+      {
+        "idx": 15,
+        "file": "s5-letters-med/f-0015.png",
+        "tMs": 308.6,
+        "metaTs": 1797680080.037657,
+        "relMs": 249.9
+      },
+      {
+        "idx": 16,
+        "file": "s5-letters-med/f-0016.png",
+        "tMs": 330.6,
+        "metaTs": 1797680080.054305,
+        "relMs": 266.6
+      },
+      {
+        "idx": 17,
+        "file": "s5-letters-med/f-0017.png",
+        "tMs": 342.9,
+        "metaTs": 1797680080.070983,
+        "relMs": 283.2
+      },
+      {
+        "idx": 18,
+        "file": "s5-letters-med/f-0018.png",
+        "tMs": 355.6,
+        "metaTs": 1797680080.087625,
+        "relMs": 299.9
+      },
+      {
+        "idx": 19,
+        "file": "s5-letters-med/f-0019.png",
+        "tMs": 376.3,
+        "metaTs": 1797680080.104289,
+        "relMs": 316.5
+      },
+      {
+        "idx": 20,
+        "file": "s5-letters-med/f-0020.png",
+        "tMs": 389.9,
+        "metaTs": 1797680080.121031,
+        "relMs": 333.3
+      },
+      {
+        "idx": 21,
+        "file": "s5-letters-med/f-0021.png",
+        "tMs": 411.3,
+        "metaTs": 1797680080.137663,
+        "relMs": 349.9
+      },
+      {
+        "idx": 22,
+        "file": "s5-letters-med/f-0022.png",
+        "tMs": 426.6,
+        "metaTs": 1797680080.154333,
+        "relMs": 366.6
+      },
+      {
+        "idx": 23,
+        "file": "s5-letters-med/f-0023.png",
+        "tMs": 439.9,
+        "metaTs": 1797680080.170948,
+        "relMs": 383.2
+      },
+      {
+        "idx": 24,
+        "file": "s5-letters-med/f-0024.png",
+        "tMs": 459.6,
+        "metaTs": 1797680080.187649,
+        "relMs": 399.9
+      },
+      {
+        "idx": 25,
+        "file": "s5-letters-med/f-0025.png",
+        "tMs": 474.5,
+        "metaTs": 1797680080.204284,
+        "relMs": 416.5
+      },
+      {
+        "idx": 26,
+        "file": "s5-letters-med/f-0026.png",
+        "tMs": 498.8,
+        "metaTs": 1797680080.220986,
+        "relMs": 433.2
+      },
+      {
+        "idx": 27,
+        "file": "s5-letters-med/f-0027.png",
+        "tMs": 509.4,
+        "metaTs": 1797680080.237634,
+        "relMs": 449.9
+      },
+      {
+        "idx": 28,
+        "file": "s5-letters-med/f-0028.png",
+        "tMs": 521.3,
+        "metaTs": 1797680080.254268,
+        "relMs": 466.5
+      },
+      {
+        "idx": 29,
+        "file": "s5-letters-med/f-0029.png",
+        "tMs": 570.9,
+        "metaTs": 1797680080.304281,
+        "relMs": 516.5
+      },
+      {
+        "idx": 30,
+        "file": "s5-letters-med/f-0030.png",
+        "tMs": 581.3,
+        "metaTs": 1797680080.320908,
+        "relMs": 533.2
+      },
+      {
+        "idx": 31,
+        "file": "s5-letters-med/f-0031.png",
+        "tMs": 596.5,
+        "metaTs": 1797680080.337702,
+        "relMs": 549.9
+      },
+      {
+        "idx": 32,
+        "file": "s5-letters-med/f-0032.png",
+        "tMs": 612.3,
+        "metaTs": 1797680080.354328,
+        "relMs": 566.6
+      },
+      {
+        "idx": 33,
+        "file": "s5-letters-med/f-0033.png",
+        "tMs": 638.1,
+        "metaTs": 1797680080.371045,
+        "relMs": 583.3
+      },
+      {
+        "idx": 34,
+        "file": "s5-letters-med/f-0034.png",
+        "tMs": 659.6,
+        "metaTs": 1797680080.387797,
+        "relMs": 600
+      },
+      {
+        "idx": 35,
+        "file": "s5-letters-med/f-0035.png",
+        "tMs": 674,
+        "metaTs": 1797680080.404345,
+        "relMs": 616.6
+      },
+      {
+        "idx": 36,
+        "file": "s5-letters-med/f-0036.png",
+        "tMs": 690.3,
+        "metaTs": 1797680080.420932,
+        "relMs": 633.2
+      },
+      {
+        "idx": 37,
+        "file": "s5-letters-med/f-0037.png",
+        "tMs": 705.2,
+        "metaTs": 1797680080.437643,
+        "relMs": 649.9
+      },
+      {
+        "idx": 38,
+        "file": "s5-letters-med/f-0038.png",
+        "tMs": 725.6,
+        "metaTs": 1797680080.454269,
+        "relMs": 666.5
+      },
+      {
+        "idx": 39,
+        "file": "s5-letters-med/f-0039.png",
+        "tMs": 741.3,
+        "metaTs": 1797680080.471014,
+        "relMs": 683.3
+      },
+      {
+        "idx": 40,
+        "file": "s5-letters-med/f-0040.png",
+        "tMs": 757.2,
+        "metaTs": 1797680080.487623,
+        "relMs": 699.9
+      },
+      {
+        "idx": 41,
+        "file": "s5-letters-med/f-0041.png",
+        "tMs": 773,
+        "metaTs": 1797680080.504312,
+        "relMs": 716.6
+      },
+      {
+        "idx": 42,
+        "file": "s5-letters-med/f-0042.png",
+        "tMs": 788.1,
+        "metaTs": 1797680080.521012,
+        "relMs": 733.3
+      },
+      {
+        "idx": 43,
+        "file": "s5-letters-med/f-0043.png",
+        "tMs": 803.3,
+        "metaTs": 1797680080.53767,
+        "relMs": 749.9
+      },
+      {
+        "idx": 44,
+        "file": "s5-letters-med/f-0044.png",
+        "tMs": 817.2,
+        "metaTs": 1797680080.554308,
+        "relMs": 766.6
+      },
+      {
+        "idx": 45,
+        "file": "s5-letters-med/f-0045.png",
+        "tMs": 830.4,
+        "metaTs": 1797680080.570955,
+        "relMs": 783.2
+      },
+      {
+        "idx": 46,
+        "file": "s5-letters-med/f-0046.png",
+        "tMs": 850.2,
+        "metaTs": 1797680080.587594,
+        "relMs": 799.8
+      },
+      {
+        "idx": 47,
+        "file": "s5-letters-med/f-0047.png",
+        "tMs": 865.6,
+        "metaTs": 1797680080.604269,
+        "relMs": 816.5
+      },
+      {
+        "idx": 48,
+        "file": "s5-letters-med/f-0048.png",
+        "tMs": 880.7,
+        "metaTs": 1797680080.620947,
+        "relMs": 833.2
+      },
+      {
+        "idx": 49,
+        "file": "s5-letters-med/f-0049.png",
+        "tMs": 896.6,
+        "metaTs": 1797680080.637649,
+        "relMs": 849.9
+      },
+      {
+        "idx": 50,
+        "file": "s5-letters-med/f-0050.png",
+        "tMs": 913.9,
+        "metaTs": 1797680080.654249,
+        "relMs": 866.5
+      },
+      {
+        "idx": 51,
+        "file": "s5-letters-med/f-0051.png",
+        "tMs": 929.3,
+        "metaTs": 1797680080.671,
+        "relMs": 883.2
+      },
+      {
+        "idx": 52,
+        "file": "s5-letters-med/f-0052.png",
+        "tMs": 959.4,
+        "metaTs": 1797680080.687596,
+        "relMs": 899.8
+      },
+      {
+        "idx": 53,
+        "file": "s5-letters-med/f-0053.png",
+        "tMs": 977.5,
+        "metaTs": 1797680080.704275,
+        "relMs": 916.5
+      },
+      {
+        "idx": 54,
+        "file": "s5-letters-med/f-0054.png",
+        "tMs": 992.4,
+        "metaTs": 1797680080.720932,
+        "relMs": 933.2
+      },
+      {
+        "idx": 55,
+        "file": "s5-letters-med/f-0055.png",
+        "tMs": 1008.6,
+        "metaTs": 1797680080.737607,
+        "relMs": 949.9
+      },
+      {
+        "idx": 56,
+        "file": "s5-letters-med/f-0056.png",
+        "tMs": 1024.1,
+        "metaTs": 1797680080.754262,
+        "relMs": 966.5
+      },
+      {
+        "idx": 57,
+        "file": "s5-letters-med/f-0057.png",
+        "tMs": 1038.2,
+        "metaTs": 1797680080.77096,
+        "relMs": 983.2
+      },
+      {
+        "idx": 58,
+        "file": "s5-letters-med/f-0058.png",
+        "tMs": 1054.6,
+        "metaTs": 1797680080.787639,
+        "relMs": 999.9
+      },
+      {
+        "idx": 59,
+        "file": "s5-letters-med/f-0059.png",
+        "tMs": 1069.2,
+        "metaTs": 1797680080.804275,
+        "relMs": 1016.5
+      },
+      {
+        "idx": 60,
+        "file": "s5-letters-med/f-0060.png",
+        "tMs": 1084.5,
+        "metaTs": 1797680080.820972,
+        "relMs": 1033.2
+      },
+      {
+        "idx": 61,
+        "file": "s5-letters-med/f-0061.png",
+        "tMs": 1100.2,
+        "metaTs": 1797680080.837607,
+        "relMs": 1049.9
+      },
+      {
+        "idx": 62,
+        "file": "s5-letters-med/f-0062.png",
+        "tMs": 1115.3,
+        "metaTs": 1797680080.854284,
+        "relMs": 1066.5
+      },
+      {
+        "idx": 63,
+        "file": "s5-letters-med/f-0063.png",
+        "tMs": 1130.4,
+        "metaTs": 1797680080.870926,
+        "relMs": 1083.2
+      },
+      {
+        "idx": 64,
+        "file": "s5-letters-med/f-0064.png",
+        "tMs": 1145.5,
+        "metaTs": 1797680080.887632,
+        "relMs": 1099.9
+      },
+      {
+        "idx": 65,
+        "file": "s5-letters-med/f-0065.png",
+        "tMs": 1175,
+        "metaTs": 1797680080.904262,
+        "relMs": 1116.5
+      },
+      {
+        "idx": 66,
+        "file": "s5-letters-med/f-0066.png",
+        "tMs": 1191.1,
+        "metaTs": 1797680080.92092,
+        "relMs": 1133.2
+      },
+      {
+        "idx": 67,
+        "file": "s5-letters-med/f-0067.png",
+        "tMs": 1205.3,
+        "metaTs": 1797680080.93762,
+        "relMs": 1149.9
+      },
+      {
+        "idx": 68,
+        "file": "s5-letters-med/f-0068.png",
+        "tMs": 1227.3,
+        "metaTs": 1797680080.954233,
+        "relMs": 1166.5
+      },
+      {
+        "idx": 69,
+        "file": "s5-letters-med/f-0069.png",
+        "tMs": 1243.1,
+        "metaTs": 1797680080.970915,
+        "relMs": 1183.2
+      },
+      {
+        "idx": 70,
+        "file": "s5-letters-med/f-0070.png",
+        "tMs": 1250,
+        "metaTs": 1797680080.987562,
+        "relMs": 1199.8
+      },
+      {
+        "idx": 71,
+        "file": "s5-letters-med/f-0071.png",
+        "tMs": 1272,
+        "metaTs": 1797680081.004288,
+        "relMs": 1216.5
+      },
+      {
+        "idx": 72,
+        "file": "s5-letters-med/f-0072.png",
+        "tMs": 1286.9,
+        "metaTs": 1797680081.020957,
+        "relMs": 1233.2
+      },
+      {
+        "idx": 73,
+        "file": "s5-letters-med/f-0073.png",
+        "tMs": 1300.7,
+        "metaTs": 1797680081.037604,
+        "relMs": 1249.9
+      },
+      {
+        "idx": 74,
+        "file": "s5-letters-med/f-0074.png",
+        "tMs": 1313.8,
+        "metaTs": 1797680081.054272,
+        "relMs": 1266.5
+      },
+      {
+        "idx": 75,
+        "file": "s5-letters-med/f-0075.png",
+        "tMs": 1346.1,
+        "metaTs": 1797680081.070908,
+        "relMs": 1283.2
+      },
+      {
+        "idx": 76,
+        "file": "s5-letters-med/f-0076.png",
+        "tMs": 1350.3,
+        "metaTs": 1797680081.087548,
+        "relMs": 1299.8
+      },
+      {
+        "idx": 77,
+        "file": "s5-letters-med/f-0077.png",
+        "tMs": 1363.5,
+        "metaTs": 1797680081.104228,
+        "relMs": 1316.5
+      },
+      {
+        "idx": 78,
+        "file": "s5-letters-med/f-0078.png",
+        "tMs": 1379.4,
+        "metaTs": 1797680081.120891,
+        "relMs": 1333.1
+      },
+      {
+        "idx": 79,
+        "file": "s5-letters-med/f-0079.png",
+        "tMs": 1393.4,
+        "metaTs": 1797680081.137627,
+        "relMs": 1349.9
+      },
+      {
+        "idx": 80,
+        "file": "s5-letters-med/f-0080.png",
+        "tMs": 1418.9,
+        "metaTs": 1797680081.154255,
+        "relMs": 1366.5
+      },
+      {
+        "idx": 81,
+        "file": "s5-letters-med/f-0081.png",
+        "tMs": 1440.5,
+        "metaTs": 1797680081.170874,
+        "relMs": 1383.1
+      },
+      {
+        "idx": 82,
+        "file": "s5-letters-med/f-0082.png",
+        "tMs": 1455.3,
+        "metaTs": 1797680081.18756,
+        "relMs": 1399.8
+      },
+      {
+        "idx": 83,
+        "file": "s5-letters-med/f-0083.png",
+        "tMs": 1475.3,
+        "metaTs": 1797680081.204203,
+        "relMs": 1416.4
+      },
+      {
+        "idx": 84,
+        "file": "s5-letters-med/f-0084.png",
+        "tMs": 1490.8,
+        "metaTs": 1797680081.220941,
+        "relMs": 1433.2
+      },
+      {
+        "idx": 85,
+        "file": "s5-letters-med/f-0085.png",
+        "tMs": 1504.9,
+        "metaTs": 1797680081.237542,
+        "relMs": 1449.8
+      },
+      {
+        "idx": 86,
+        "file": "s5-letters-med/f-0086.png",
+        "tMs": 1520.4,
+        "metaTs": 1797680081.254242,
+        "relMs": 1466.5
+      },
+      {
+        "idx": 87,
+        "file": "s5-letters-med/f-0087.png",
+        "tMs": 1535.6,
+        "metaTs": 1797680081.270942,
+        "relMs": 1483.2
+      },
+      {
+        "idx": 88,
+        "file": "s5-letters-med/f-0088.png",
+        "tMs": 1547.9,
+        "metaTs": 1797680081.287587,
+        "relMs": 1499.8
+      },
+      {
+        "idx": 89,
+        "file": "s5-letters-med/f-0089.png",
+        "tMs": 1567.1,
+        "metaTs": 1797680081.304216,
+        "relMs": 1516.5
+      },
+      {
+        "idx": 90,
+        "file": "s5-letters-med/f-0090.png",
+        "tMs": 1581.7,
+        "metaTs": 1797680081.32094,
+        "relMs": 1533.2
+      },
+      {
+        "idx": 91,
+        "file": "s5-letters-med/f-0091.png",
+        "tMs": 1594.9,
+        "metaTs": 1797680081.337547,
+        "relMs": 1549.8
+      },
+      {
+        "idx": 92,
+        "file": "s5-letters-med/f-0092.png",
+        "tMs": 1614,
+        "metaTs": 1797680081.354239,
+        "relMs": 1566.5
+      },
+      {
+        "idx": 93,
+        "file": "s5-letters-med/f-0093.png",
+        "tMs": 1636.2,
+        "metaTs": 1797680081.370887,
+        "relMs": 1583.1
+      },
+      {
+        "idx": 94,
+        "file": "s5-letters-med/f-0094.png",
+        "tMs": 1659.3,
+        "metaTs": 1797680081.387535,
+        "relMs": 1599.8
+      },
+      {
+        "idx": 95,
+        "file": "s5-letters-med/f-0095.png",
+        "tMs": 1673.7,
+        "metaTs": 1797680081.404239,
+        "relMs": 1616.5
+      },
+      {
+        "idx": 96,
+        "file": "s5-letters-med/f-0096.png",
+        "tMs": 1688.2,
+        "metaTs": 1797680081.420836,
+        "relMs": 1633.1
+      },
+      {
+        "idx": 97,
+        "file": "s5-letters-med/f-0097.png",
+        "tMs": 1712.8,
+        "metaTs": 1797680081.437523,
+        "relMs": 1649.8
+      },
+      {
+        "idx": 98,
+        "file": "s5-letters-med/f-0098.png",
+        "tMs": 1725.5,
+        "metaTs": 1797680081.454221,
+        "relMs": 1666.5
+      },
+      {
+        "idx": 99,
+        "file": "s5-letters-med/f-0099.png",
+        "tMs": 1738.3,
+        "metaTs": 1797680081.470899,
+        "relMs": 1683.1
+      },
+      {
+        "idx": 100,
+        "file": "s5-letters-med/f-0100.png",
+        "tMs": 1752.8,
+        "metaTs": 1797680081.487562,
+        "relMs": 1699.8
+      },
+      {
+        "idx": 101,
+        "file": "s5-letters-med/f-0101.png",
+        "tMs": 1767.7,
+        "metaTs": 1797680081.504244,
+        "relMs": 1716.5
+      },
+      {
+        "idx": 102,
+        "file": "s5-letters-med/f-0102.png",
+        "tMs": 1780.2,
+        "metaTs": 1797680081.520965,
+        "relMs": 1733.2
+      },
+      {
+        "idx": 103,
+        "file": "s5-letters-med/f-0103.png",
+        "tMs": 1799.3,
+        "metaTs": 1797680081.537542,
+        "relMs": 1749.8
+      },
+      {
+        "idx": 104,
+        "file": "s5-letters-med/f-0104.png",
+        "tMs": 1814.3,
+        "metaTs": 1797680081.554232,
+        "relMs": 1766.5
+      },
+      {
+        "idx": 105,
+        "file": "s5-letters-med/f-0105.png",
+        "tMs": 1831.3,
+        "metaTs": 1797680081.570902,
+        "relMs": 1783.1
+      },
+      {
+        "idx": 106,
+        "file": "s5-letters-med/f-0106.png",
+        "tMs": 1846.1,
+        "metaTs": 1797680081.587602,
+        "relMs": 1799.8
+      },
+      {
+        "idx": 107,
+        "file": "s5-letters-med/f-0107.png",
+        "tMs": 1861,
+        "metaTs": 1797680081.604183,
+        "relMs": 1816.4
+      },
+      {
+        "idx": 108,
+        "file": "s5-letters-med/f-0108.png",
+        "tMs": 1886.9,
+        "metaTs": 1797680081.620924,
+        "relMs": 1833.2
+      },
+      {
+        "idx": 109,
+        "file": "s5-letters-med/f-0109.png",
+        "tMs": 1907.7,
+        "metaTs": 1797680081.637571,
+        "relMs": 1849.8
+      },
+      {
+        "idx": 110,
+        "file": "s5-letters-med/f-0110.png",
+        "tMs": 1921.6,
+        "metaTs": 1797680081.654274,
+        "relMs": 1866.5
+      }
+    ]
+  }
+]

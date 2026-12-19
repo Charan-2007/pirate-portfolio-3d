@@ -1,0 +1,67 @@
+{
+  "dpr": 1.0000000149011612,
+  "canvasCount": 1,
+  "canvases": [
+    {
+      "w": 1264,
+      "h": 720,
+      "cssW": 1265,
+      "cssH": 720,
+      "styleCursor": "auto"
+    }
+  ],
+  "svgCount": 0,
+  "hasRangeSlider": false,
+  "rangeMin": null,
+  "rangeMax": null,
+  "globals": {
+    "__THREE__": true,
+    "__THREE_DEVTOOLS__": false,
+    "gsap": false,
+    "Lenis": false,
+    "Matter": false,
+    "RAPIER": false,
+    "CANNON": false,
+    "PIXI": false,
+    "framerMotion": false,
+    "d3": false
+  },
+  "buttonCount": 12,
+  "sampleButtons": [
+    "Close the case",
+    "Andrey Solin",
+    "Start at 2017 ↓",
+    "Hi Intro",
+    "2017–18 12 Digital",
+    "2019–21 Beta Digital",
+    "2021–22 Citymobil",
+    "2022–23 Freelance",
+    "2023–25 Sumsub",
+    "2026 Symmetre",
+    "2026 fatstack",
+    "Now Contact"
+  ],
+  "techDomMatchesOnIntro": [
+    "JavaScript",
+    "SCSS",
+    "HTML",
+    "jQuery",
+    "Vue",
+    "TypeScript",
+    "React",
+    "GSAP"
+  ],
+  "scriptUrlKeywords": [
+    "next",
+    "turbopack"
+  ],
+  "slide1TechDomMatches": [
+    "JavaScript",
+    "SCSS",
+    "HTML",
+    "jQuery",
+    "Vue"
+  ],
+  "bodyCursor": "auto",
+  "canvasCursor": "auto"
+}

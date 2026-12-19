@@ -1,6 +1,7 @@
 node_modules
 dist
 verify/
+docs/reference-frames/
 .env
 .env.*
 /3d/

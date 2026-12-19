@@ -1,0 +1,5059 @@
+{
+  "s1": [
+    {
+      "name": "0to1",
+      "rep": 1,
+      "theme": "light",
+      "fps": 48.1,
+      "wipeStartMs": 567,
+      "wipeDurationMs": 33,
+      "chipCountTracked": 9,
+      "staggerMs": [
+        0,
+        0,
+        34,
+        116,
+        150,
+        284,
+        250,
+        66
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 679.54,
+            "cy": 423.54,
+            "w": 38,
+            "h": 20
+          },
+          "end": {
+            "cx": 698.4,
+            "cy": 428.89,
+            "w": 68,
+            "h": 16
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 183,
+          "dispPx": 19.6,
+          "easingFit": "backOut",
+          "easingRms": 0.284
+        },
+        {
+          "start": {
+            "cx": 764.84,
+            "cy": 335.05,
+            "w": 26,
+            "h": 20
+          },
+          "end": {
+            "cx": 756.53,
+            "cy": 289.48,
+            "w": 40,
+            "h": 54
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 700,
+          "dispPx": 46.3,
+          "easingFit": "linear",
+          "easingRms": 0.181
+        },
+        {
+          "start": {
+            "cx": 765.05,
+            "cy": 307.37,
+            "w": 34,
+            "h": 44
+          },
+          "end": {
+            "cx": 667.94,
+            "cy": 346.91,
+            "w": 56,
+            "h": 36
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 1383,
+          "dispPx": 104.9,
+          "easingFit": "power2InOut",
+          "easingRms": 0.101
+        },
+        {
+          "start": {
+            "cx": 569.59,
+            "cy": 284.36,
+            "w": 54,
+            "h": 26
+          },
+          "end": {
+            "cx": 578.81,
+            "cy": 290.36,
+            "w": 48,
+            "h": 20
+          },
+          "tAppearMs": 67,
+          "tSettleMs": 350,
+          "dispPx": 11,
+          "easingFit": "springUnder",
+          "easingRms": 1.435
+        },
+        {
+          "start": {
+            "cx": 783.21,
+            "cy": 433.19,
+            "w": 40,
+            "h": 18
+          },
+          "end": {
+            "cx": 759.33,
+            "cy": 362.9,
+            "w": 38,
+            "h": 52
+          },
+          "tAppearMs": 183,
+          "tSettleMs": 933,
+          "dispPx": 74.2,
+          "easingFit": "backOut",
+          "easingRms": 0.181
+        },
+        {
+          "start": {
+            "cx": 501.63,
+            "cy": 230.4,
+            "w": 32,
+            "h": 38
+          },
+          "end": {
+            "cx": 383.27,
+            "cy": 309.9,
+            "w": 48,
+            "h": 22
+          },
+          "tAppearMs": 333,
+          "tSettleMs": 1433,
+          "dispPx": 142.6,
+          "easingFit": "power2Out",
+          "easingRms": 0.097
+        },
+        {
+          "start": {
+            "cx": 952.89,
+            "cy": 287.24,
+            "w": 60,
+            "h": 18
+          },
+          "end": {
+            "cx": 654.9,
+            "cy": 211.32,
+            "w": 44,
+            "h": 20
+          },
+          "tAppearMs": 617,
+          "tSettleMs": 1150,
+          "dispPx": 307.5,
+          "easingFit": "power2Out",
+          "easingRms": 0.019
+        },
+        {
+          "start": {
+            "cx": 485.91,
+            "cy": 192.11,
+            "w": 66,
+            "h": 26
+          },
+          "end": {
+            "cx": 450.89,
+            "cy": 239.5,
+            "w": 64,
+            "h": 20
+          },
+          "tAppearMs": 867,
+          "tSettleMs": 1433,
+          "dispPx": 58.9,
+          "easingFit": "backOut",
+          "easingRms": 0.03
+        },
+        {
+          "start": {
+            "cx": 905.88,
+            "cy": 216.85,
+            "w": 42,
+            "h": 28
+          },
+          "end": {
+            "cx": 787.75,
+            "cy": 245.26,
+            "w": 38,
+            "h": 20
+          },
+          "tAppearMs": 933,
+          "tSettleMs": 1433,
+          "dispPx": 121.5,
+          "easingFit": "power3Out",
+          "easingRms": 0.011
+        }
+      ],
+      "rafSummary": {
+        "count": 109,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 17.1,
+        "bins": {
+          "<10ms": 0,
+          "10-15ms": 1,
+          "15-18ms": 108,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 0,
+          ">50ms": 0
+        }
+      }
+    },
+    {
+      "name": "1to2",
+      "rep": 1,
+      "theme": "dark",
+      "fps": 48.2,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 17,
+      "chipCountTracked": 11,
+      "staggerMs": [
+        17,
+        50,
+        33,
+        17,
+        116,
+        34,
+        483,
+        0,
+        100,
+        283
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 865.03,
+            "cy": 257.83,
+            "w": 28,
+            "h": 16
+          },
+          "end": {
+            "cx": 743.39,
+            "cy": 224.56,
+            "w": 30,
+            "h": 20
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1417,
+          "dispPx": 126.1,
+          "easingFit": "power2InOut",
+          "easingRms": 0.1
+        },
+        {
+          "start": {
+            "cx": 747.79,
+            "cy": 421.38,
+            "w": 38,
+            "h": 20
+          },
+          "end": {
+            "cx": 739.35,
+            "cy": 421.83,
+            "w": 24,
+            "h": 18
+          },
+          "tAppearMs": 17,
+          "tSettleMs": 300,
+          "dispPx": 8.5,
+          "easingFit": "springUnder",
+          "easingRms": 0.646
+        },
+        {
+          "start": {
+            "cx": 662.05,
+            "cy": 276.7,
+            "w": 54,
+            "h": 52
+          },
+          "end": {
+            "cx": 515.62,
+            "cy": 330.1,
+            "w": 48,
+            "h": 22
+          },
+          "tAppearMs": 67,
+          "tSettleMs": 1333,
+          "dispPx": 155.9,
+          "easingFit": "power3Out",
+          "easingRms": 0.22
+        },
+        {
+          "start": {
+            "cx": 662.31,
+            "cy": 276.82,
+            "w": 50,
+            "h": 54
+          },
+          "end": {
+            "cx": 576.49,
+            "cy": 297.27,
+            "w": 24,
+            "h": 28
+          },
+          "tAppearMs": 100,
+          "tSettleMs": 850,
+          "dispPx": 88.2,
+          "easingFit": "springCrit",
+          "easingRms": 0.141
+        },
+        {
+          "start": {
+            "cx": 753.58,
+            "cy": 430.1,
+            "w": 34,
+            "h": 30
+          },
+          "end": {
+            "cx": 707.81,
+            "cy": 388.6,
+            "w": 42,
+            "h": 16
+          },
+          "tAppearMs": 117,
+          "tSettleMs": 267,
+          "dispPx": 61.8,
+          "easingFit": "linear",
+          "easingRms": 0.137
+        },
+        {
+          "start": {
+            "cx": 804.5,
+            "cy": 432.23,
+            "w": 28,
+            "h": 16
+          },
+          "end": {
+            "cx": 753.36,
+            "cy": 426.04,
+            "w": 54,
+            "h": 20
+          },
+          "tAppearMs": 233,
+          "tSettleMs": 683,
+          "dispPx": 51.5,
+          "easingFit": "backOut",
+          "easingRms": 0.237
+        },
+        {
+          "start": {
+            "cx": 662.49,
+            "cy": 275.44,
+            "w": 52,
+            "h": 56
+          },
+          "end": {
+            "cx": 669.53,
+            "cy": 271.93,
+            "w": 72,
+            "h": 56
+          },
+          "tAppearMs": 267,
+          "tSettleMs": 1383,
+          "dispPx": 7.9,
+          "easingFit": "power2Out",
+          "easingRms": 0.124
+        },
+        {
+          "start": {
+            "cx": 451.35,
+            "cy": 265.67,
+            "w": 46,
+            "h": 26
+          },
+          "end": {
+            "cx": 381.92,
+            "cy": 296.72,
+            "w": 46,
+            "h": 24
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1433,
+          "dispPx": 76.1,
+          "easingFit": "backOut",
+          "easingRms": 0.044
+        },
+        {
+          "start": {
+            "cx": 533.67,
+            "cy": 208.47,
+            "w": 42,
+            "h": 20
+          },
+          "end": {
+            "cx": 439.74,
+            "cy": 238.7,
+            "w": 38,
+            "h": 20
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1433,
+          "dispPx": 98.7,
+          "easingFit": "backOut",
+          "easingRms": 0.046
+        },
+        {
+          "start": {
+            "cx": 923.67,
+            "cy": 237.59,
+            "w": 26,
+            "h": 18
+          },
+          "end": {
+            "cx": 729.03,
+            "cy": 255.74,
+            "w": 66,
+            "h": 24
+          },
+          "tAppearMs": 850,
+          "tSettleMs": 1233,
+          "dispPx": 195.5,
+          "easingFit": "linear",
+          "easingRms": 0.035
+        },
+        {
+          "start": {
+            "cx": 839.77,
+            "cy": 216.6,
+            "w": 76,
+            "h": 24
+          },
+          "end": {
+            "cx": 810.36,
+            "cy": 242.59,
+            "w": 74,
+            "h": 26
+          },
+          "tAppearMs": 1133,
+          "tSettleMs": 1417,
+          "dispPx": 39.2,
+          "easingFit": "power2Out",
+          "easingRms": 0.051
+        }
+      ],
+      "rafSummary": {
+        "count": 108,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 33.3,
+        "bins": {
+          "<10ms": 0,
+          "10-15ms": 1,
+          "15-18ms": 106,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 1,
+          ">50ms": 0
+        }
+      }
+    },
+    {
+      "name": "2to3",
+      "rep": 1,
+      "theme": "light",
+      "fps": 49.7,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 17,
+      "chipCountTracked": 8,
+      "staggerMs": [
+        0,
+        33,
+        150,
+        467,
+        100,
+        167,
+        216
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 374.1,
+            "cy": 234.77,
+            "w": 34,
+            "h": 16
+          },
+          "end": {
+            "cx": 379.63,
+            "cy": 270.41,
+            "w": 50,
+            "h": 22
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1317,
+          "dispPx": 36.1,
+          "easingFit": "linear",
+          "easingRms": 0.162
+        },
+        {
+          "start": {
+            "cx": 860.91,
+            "cy": 260.52,
+            "w": 68,
+            "h": 22
+          },
+          "end": {
+            "cx": 687.86,
+            "cy": 276.07,
+            "w": 24,
+            "h": 24
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1233,
+          "dispPx": 173.7,
+          "easingFit": "linear",
+          "easingRms": 0.331
+        },
+        {
+          "start": {
+            "cx": 596.14,
+            "cy": 268.13,
+            "w": 48,
+            "h": 32
+          },
+          "end": {
+            "cx": 386.21,
+            "cy": 234.08,
+            "w": 54,
+            "h": 26
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 783,
+          "dispPx": 212.7,
+          "easingFit": "linear",
+          "easingRms": 0.136
+        },
+        {
+          "start": {
+            "cx": 782.23,
+            "cy": 435.13,
+            "w": 44,
+            "h": 22
+          },
+          "end": {
+            "cx": 768,
+            "cy": 362.18,
+            "w": 24,
+            "h": 26
+          },
+          "tAppearMs": 183,
+          "tSettleMs": 1150,
+          "dispPx": 74.3,
+          "easingFit": "backOut",
+          "easingRms": 0.085
+        },
+        {
+          "start": {
+            "cx": 534.43,
+            "cy": 220.85,
+            "w": 40,
+            "h": 24
+          },
+          "end": {
+            "cx": 475.63,
+            "cy": 237.98,
+            "w": 38,
+            "h": 18
+          },
+          "tAppearMs": 650,
+          "tSettleMs": 1433,
+          "dispPx": 61.2,
+          "easingFit": "backOut",
+          "easingRms": 0.115
+        },
+        {
+          "start": {
+            "cx": 694.68,
+            "cy": 204.45,
+            "w": 68,
+            "h": 20
+          },
+          "end": {
+            "cx": 667.13,
+            "cy": 230.45,
+            "w": 42,
+            "h": 16
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1417,
+          "dispPx": 37.9,
+          "easingFit": "backOut",
+          "easingRms": 0.102
+        },
+        {
+          "start": {
+            "cx": 774.97,
+            "cy": 257.31,
+            "w": 62,
+            "h": 18
+          },
+          "end": {
+            "cx": 804.32,
+            "cy": 256.43,
+            "w": 100,
+            "h": 20
+          },
+          "tAppearMs": 917,
+          "tSettleMs": 1450,
+          "dispPx": 29.4,
+          "easingFit": "springUnder",
+          "easingRms": 0.371
+        },
+        {
+          "start": {
+            "cx": 532.6,
+            "cy": 253.14,
+            "w": 64,
+            "h": 28
+          },
+          "end": {
+            "cx": 417.86,
+            "cy": 288.47,
+            "w": 96,
+            "h": 46
+          },
+          "tAppearMs": 1133,
+          "tSettleMs": 1433,
+          "dispPx": 120.1,
+          "easingFit": "power2Out",
+          "easingRms": 0.043
+        }
+      ],
+      "rafSummary": {
+        "count": 109,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9,
+        "bins": {
+          "<10ms": 1,
+          "10-15ms": 0,
+          "15-18ms": 108,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 0,
+          ">50ms": 0
+        }
+      }
+    },
+    {
+      "name": "0to1",
+      "rep": 2,
+      "theme": "light",
+      "fps": 48.7,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 50,
+      "chipCountTracked": 10,
+      "staggerMs": [
+        50,
+        33,
+        100,
+        84,
+        0,
+        83,
+        400,
+        33,
+        134
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 593.69,
+            "cy": 257.98,
+            "w": 30,
+            "h": 26
+          },
+          "end": {
+            "cx": 682.67,
+            "cy": 330.71,
+            "w": 24,
+            "h": 18
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1283,
+          "dispPx": 114.9,
+          "easingFit": "backOut",
+          "easingRms": 0.148
+        },
+        {
+          "start": {
+            "cx": 616.66,
+            "cy": 407.46,
+            "w": 60,
+            "h": 36
+          },
+          "end": {
+            "cx": 692.06,
+            "cy": 427.08,
+            "w": 32,
+            "h": 22
+          },
+          "tAppearMs": 50,
+          "tSettleMs": 67,
+          "dispPx": 77.9,
+          "easingFit": "backOut",
+          "easingRms": 0.303
+        },
+        {
+          "start": {
+            "cx": 753.88,
+            "cy": 260.27,
+            "w": 50,
+            "h": 58
+          },
+          "end": {
+            "cx": 687.59,
+            "cy": 301.96,
+            "w": 50,
+            "h": 34
+          },
+          "tAppearMs": 83,
+          "tSettleMs": 1433,
+          "dispPx": 78.3,
+          "easingFit": "backOut",
+          "easingRms": 0.407
+        },
+        {
+          "start": {
+            "cx": 510.25,
+            "cy": 308.33,
+            "w": 30,
+            "h": 26
+          },
+          "end": {
+            "cx": 583.25,
+            "cy": 290.04,
+            "w": 48,
+            "h": 22
+          },
+          "tAppearMs": 183,
+          "tSettleMs": 417,
+          "dispPx": 75.3,
+          "easingFit": "backOut",
+          "easingRms": 0.224
+        },
+        {
+          "start": {
+            "cx": 735.26,
+            "cy": 379.7,
+            "w": 52,
+            "h": 22
+          },
+          "end": {
+            "cx": 751.49,
+            "cy": 270.83,
+            "w": 42,
+            "h": 52
+          },
+          "tAppearMs": 267,
+          "tSettleMs": 1433,
+          "dispPx": 110.1,
+          "easingFit": "linear",
+          "easingRms": 0.246
+        },
+        {
+          "start": {
+            "cx": 874.39,
+            "cy": 417.81,
+            "w": 44,
+            "h": 26
+          },
+          "end": {
+            "cx": 761.82,
+            "cy": 377.07,
+            "w": 24,
+            "h": 22
+          },
+          "tAppearMs": 267,
+          "tSettleMs": 1183,
+          "dispPx": 119.7,
+          "easingFit": "backOut",
+          "easingRms": 0.159
+        },
+        {
+          "start": {
+            "cx": 501.98,
+            "cy": 229.94,
+            "w": 32,
+            "h": 38
+          },
+          "end": {
+            "cx": 414.7,
+            "cy": 259.23,
+            "w": 40,
+            "h": 24
+          },
+          "tAppearMs": 350,
+          "tSettleMs": 1433,
+          "dispPx": 92.1,
+          "easingFit": "power3Out",
+          "easingRms": 0.158
+        },
+        {
+          "start": {
+            "cx": 1010.26,
+            "cy": 289.05,
+            "w": 24,
+            "h": 16
+          },
+          "end": {
+            "cx": 792.51,
+            "cy": 247.38,
+            "w": 50,
+            "h": 20
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1433,
+          "dispPx": 221.7,
+          "easingFit": "power3Out",
+          "easingRms": 0.066
+        },
+        {
+          "start": {
+            "cx": 464.35,
+            "cy": 276.65,
+            "w": 56,
+            "h": 24
+          },
+          "end": {
+            "cx": 457,
+            "cy": 332.38,
+            "w": 52,
+            "h": 26
+          },
+          "tAppearMs": 783,
+          "tSettleMs": 1400,
+          "dispPx": 56.2,
+          "easingFit": "power2Out",
+          "easingRms": 0.038
+        },
+        {
+          "start": {
+            "cx": 828.09,
+            "cy": 207.51,
+            "w": 50,
+            "h": 30
+          },
+          "end": {
+            "cx": 760.97,
+            "cy": 290,
+            "w": 28,
+            "h": 20
+          },
+          "tAppearMs": 917,
+          "tSettleMs": 1433,
+          "dispPx": 106.3,
+          "easingFit": "power3Out",
+          "easingRms": 0.025
+        }
+      ],
+      "rafSummary": null
+    },
+    {
+      "name": "1to2",
+      "rep": 2,
+      "theme": "dark",
+      "fps": 49.2,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 17,
+      "chipCountTracked": 9,
+      "staggerMs": [
+        0,
+        33,
+        150,
+        50,
+        350,
+        100,
+        100,
+        134
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 608.6,
+            "cy": 252.87,
+            "w": 92,
+            "h": 72
+          },
+          "end": {
+            "cx": 687.49,
+            "cy": 281.7,
+            "w": 116,
+            "h": 56
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1400,
+          "dispPx": 84,
+          "easingFit": "springCrit",
+          "easingRms": 0.17
+        },
+        {
+          "start": {
+            "cx": 908.6,
+            "cy": 235.24,
+            "w": 38,
+            "h": 16
+          },
+          "end": {
+            "cx": 821.09,
+            "cy": 246.33,
+            "w": 32,
+            "h": 20
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1417,
+          "dispPx": 88.2,
+          "easingFit": "linear",
+          "easingRms": 0.092
+        },
+        {
+          "start": {
+            "cx": 763.53,
+            "cy": 422.59,
+            "w": 26,
+            "h": 16
+          },
+          "end": {
+            "cx": 713.59,
+            "cy": 404.85,
+            "w": 34,
+            "h": 20
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 200,
+          "dispPx": 53,
+          "easingFit": "linear",
+          "easingRms": 0.334
+        },
+        {
+          "start": {
+            "cx": 759.87,
+            "cy": 424.11,
+            "w": 42,
+            "h": 22
+          },
+          "end": {
+            "cx": 749.16,
+            "cy": 431.24,
+            "w": 26,
+            "h": 28
+          },
+          "tAppearMs": 183,
+          "tSettleMs": 283,
+          "dispPx": 12.9,
+          "easingFit": "power2Out",
+          "easingRms": 0.993
+        },
+        {
+          "start": {
+            "cx": 803.76,
+            "cy": 410.09,
+            "w": 30,
+            "h": 20
+          },
+          "end": {
+            "cx": 768.75,
+            "cy": 432.65,
+            "w": 32,
+            "h": 26
+          },
+          "tAppearMs": 233,
+          "tSettleMs": 450,
+          "dispPx": 41.6,
+          "easingFit": "springUnder",
+          "easingRms": 0.297
+        },
+        {
+          "start": {
+            "cx": 481.49,
+            "cy": 264.51,
+            "w": 42,
+            "h": 24
+          },
+          "end": {
+            "cx": 390.3,
+            "cy": 274.28,
+            "w": 42,
+            "h": 26
+          },
+          "tAppearMs": 583,
+          "tSettleMs": 1317,
+          "dispPx": 91.7,
+          "easingFit": "backOut",
+          "easingRms": 0.06
+        },
+        {
+          "start": {
+            "cx": 500.81,
+            "cy": 225.62,
+            "w": 40,
+            "h": 26
+          },
+          "end": {
+            "cx": 443.98,
+            "cy": 255.05,
+            "w": 38,
+            "h": 16
+          },
+          "tAppearMs": 683,
+          "tSettleMs": 1433,
+          "dispPx": 64,
+          "easingFit": "backOut",
+          "easingRms": 0.061
+        },
+        {
+          "start": {
+            "cx": 778.59,
+            "cy": 224.88,
+            "w": 48,
+            "h": 22
+          },
+          "end": {
+            "cx": 743.66,
+            "cy": 228.24,
+            "w": 44,
+            "h": 34
+          },
+          "tAppearMs": 783,
+          "tSettleMs": 1417,
+          "dispPx": 35.1,
+          "easingFit": "backOut",
+          "easingRms": 0.202
+        },
+        {
+          "start": {
+            "cx": 580.67,
+            "cy": 205.5,
+            "w": 40,
+            "h": 18
+          },
+          "end": {
+            "cx": 421.89,
+            "cy": 286.95,
+            "w": 86,
+            "h": 42
+          },
+          "tAppearMs": 917,
+          "tSettleMs": 1417,
+          "dispPx": 178.5,
+          "easingFit": "linear",
+          "easingRms": 0.056
+        }
+      ],
+      "rafSummary": null
+    },
+    {
+      "name": "2to3",
+      "rep": 2,
+      "theme": "light",
+      "fps": 49.7,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 16,
+      "chipCountTracked": 6,
+      "staggerMs": [
+        0,
+        33,
+        50,
+        534,
+        133
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 382.9,
+            "cy": 242.55,
+            "w": 48,
+            "h": 20
+          },
+          "end": {
+            "cx": 409.79,
+            "cy": 257.46,
+            "w": 48,
+            "h": 26
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1433,
+          "dispPx": 30.7,
+          "easingFit": "linear",
+          "easingRms": 0.506
+        },
+        {
+          "start": {
+            "cx": 884.89,
+            "cy": 219.15,
+            "w": 40,
+            "h": 16
+          },
+          "end": {
+            "cx": 822.96,
+            "cy": 282.2,
+            "w": 112,
+            "h": 26
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1416,
+          "dispPx": 88.4,
+          "easingFit": "power2InOut",
+          "easingRms": 0.045
+        },
+        {
+          "start": {
+            "cx": 505.17,
+            "cy": 346.22,
+            "w": 68,
+            "h": 56
+          },
+          "end": {
+            "cx": 573.22,
+            "cy": 388.63,
+            "w": 24,
+            "h": 16
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 916,
+          "dispPx": 80.2,
+          "easingFit": "backOut",
+          "easingRms": 0.139
+        },
+        {
+          "start": {
+            "cx": 676.98,
+            "cy": 295.8,
+            "w": 28,
+            "h": 36
+          },
+          "end": {
+            "cx": 548.48,
+            "cy": 221.49,
+            "w": 36,
+            "h": 16
+          },
+          "tAppearMs": 83,
+          "tSettleMs": 1433,
+          "dispPx": 148.4,
+          "easingFit": "power3InOut",
+          "easingRms": 0.154
+        },
+        {
+          "start": {
+            "cx": 459.02,
+            "cy": 218.42,
+            "w": 50,
+            "h": 28
+          },
+          "end": {
+            "cx": 332.37,
+            "cy": 304.03,
+            "w": 60,
+            "h": 26
+          },
+          "tAppearMs": 617,
+          "tSettleMs": 1433,
+          "dispPx": 152.9,
+          "easingFit": "linear",
+          "easingRms": 0.194
+        },
+        {
+          "start": {
+            "cx": 769.48,
+            "cy": 199.28,
+            "w": 68,
+            "h": 22
+          },
+          "end": {
+            "cx": 732.48,
+            "cy": 223.96,
+            "w": 62,
+            "h": 24
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1433,
+          "dispPx": 44.5,
+          "easingFit": "backOut",
+          "easingRms": 0.054
+        }
+      ],
+      "rafSummary": null
+    },
+    {
+      "name": "0to1",
+      "rep": 3,
+      "theme": "light",
+      "fps": 49.7,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 17,
+      "chipCountTracked": 9,
+      "staggerMs": [
+        33,
+        17,
+        150,
+        33,
+        450,
+        67,
+        167,
+        250
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 763.78,
+            "cy": 342.76,
+            "w": 42,
+            "h": 48
+          },
+          "end": {
+            "cx": 510.79,
+            "cy": 191.26,
+            "w": 36,
+            "h": 16
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1017,
+          "dispPx": 294.9,
+          "easingFit": "power3Out",
+          "easingRms": 0.05
+        },
+        {
+          "start": {
+            "cx": 569.38,
+            "cy": 284.21,
+            "w": 56,
+            "h": 28
+          },
+          "end": {
+            "cx": 580.06,
+            "cy": 290.1,
+            "w": 50,
+            "h": 20
+          },
+          "tAppearMs": 33,
+          "tSettleMs": 400,
+          "dispPx": 12.2,
+          "easingFit": "power2Out",
+          "easingRms": 0.067
+        },
+        {
+          "start": {
+            "cx": 680.21,
+            "cy": 424.22,
+            "w": 40,
+            "h": 18
+          },
+          "end": {
+            "cx": 701.74,
+            "cy": 428.36,
+            "w": 70,
+            "h": 16
+          },
+          "tAppearMs": 50,
+          "tSettleMs": 267,
+          "dispPx": 21.9,
+          "easingFit": "backOut",
+          "easingRms": 0.343
+        },
+        {
+          "start": {
+            "cx": 769.26,
+            "cy": 410.14,
+            "w": 46,
+            "h": 28
+          },
+          "end": {
+            "cx": 625.72,
+            "cy": 277.21,
+            "w": 26,
+            "h": 16
+          },
+          "tAppearMs": 200,
+          "tSettleMs": 1283,
+          "dispPx": 195.6,
+          "easingFit": "backOut",
+          "easingRms": 0.12
+        },
+        {
+          "start": {
+            "cx": 906.38,
+            "cy": 423.65,
+            "w": 40,
+            "h": 18
+          },
+          "end": {
+            "cx": 759.13,
+            "cy": 365.23,
+            "w": 38,
+            "h": 52
+          },
+          "tAppearMs": 233,
+          "tSettleMs": 650,
+          "dispPx": 158.4,
+          "easingFit": "backOut",
+          "easingRms": 0.102
+        },
+        {
+          "start": {
+            "cx": 429.52,
+            "cy": 230.59,
+            "w": 46,
+            "h": 28
+          },
+          "end": {
+            "cx": 394.74,
+            "cy": 272.18,
+            "w": 44,
+            "h": 20
+          },
+          "tAppearMs": 683,
+          "tSettleMs": 1433,
+          "dispPx": 54.2,
+          "easingFit": "backOut",
+          "easingRms": 0.077
+        },
+        {
+          "start": {
+            "cx": 897.28,
+            "cy": 311.86,
+            "w": 52,
+            "h": 16
+          },
+          "end": {
+            "cx": 791.61,
+            "cy": 276.24,
+            "w": 60,
+            "h": 32
+          },
+          "tAppearMs": 750,
+          "tSettleMs": 1433,
+          "dispPx": 111.5,
+          "easingFit": "backOut",
+          "easingRms": 0.088
+        },
+        {
+          "start": {
+            "cx": 759.63,
+            "cy": 204.98,
+            "w": 66,
+            "h": 28
+          },
+          "end": {
+            "cx": 756.85,
+            "cy": 245.26,
+            "w": 64,
+            "h": 18
+          },
+          "tAppearMs": 917,
+          "tSettleMs": 1417,
+          "dispPx": 40.4,
+          "easingFit": "power2Out",
+          "easingRms": 0.078
+        },
+        {
+          "start": {
+            "cx": 474.25,
+            "cy": 295.68,
+            "w": 58,
+            "h": 36
+          },
+          "end": {
+            "cx": 448.86,
+            "cy": 328.8,
+            "w": 50,
+            "h": 28
+          },
+          "tAppearMs": 1167,
+          "tSettleMs": 1433,
+          "dispPx": 41.7,
+          "easingFit": "power3Out",
+          "easingRms": 0.021
+        }
+      ],
+      "rafSummary": null
+    },
+    {
+      "name": "1to2",
+      "rep": 3,
+      "theme": "dark",
+      "fps": 49.7,
+      "wipeStartMs": 583,
+      "wipeDurationMs": 17,
+      "chipCountTracked": 13,
+      "staggerMs": [
+        0,
+        0,
+        50,
+        17,
+        0,
+        0,
+        233,
+        317,
+        16,
+        284,
+        216,
+        67
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 688.27,
+            "cy": 232.12,
+            "w": 26,
+            "h": 26
+          },
+          "end": {
+            "cx": 558.51,
+            "cy": 197.42,
+            "w": 36,
+            "h": 18
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1017,
+          "dispPx": 134.3,
+          "easingFit": "springUnder",
+          "easingRms": 0.165
+        },
+        {
+          "start": {
+            "cx": 766.18,
+            "cy": 272.58,
+            "w": 42,
+            "h": 18
+          },
+          "end": {
+            "cx": 696.55,
+            "cy": 225.59,
+            "w": 24,
+            "h": 24
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 633,
+          "dispPx": 84,
+          "easingFit": "springUnder",
+          "easingRms": 0.085
+        },
+        {
+          "start": {
+            "cx": 894.87,
+            "cy": 213.78,
+            "w": 44,
+            "h": 18
+          },
+          "end": {
+            "cx": 743.48,
+            "cy": 296.76,
+            "w": 42,
+            "h": 28
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1433,
+          "dispPx": 172.6,
+          "easingFit": "power1Out",
+          "easingRms": 0.063
+        },
+        {
+          "start": {
+            "cx": 689.38,
+            "cy": 230.33,
+            "w": 24,
+            "h": 24
+          },
+          "end": {
+            "cx": 671.44,
+            "cy": 274.46,
+            "w": 54,
+            "h": 56
+          },
+          "tAppearMs": 50,
+          "tSettleMs": 633,
+          "dispPx": 47.6,
+          "easingFit": "linear",
+          "easingRms": 0.402
+        },
+        {
+          "start": {
+            "cx": 575.53,
+            "cy": 294.85,
+            "w": 26,
+            "h": 26
+          },
+          "end": {
+            "cx": 467.16,
+            "cy": 322.52,
+            "w": 96,
+            "h": 24
+          },
+          "tAppearMs": 67,
+          "tSettleMs": 1417,
+          "dispPx": 111.8,
+          "easingFit": "power2Out",
+          "easingRms": 0.028
+        },
+        {
+          "start": {
+            "cx": 745.04,
+            "cy": 434.48,
+            "w": 26,
+            "h": 16
+          },
+          "end": {
+            "cx": 780.7,
+            "cy": 432.68,
+            "w": 32,
+            "h": 24
+          },
+          "tAppearMs": 67,
+          "tSettleMs": 400,
+          "dispPx": 35.7,
+          "easingFit": "backOut",
+          "easingRms": 0.222
+        },
+        {
+          "start": {
+            "cx": 752.65,
+            "cy": 419.45,
+            "w": 36,
+            "h": 18
+          },
+          "end": {
+            "cx": 755.72,
+            "cy": 429.69,
+            "w": 24,
+            "h": 30
+          },
+          "tAppearMs": 67,
+          "tSettleMs": 83,
+          "dispPx": 10.7,
+          "easingFit": "springUnder",
+          "easingRms": 0.885
+        },
+        {
+          "start": {
+            "cx": 892.55,
+            "cy": 417.19,
+            "w": 36,
+            "h": 16
+          },
+          "end": {
+            "cx": 865.23,
+            "cy": 344.53,
+            "w": 46,
+            "h": 20
+          },
+          "tAppearMs": 300,
+          "tSettleMs": 417,
+          "dispPx": 77.6,
+          "easingFit": "linear",
+          "easingRms": 0.005
+        },
+        {
+          "start": {
+            "cx": 480.73,
+            "cy": 210.18,
+            "w": 36,
+            "h": 24
+          },
+          "end": {
+            "cx": 444.94,
+            "cy": 247.04,
+            "w": 36,
+            "h": 16
+          },
+          "tAppearMs": 617,
+          "tSettleMs": 1417,
+          "dispPx": 51.4,
+          "easingFit": "backOut",
+          "easingRms": 0.04
+        },
+        {
+          "start": {
+            "cx": 793.65,
+            "cy": 251.39,
+            "w": 42,
+            "h": 20
+          },
+          "end": {
+            "cx": 739.95,
+            "cy": 243.64,
+            "w": 38,
+            "h": 18
+          },
+          "tAppearMs": 633,
+          "tSettleMs": 1400,
+          "dispPx": 54.3,
+          "easingFit": "backOut",
+          "easingRms": 0.107
+        },
+        {
+          "start": {
+            "cx": 848.41,
+            "cy": 214.44,
+            "w": 54,
+            "h": 28
+          },
+          "end": {
+            "cx": 831.51,
+            "cy": 250.83,
+            "w": 54,
+            "h": 24
+          },
+          "tAppearMs": 917,
+          "tSettleMs": 1417,
+          "dispPx": 40.1,
+          "easingFit": "linear",
+          "easingRms": 0.069
+        },
+        {
+          "start": {
+            "cx": 421.28,
+            "cy": 255.08,
+            "w": 60,
+            "h": 32
+          },
+          "end": {
+            "cx": 296.58,
+            "cy": 277.4,
+            "w": 60,
+            "h": 22
+          },
+          "tAppearMs": 1133,
+          "tSettleMs": 1417,
+          "dispPx": 126.7,
+          "easingFit": "power2Out",
+          "easingRms": 0.014
+        },
+        {
+          "start": {
+            "cx": 571.28,
+            "cy": 294.24,
+            "w": 28,
+            "h": 26
+          },
+          "end": {
+            "cx": 571.39,
+            "cy": 294.42,
+            "w": 28,
+            "h": 26
+          },
+          "tAppearMs": 1200,
+          "tSettleMs": 1200,
+          "dispPx": 0.2,
+          "easingFit": "linear",
+          "easingRms": 0.152
+        }
+      ],
+      "rafSummary": null
+    },
+    {
+      "name": "2to3",
+      "rep": 3,
+      "theme": "light",
+      "fps": 48.7,
+      "wipeStartMs": 600,
+      "wipeDurationMs": 0,
+      "chipCountTracked": 5,
+      "staggerMs": [
+        0,
+        467,
+        233,
+        200
+      ],
+      "chips": [
+        {
+          "start": {
+            "cx": 389.7,
+            "cy": 222.34,
+            "w": 62,
+            "h": 22
+          },
+          "end": {
+            "cx": 267.88,
+            "cy": 279.38,
+            "w": 24,
+            "h": 16
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1400,
+          "dispPx": 134.5,
+          "easingFit": "linear",
+          "easingRms": 0.222
+        },
+        {
+          "start": {
+            "cx": 888.84,
+            "cy": 249.04,
+            "w": 44,
+            "h": 20
+          },
+          "end": {
+            "cx": 797.3,
+            "cy": 289.87,
+            "w": 126,
+            "h": 26
+          },
+          "tAppearMs": 0,
+          "tSettleMs": 1367,
+          "dispPx": 100.2,
+          "easingFit": "power2InOut",
+          "easingRms": 0.086
+        },
+        {
+          "start": {
+            "cx": 572.58,
+            "cy": 254.7,
+            "w": 48,
+            "h": 30
+          },
+          "end": {
+            "cx": 456.68,
+            "cy": 256.1,
+            "w": 44,
+            "h": 18
+          },
+          "tAppearMs": 467,
+          "tSettleMs": 1417,
+          "dispPx": 115.9,
+          "easingFit": "power3Out",
+          "easingRms": 0.082
+        },
+        {
+          "start": {
+            "cx": 634.31,
+            "cy": 181.29,
+            "w": 38,
+            "h": 16
+          },
+          "end": {
+            "cx": 600.21,
+            "cy": 188.23,
+            "w": 34,
+            "h": 16
+          },
+          "tAppearMs": 700,
+          "tSettleMs": 1000,
+          "dispPx": 34.8,
+          "easingFit": "power3Out",
+          "easingRms": 0.046
+        },
+        {
+          "start": {
+            "cx": 788.19,
+            "cy": 192.75,
+            "w": 68,
+            "h": 28
+          },
+          "end": {
+            "cx": 796.01,
+            "cy": 240.06,
+            "w": 66,
+            "h": 22
+          },
+          "tAppearMs": 900,
+          "tSettleMs": 1400,
+          "dispPx": 48,
+          "easingFit": "linear",
+          "easingRms": 0.053
+        }
+      ],
+      "rafSummary": null
+    }
+  ],
+  "s2": {
+    "slide1": {
+      "theme": "light",
+      "fps": 60.1,
+      "spanMs": 9933,
+      "frameCount": 597,
+      "trackedChipCount": 5,
+      "chips": [
+        {
+          "samples": 569,
+          "meanPos": {
+            "cx": 581.5,
+            "cy": 290.1
+          },
+          "x": {
+            "periodS": 9.09,
+            "freqHz": 0.11,
+            "phaseRad": 2.52,
+            "amplitude": 0.98,
+            "fftAmp": 0.8,
+            "driftPerS": 0.74
+          },
+          "y": {
+            "periodS": 5,
+            "freqHz": 0.2,
+            "phaseRad": 1.92,
+            "amplitude": 0.22,
+            "fftAmp": 0.11,
+            "driftPerS": -0.04
+          },
+          "rotDeg": {
+            "periodS": 1.47,
+            "freqHz": 0.68,
+            "phaseRad": -1.25,
+            "amplitude": 1.13,
+            "fftAmp": 0.47,
+            "driftPerS": 0.08
+          },
+          "bodyHex": "#101011"
+        },
+        {
+          "samples": 565,
+          "meanPos": {
+            "cx": 834.9,
+            "cy": 271.4
+          },
+          "x": {
+            "periodS": 9.09,
+            "freqHz": 0.11,
+            "phaseRad": 2.83,
+            "amplitude": 31.6,
+            "fftAmp": 28.45,
+            "driftPerS": -2.84
+          },
+          "y": {
+            "periodS": 7.14,
+            "freqHz": 0.14,
+            "phaseRad": -0.66,
+            "amplitude": 14.7,
+            "fftAmp": 14.42,
+            "driftPerS": 7.33
+          },
+          "rotDeg": {
+            "periodS": 10,
+            "freqHz": 0.1,
+            "phaseRad": -0.27,
+            "amplitude": 4.04,
+            "fftAmp": 3.68,
+            "driftPerS": 0.58
+          },
+          "bodyHex": "#0F0F10"
+        },
+        {
+          "samples": 268,
+          "meanPos": {
+            "cx": 753.6,
+            "cy": 277.1
+          },
+          "x": {
+            "periodS": 7.69,
+            "freqHz": 0.13,
+            "phaseRad": 0.57,
+            "amplitude": 21.2,
+            "fftAmp": 8.14,
+            "driftPerS": -1.12
+          },
+          "y": {
+            "periodS": 7.14,
+            "freqHz": 0.14,
+            "phaseRad": 0.79,
+            "amplitude": 25.31,
+            "fftAmp": 8.58,
+            "driftPerS": 0.58
+          },
+          "rotDeg": {
+            "periodS": 7.69,
+            "freqHz": 0.13,
+            "phaseRad": -2.82,
+            "amplitude": 37.32,
+            "fftAmp": 14.56,
+            "driftPerS": 0.87
+          },
+          "bodyHex": "#FE7C1E"
+        },
+        {
+          "samples": 460,
+          "meanPos": {
+            "cx": 424.5,
+            "cy": 285.2
+          },
+          "x": {
+            "periodS": 7.14,
+            "freqHz": 0.14,
+            "phaseRad": -0.18,
+            "amplitude": 18.82,
+            "fftAmp": 17.19,
+            "driftPerS": -0.74
+          },
+          "y": {
+            "periodS": 5.88,
+            "freqHz": 0.17,
+            "phaseRad": 1.5,
+            "amplitude": 12.35,
+            "fftAmp": 10.55,
+            "driftPerS": -5.01
+          },
+          "rotDeg": {
+            "periodS": 5.26,
+            "freqHz": 0.19,
+            "phaseRad": 0.47,
+            "amplitude": 4.4,
+            "fftAmp": 3.78,
+            "driftPerS": 2.86
+          },
+          "bodyHex": "#101011"
+        },
+        {
+          "samples": 411,
+          "meanPos": {
+            "cx": 765.5,
+            "cy": 241.1
+          },
+          "x": {
+            "periodS": 7.14,
+            "freqHz": 0.14,
+            "phaseRad": 2.99,
+            "amplitude": 6.38,
+            "fftAmp": 5.58,
+            "driftPerS": 23.26
+          },
+          "y": {
+            "periodS": 5.56,
+            "freqHz": 0.18,
+            "phaseRad": -0.04,
+            "amplitude": 11.03,
+            "fftAmp": 8.75,
+            "driftPerS": 6.7
+          },
+          "rotDeg": {
+            "periodS": 7.14,
+            "freqHz": 0.14,
+            "phaseRad": -0.17,
+            "amplitude": 3.33,
+            "fftAmp": 2.32,
+            "driftPerS": -0.13
+          },
+          "bodyHex": "#0D0D0E"
+        }
+      ],
+      "phaseSpreadXRad": {
+        "mean": 1.746,
+        "std": 1.297,
+        "min": -0.18,
+        "max": 2.99,
+        "n": 5
+      },
+      "ampXSummary": {
+        "mean": 15.796,
+        "std": 10.921,
+        "min": 0.98,
+        "max": 31.6,
+        "n": 5
+      },
+      "ampYSummary": {
+        "mean": 12.722,
+        "std": 8.021,
+        "min": 0.22,
+        "max": 25.31,
+        "n": 5
+      },
+      "ampRotSummary": {
+        "mean": 10.044,
+        "std": 13.685,
+        "min": 1.13,
+        "max": 37.32,
+        "n": 5
+      },
+      "periodXSummary": {
+        "mean": 8.03,
+        "std": 0.888,
+        "min": 7.14,
+        "max": 9.09,
+        "n": 5
+      },
+      "periodYSummary": {
+        "mean": 6.144,
+        "std": 0.861,
+        "min": 5,
+        "max": 7.14,
+        "n": 5
+      },
+      "driftXSummary": {
+        "mean": 5.74,
+        "std": 8.794,
+        "min": 0.74,
+        "max": 23.26,
+        "n": 5
+      },
+      "driftYSummary": {
+        "mean": 3.932,
+        "std": 3.058,
+        "min": 0.04,
+        "max": 7.33,
+        "n": 5
+      }
+    },
+    "slide2": {
+      "theme": "dark",
+      "fps": 60.1,
+      "spanMs": 6933,
+      "frameCount": 417,
+      "trackedChipCount": 9,
+      "chips": [
+        {
+          "samples": 417,
+          "meanPos": {
+            "cx": 429.6,
+            "cy": 270.4
+          },
+          "x": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": -0.26,
+            "amplitude": 16.79,
+            "fftAmp": 12.71,
+            "driftPerS": 9.74
+          },
+          "y": {
+            "periodS": 5.56,
+            "freqHz": 0.18,
+            "phaseRad": 1.76,
+            "amplitude": 10.3,
+            "fftAmp": 9.4,
+            "driftPerS": -4.33
+          },
+          "rotDeg": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": -0.17,
+            "amplitude": 2.78,
+            "fftAmp": 2.35,
+            "driftPerS": -0.98
+          },
+          "bodyHex": "#EEEEEB"
+        },
+        {
+          "samples": 222,
+          "meanPos": {
+            "cx": 496.5,
+            "cy": 240.9
+          },
+          "x": {
+            "periodS": 1.56,
+            "freqHz": 0.64,
+            "phaseRad": -2.98,
+            "amplitude": 13.35,
+            "fftAmp": 6.84,
+            "driftPerS": 23.84
+          },
+          "y": {
+            "periodS": 3.33,
+            "freqHz": 0.3,
+            "phaseRad": -0.08,
+            "amplitude": 6.91,
+            "fftAmp": 5.95,
+            "driftPerS": 0.93
+          },
+          "rotDeg": {
+            "periodS": 1.16,
+            "freqHz": 0.86,
+            "phaseRad": -0.64,
+            "amplitude": 2.1,
+            "fftAmp": 0.82,
+            "driftPerS": -2.75
+          },
+          "bodyHex": "#F0F0EC"
+        },
+        {
+          "samples": 417,
+          "meanPos": {
+            "cx": 452.1,
+            "cy": 305
+          },
+          "x": {
+            "periodS": 6.67,
+            "freqHz": 0.15,
+            "phaseRad": -0.12,
+            "amplitude": 18.83,
+            "fftAmp": 16.5,
+            "driftPerS": -22.22
+          },
+          "y": {
+            "periodS": 5.26,
+            "freqHz": 0.19,
+            "phaseRad": 0.04,
+            "amplitude": 13.25,
+            "fftAmp": 9.96,
+            "driftPerS": -3.3
+          },
+          "rotDeg": {
+            "periodS": 4.55,
+            "freqHz": 0.22,
+            "phaseRad": 2.98,
+            "amplitude": 2.95,
+            "fftAmp": 1.69,
+            "driftPerS": -0.96
+          },
+          "bodyHex": "#F0F0ED"
+        },
+        {
+          "samples": 417,
+          "meanPos": {
+            "cx": 826.7,
+            "cy": 258
+          },
+          "x": {
+            "periodS": 6.67,
+            "freqHz": 0.15,
+            "phaseRad": 2.92,
+            "amplitude": 10.15,
+            "fftAmp": 9.35,
+            "driftPerS": 13.92
+          },
+          "y": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": -0.66,
+            "amplitude": 13.91,
+            "fftAmp": 11.68,
+            "driftPerS": 3.52
+          },
+          "rotDeg": {
+            "periodS": 4.76,
+            "freqHz": 0.21,
+            "phaseRad": 0.13,
+            "amplitude": 3.56,
+            "fftAmp": 2.97,
+            "driftPerS": 3.22
+          },
+          "bodyHex": "#F0F0ED"
+        },
+        {
+          "samples": 361,
+          "meanPos": {
+            "cx": 667.3,
+            "cy": 290.7
+          },
+          "x": {
+            "periodS": 6.67,
+            "freqHz": 0.15,
+            "phaseRad": -0.05,
+            "amplitude": 26.46,
+            "fftAmp": 21.99,
+            "driftPerS": -17.12
+          },
+          "y": {
+            "periodS": 4.76,
+            "freqHz": 0.21,
+            "phaseRad": -2.56,
+            "amplitude": 14.46,
+            "fftAmp": 9.49,
+            "driftPerS": -11.94
+          },
+          "rotDeg": {
+            "periodS": 4.35,
+            "freqHz": 0.23,
+            "phaseRad": 2.89,
+            "amplitude": 24.24,
+            "fftAmp": 19.09,
+            "driftPerS": -15.3
+          },
+          "bodyHex": "#E4E4E1"
+        },
+        {
+          "samples": 417,
+          "meanPos": {
+            "cx": 830.2,
+            "cy": 305
+          },
+          "x": {
+            "periodS": 6.67,
+            "freqHz": 0.15,
+            "phaseRad": 3.01,
+            "amplitude": 16.5,
+            "fftAmp": 15.41,
+            "driftPerS": -16.26
+          },
+          "y": {
+            "periodS": 5.88,
+            "freqHz": 0.17,
+            "phaseRad": 2.79,
+            "amplitude": 13.46,
+            "fftAmp": 13.6,
+            "driftPerS": 4.34
+          },
+          "rotDeg": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": -0.34,
+            "amplitude": 6.76,
+            "fftAmp": 6.34,
+            "driftPerS": -0.08
+          },
+          "bodyHex": "#F2F2EF"
+        },
+        {
+          "samples": 375,
+          "meanPos": {
+            "cx": 665.4,
+            "cy": 291.2
+          },
+          "x": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": 3.03,
+            "amplitude": 33.24,
+            "fftAmp": 27.64,
+            "driftPerS": -25.24
+          },
+          "y": {
+            "periodS": 5,
+            "freqHz": 0.2,
+            "phaseRad": -0.12,
+            "amplitude": 12.77,
+            "fftAmp": 8.37,
+            "driftPerS": 12.26
+          },
+          "rotDeg": {
+            "periodS": 4.76,
+            "freqHz": 0.21,
+            "phaseRad": 0.61,
+            "amplitude": 32.87,
+            "fftAmp": 17.76,
+            "driftPerS": 15.61
+          },
+          "bodyHex": "#E5E5E2"
+        },
+        {
+          "samples": 234,
+          "meanPos": {
+            "cx": 575.3,
+            "cy": 295.8
+          },
+          "x": {
+            "periodS": 2,
+            "freqHz": 0.5,
+            "phaseRad": 0.2,
+            "amplitude": 0.66,
+            "fftAmp": 0.63,
+            "driftPerS": 0.81
+          },
+          "y": {
+            "periodS": 2,
+            "freqHz": 0.5,
+            "phaseRad": -2.98,
+            "amplitude": 0.7,
+            "fftAmp": 0.67,
+            "driftPerS": -0.07
+          },
+          "rotDeg": {
+            "periodS": 1.69,
+            "freqHz": 0.59,
+            "phaseRad": 0.52,
+            "amplitude": 9.39,
+            "fftAmp": 6.11,
+            "driftPerS": 1.33
+          },
+          "bodyHex": "#EDEDEB"
+        },
+        {
+          "samples": 224,
+          "meanPos": {
+            "cx": 742.6,
+            "cy": 246.9
+          },
+          "x": {
+            "periodS": 4.55,
+            "freqHz": 0.22,
+            "phaseRad": 3.05,
+            "amplitude": 4.65,
+            "fftAmp": 3.95,
+            "driftPerS": 28.04
+          },
+          "y": {
+            "periodS": 3.23,
+            "freqHz": 0.31,
+            "phaseRad": 0.18,
+            "amplitude": 4.7,
+            "fftAmp": 4.3,
+            "driftPerS": 10.07
+          },
+          "rotDeg": {
+            "periodS": 2.5,
+            "freqHz": 0.4,
+            "phaseRad": 2.8,
+            "amplitude": 14.58,
+            "fftAmp": 6.16,
+            "driftPerS": -6.62
+          },
+          "bodyHex": "#F2F2EF"
+        }
+      ],
+      "phaseSpreadXRad": {
+        "mean": 0.978,
+        "std": 2.013,
+        "min": -2.98,
+        "max": 3.05,
+        "n": 9
+      },
+      "ampXSummary": {
+        "mean": 15.626,
+        "std": 9.543,
+        "min": 0.66,
+        "max": 33.24,
+        "n": 9
+      },
+      "ampYSummary": {
+        "mean": 10.051,
+        "std": 4.59,
+        "min": 0.7,
+        "max": 14.46,
+        "n": 9
+      },
+      "ampRotSummary": {
+        "mean": 11.026,
+        "std": 10.295,
+        "min": 2.1,
+        "max": 32.87,
+        "n": 9
+      },
+      "periodXSummary": {
+        "mean": 5.254,
+        "std": 1.965,
+        "min": 1.56,
+        "max": 6.67,
+        "n": 9
+      },
+      "periodYSummary": {
+        "mean": 4.586,
+        "std": 1.34,
+        "min": 2,
+        "max": 6.25,
+        "n": 9
+      },
+      "driftXSummary": {
+        "mean": 17.466,
+        "std": 8.074,
+        "min": 0.81,
+        "max": 28.04,
+        "n": 9
+      },
+      "driftYSummary": {
+        "mean": 5.64,
+        "std": 4.343,
+        "min": 0.07,
+        "max": 12.26,
+        "n": 9
+      }
+    },
+    "slide8": {
+      "theme": "dark",
+      "fps": 60,
+      "spanMs": 6933,
+      "frameCount": 416,
+      "trackedChipCount": 6,
+      "chips": [
+        {
+          "samples": 414,
+          "meanPos": {
+            "cx": 426.7,
+            "cy": 273.9
+          },
+          "x": {
+            "periodS": 5.88,
+            "freqHz": 0.17,
+            "phaseRad": -0.69,
+            "amplitude": 16.1,
+            "fftAmp": 11.2,
+            "driftPerS": 8.78
+          },
+          "y": {
+            "periodS": 5.56,
+            "freqHz": 0.18,
+            "phaseRad": 1.79,
+            "amplitude": 10.73,
+            "fftAmp": 9.52,
+            "driftPerS": -4.62
+          },
+          "rotDeg": {
+            "periodS": 5.88,
+            "freqHz": 0.17,
+            "phaseRad": 0.07,
+            "amplitude": 86.05,
+            "fftAmp": 32.46,
+            "driftPerS": 5.13
+          },
+          "bodyHex": "#EEEEEB"
+        },
+        {
+          "samples": 239,
+          "meanPos": {
+            "cx": 588.7,
+            "cy": 242.1
+          },
+          "x": {
+            "periodS": 5.56,
+            "freqHz": 0.18,
+            "phaseRad": -0.5,
+            "amplitude": 21.6,
+            "fftAmp": 21.81,
+            "driftPerS": 12.14
+          },
+          "y": {
+            "periodS": 2.44,
+            "freqHz": 0.41,
+            "phaseRad": 0.19,
+            "amplitude": 4.87,
+            "fftAmp": 2.33,
+            "driftPerS": 0.12
+          },
+          "rotDeg": {
+            "periodS": 2.04,
+            "freqHz": 0.49,
+            "phaseRad": -0.45,
+            "amplitude": 64.56,
+            "fftAmp": 35.17,
+            "driftPerS": 12.55
+          },
+          "bodyHex": "#EEEEEB"
+        },
+        {
+          "samples": 416,
+          "meanPos": {
+            "cx": 842.6,
+            "cy": 272.1
+          },
+          "x": {
+            "periodS": 6.67,
+            "freqHz": 0.15,
+            "phaseRad": -3.09,
+            "amplitude": 19.51,
+            "fftAmp": 16.13,
+            "driftPerS": 4.14
+          },
+          "y": {
+            "periodS": 5,
+            "freqHz": 0.2,
+            "phaseRad": -0.3,
+            "amplitude": 12.04,
+            "fftAmp": 9.32,
+            "driftPerS": 10.76
+          },
+          "rotDeg": {
+            "periodS": 5,
+            "freqHz": 0.2,
+            "phaseRad": 0.88,
+            "amplitude": 90.33,
+            "fftAmp": 55.6,
+            "driftPerS": 10.94
+          },
+          "bodyHex": "#F0F0ED"
+        },
+        {
+          "samples": 267,
+          "meanPos": {
+            "cx": 613.9,
+            "cy": 327.1
+          },
+          "x": {
+            "periodS": 5.88,
+            "freqHz": 0.17,
+            "phaseRad": 2.96,
+            "amplitude": 21.93,
+            "fftAmp": 20.9,
+            "driftPerS": -31.08
+          },
+          "y": {
+            "periodS": 6.25,
+            "freqHz": 0.16,
+            "phaseRad": -0.27,
+            "amplitude": 16.55,
+            "fftAmp": 19.03,
+            "driftPerS": -4.15
+          },
+          "rotDeg": {
+            "periodS": 2.94,
+            "freqHz": 0.34,
+            "phaseRad": 0.91,
+            "amplitude": 89.34,
+            "fftAmp": 31.96,
+            "driftPerS": -8.93
+          },
+          "bodyHex": "#F3F3F0"
+        },
+        {
+          "samples": 213,
+          "meanPos": {
+            "cx": 655.3,
+            "cy": 239.5
+          },
+          "x": {
+            "periodS": 5.56,
+            "freqHz": 0.18,
+            "phaseRad": 0.12,
+            "amplitude": 20.67,
+            "fftAmp": 19.61,
+            "driftPerS": 20.44
+          },
+          "y": {
+            "periodS": 4.76,
+            "freqHz": 0.21,
+            "phaseRad": 3.1,
+            "amplitude": 6.15,
+            "fftAmp": 6.12,
+            "driftPerS": -3.03
+          },
+          "rotDeg": {
+            "periodS": 5,
+            "freqHz": 0.2,
+            "phaseRad": 2.97,
+            "amplitude": 60.12,
+            "fftAmp": 32.83,
+            "driftPerS": -7.8
+          },
+          "bodyHex": "#EAEAE7"
+        },
+        {
+          "samples": 199,
+          "meanPos": {
+            "cx": 593.5,
+            "cy": 359.6
+          },
+          "x": {
+            "periodS": 2.17,
+            "freqHz": 0.46,
+            "phaseRad": -1.68,
+            "amplitude": 0.22,
+            "fftAmp": 0.15,
+            "driftPerS": -0.05
+          },
+          "y": {
+            "periodS": 1.75,
+            "freqHz": 0.57,
+            "phaseRad": -0.01,
+            "amplitude": 0.33,
+            "fftAmp": 0.2,
+            "driftPerS": 0.27
+          },
+          "rotDeg": {
+            "periodS": 2.86,
+            "freqHz": 0.35,
+            "phaseRad": -0.44,
+            "amplitude": 73.1,
+            "fftAmp": 54.87,
+            "driftPerS": -53.52
+          },
+          "bodyHex": "#E4E4E1"
+        }
+      ],
+      "phaseSpreadXRad": {
+        "mean": -0.48,
+        "std": 1.848,
+        "min": -3.09,
+        "max": 2.96,
+        "n": 6
+      },
+      "ampXSummary": {
+        "mean": 16.672,
+        "std": 7.604,
+        "min": 0.22,
+        "max": 21.93,
+        "n": 6
+      },
+      "ampYSummary": {
+        "mean": 8.445,
+        "std": 5.287,
+        "min": 0.33,
+        "max": 16.55,
+        "n": 6
+      },
+      "ampRotSummary": {
+        "mean": 77.25,
+        "std": 12.017,
+        "min": 60.12,
+        "max": 90.33,
+        "n": 6
+      },
+      "periodXSummary": {
+        "mean": 5.287,
+        "std": 1.442,
+        "min": 2.17,
+        "max": 6.67,
+        "n": 6
+      },
+      "periodYSummary": {
+        "mean": 4.293,
+        "std": 1.636,
+        "min": 1.75,
+        "max": 6.25,
+        "n": 6
+      },
+      "driftXSummary": {
+        "mean": 12.772,
+        "std": 10.382,
+        "min": 0.05,
+        "max": 31.08,
+        "n": 6
+      },
+      "driftYSummary": {
+        "mean": 3.825,
+        "std": 3.555,
+        "min": 0.12,
+        "max": 10.76,
+        "n": 6
+      }
+    }
+  },
+  "s3": [
+    {
+      "speedPxS": 150,
+      "rep": 1,
+      "fps": 58.6,
+      "sweepY": 243,
+      "maxDispAcrossChips": 126.4,
+      "chips": [
+        {
+          "rest": {
+            "cx": 413,
+            "cy": 272
+          },
+          "distToSweepY": 29,
+          "maxDispPx": 92.3,
+          "dxPeakPx": 83.8,
+          "dyPeakPx": -38.7,
+          "maxRotDeg": 18.4,
+          "endDispPx": 92.3,
+          "peakAtMs": 7433
+        },
+        {
+          "rest": {
+            "cx": 581,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 51.4,
+          "dxPeakPx": 36.5,
+          "dyPeakPx": -36.2,
+          "maxRotDeg": 15.6,
+          "endDispPx": 16.9,
+          "peakAtMs": 4100
+        },
+        {
+          "rest": {
+            "cx": 703,
+            "cy": 429
+          },
+          "distToSweepY": 186,
+          "maxDispPx": 10.7,
+          "dxPeakPx": 8.3,
+          "dyPeakPx": 6.7,
+          "maxRotDeg": 2.3,
+          "endDispPx": 10.5,
+          "peakAtMs": 1550
+        },
+        {
+          "rest": {
+            "cx": 759,
+            "cy": 366
+          },
+          "distToSweepY": 123,
+          "maxDispPx": 100,
+          "dxPeakPx": -86.8,
+          "dyPeakPx": -49.7,
+          "maxRotDeg": 163.1,
+          "endDispPx": 100,
+          "peakAtMs": 7733
+        },
+        {
+          "rest": {
+            "cx": 761,
+            "cy": 251
+          },
+          "distToSweepY": 8,
+          "maxDispPx": 94.3,
+          "dxPeakPx": 89.2,
+          "dyPeakPx": 30.5,
+          "maxRotDeg": 71.3,
+          "endDispPx": 84.4,
+          "peakAtMs": 7533
+        },
+        {
+          "rest": {
+            "cx": 843,
+            "cy": 279
+          },
+          "distToSweepY": 36,
+          "maxDispPx": 126.4,
+          "dxPeakPx": -84.3,
+          "dyPeakPx": 94.2,
+          "maxRotDeg": 88.5,
+          "endDispPx": 126.4,
+          "peakAtMs": 3016
+        },
+        {
+          "rest": {
+            "cx": 765,
+            "cy": 343
+          },
+          "distToSweepY": 100,
+          "maxDispPx": 82.4,
+          "dxPeakPx": -18,
+          "dyPeakPx": -80.4,
+          "maxRotDeg": 142.1,
+          "endDispPx": 70,
+          "peakAtMs": 8599
+        },
+        {
+          "rest": {
+            "cx": 810,
+            "cy": 315
+          },
+          "distToSweepY": 72,
+          "maxDispPx": 76.1,
+          "dxPeakPx": -49.8,
+          "dyPeakPx": 57.5,
+          "maxRotDeg": 92.6,
+          "endDispPx": 48.6,
+          "peakAtMs": 9733
+        },
+        {
+          "rest": {
+            "cx": 702,
+            "cy": 435
+          },
+          "distToSweepY": 192,
+          "maxDispPx": 10,
+          "dxPeakPx": 10,
+          "dyPeakPx": 0.5,
+          "maxRotDeg": 14,
+          "endDispPx": 2,
+          "peakAtMs": 3466
+        },
+        {
+          "rest": {
+            "cx": 505,
+            "cy": 232
+          },
+          "distToSweepY": 11,
+          "maxDispPx": 0.7,
+          "dxPeakPx": -0.6,
+          "dyPeakPx": -0.4,
+          "maxRotDeg": 15.1,
+          "endDispPx": 0.5,
+          "peakAtMs": 4666
+        },
+        {
+          "rest": {
+            "cx": 713,
+            "cy": 434
+          },
+          "distToSweepY": 191,
+          "maxDispPx": 3.7,
+          "dxPeakPx": 3.7,
+          "dyPeakPx": -0.2,
+          "maxRotDeg": 1.8,
+          "endDispPx": 3.7,
+          "peakAtMs": 5733
+        },
+        {
+          "rest": {
+            "cx": 463,
+            "cy": 300
+          },
+          "distToSweepY": 57,
+          "maxDispPx": 49.7,
+          "dxPeakPx": -49.4,
+          "dyPeakPx": -5.5,
+          "maxRotDeg": 7.2,
+          "endDispPx": 48.9,
+          "peakAtMs": 9399
+        },
+        {
+          "rest": {
+            "cx": 667,
+            "cy": 224
+          },
+          "distToSweepY": 19,
+          "maxDispPx": 108.4,
+          "dxPeakPx": 104.1,
+          "dyPeakPx": 30.2,
+          "maxRotDeg": 2.9,
+          "endDispPx": 108.4,
+          "peakAtMs": 9833
+        }
+      ]
+    },
+    {
+      "speedPxS": 150,
+      "rep": 2,
+      "fps": 58.6,
+      "sweepY": 243,
+      "maxDispAcrossChips": 132.3,
+      "chips": [
+        {
+          "rest": {
+            "cx": 420,
+            "cy": 277
+          },
+          "distToSweepY": 34,
+          "maxDispPx": 63,
+          "dxPeakPx": 57.7,
+          "dyPeakPx": -25.2,
+          "maxRotDeg": 6.3,
+          "endDispPx": 63,
+          "peakAtMs": 4400
+        },
+        {
+          "rest": {
+            "cx": 579,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 29.5,
+          "dxPeakPx": -28.3,
+          "dyPeakPx": -8.5,
+          "maxRotDeg": 59.4,
+          "endDispPx": 20,
+          "peakAtMs": 3900
+        },
+        {
+          "rest": {
+            "cx": 750,
+            "cy": 272
+          },
+          "distToSweepY": 29,
+          "maxDispPx": 104,
+          "dxPeakPx": 5.2,
+          "dyPeakPx": 103.9,
+          "maxRotDeg": 152.3,
+          "endDispPx": 8.5,
+          "peakAtMs": 283
+        },
+        {
+          "rest": {
+            "cx": 796,
+            "cy": 249
+          },
+          "distToSweepY": 6,
+          "maxDispPx": 69.2,
+          "dxPeakPx": 55.5,
+          "dyPeakPx": 41.4,
+          "maxRotDeg": 13.7,
+          "endDispPx": 53.6,
+          "peakAtMs": 6000
+        },
+        {
+          "rest": {
+            "cx": 821,
+            "cy": 303
+          },
+          "distToSweepY": 60,
+          "maxDispPx": 82,
+          "dxPeakPx": -73,
+          "dyPeakPx": -37.5,
+          "maxRotDeg": 85.9,
+          "endDispPx": 64,
+          "peakAtMs": 2866
+        },
+        {
+          "rest": {
+            "cx": 702,
+            "cy": 431
+          },
+          "distToSweepY": 188,
+          "maxDispPx": 4.8,
+          "dxPeakPx": -4.6,
+          "dyPeakPx": 1.5,
+          "maxRotDeg": 17.2,
+          "endDispPx": 3.9,
+          "peakAtMs": 467
+        },
+        {
+          "rest": {
+            "cx": 785,
+            "cy": 330
+          },
+          "distToSweepY": 87,
+          "maxDispPx": 128.3,
+          "dxPeakPx": -127,
+          "dyPeakPx": 18.4,
+          "maxRotDeg": 65.5,
+          "endDispPx": 128.3,
+          "peakAtMs": 5500
+        },
+        {
+          "rest": {
+            "cx": 488,
+            "cy": 311
+          },
+          "distToSweepY": 68,
+          "maxDispPx": 85.1,
+          "dxPeakPx": -65.8,
+          "dyPeakPx": -54,
+          "maxRotDeg": 13.4,
+          "endDispPx": 84.1,
+          "peakAtMs": 9483
+        },
+        {
+          "rest": {
+            "cx": 777,
+            "cy": 333
+          },
+          "distToSweepY": 90,
+          "maxDispPx": 51.8,
+          "dxPeakPx": -18.8,
+          "dyPeakPx": -48.2,
+          "maxRotDeg": 94.9,
+          "endDispPx": 13.3,
+          "peakAtMs": 3783
+        },
+        {
+          "rest": {
+            "cx": 761,
+            "cy": 372
+          },
+          "distToSweepY": 129,
+          "maxDispPx": 48.1,
+          "dxPeakPx": 4.8,
+          "dyPeakPx": -47.9,
+          "maxRotDeg": 163.4,
+          "endDispPx": 8.4,
+          "peakAtMs": 6150
+        },
+        {
+          "rest": {
+            "cx": 677,
+            "cy": 225
+          },
+          "distToSweepY": 18,
+          "maxDispPx": 132.3,
+          "dxPeakPx": 130.7,
+          "dyPeakPx": 20.8,
+          "maxRotDeg": 89.8,
+          "endDispPx": 132.3,
+          "peakAtMs": 9849
+        },
+        {
+          "rest": {
+            "cx": 592,
+            "cy": 295
+          },
+          "distToSweepY": 52,
+          "maxDispPx": 12,
+          "dxPeakPx": 12,
+          "dyPeakPx": 0.8,
+          "maxRotDeg": 5.2,
+          "endDispPx": 9.9,
+          "peakAtMs": 6866
+        },
+        {
+          "rest": {
+            "cx": 687,
+            "cy": 311
+          },
+          "distToSweepY": 68,
+          "maxDispPx": 46.2,
+          "dxPeakPx": -27.2,
+          "dyPeakPx": 37.4,
+          "maxRotDeg": 12.3,
+          "endDispPx": 39.7,
+          "peakAtMs": 7033
+        },
+        {
+          "rest": {
+            "cx": 722,
+            "cy": 431
+          },
+          "distToSweepY": 188,
+          "maxDispPx": 0.1,
+          "dxPeakPx": 0.1,
+          "dyPeakPx": 0.1,
+          "maxRotDeg": 0.6,
+          "endDispPx": 0.1,
+          "peakAtMs": 6333
+        },
+        {
+          "rest": {
+            "cx": 722,
+            "cy": 431
+          },
+          "distToSweepY": 188,
+          "maxDispPx": 0.5,
+          "dxPeakPx": -0.4,
+          "dyPeakPx": 0,
+          "maxRotDeg": 2.1,
+          "endDispPx": 0.3,
+          "peakAtMs": 9233
+        }
+      ]
+    },
+    {
+      "speedPxS": 150,
+      "rep": 3,
+      "fps": 56.2,
+      "sweepY": 243,
+      "maxDispAcrossChips": 166.4,
+      "chips": [
+        {
+          "rest": {
+            "cx": 441,
+            "cy": 252
+          },
+          "distToSweepY": 9,
+          "maxDispPx": 43,
+          "dxPeakPx": 41.6,
+          "dyPeakPx": 10.8,
+          "maxRotDeg": 13.4,
+          "endDispPx": 43,
+          "peakAtMs": 1883
+        },
+        {
+          "rest": {
+            "cx": 582,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 9,
+          "dxPeakPx": 7.5,
+          "dyPeakPx": 5,
+          "maxRotDeg": 2.2,
+          "endDispPx": 9,
+          "peakAtMs": 4366
+        },
+        {
+          "rest": {
+            "cx": 757,
+            "cy": 289
+          },
+          "distToSweepY": 46,
+          "maxDispPx": 42.2,
+          "dxPeakPx": -18,
+          "dyPeakPx": -38.1,
+          "maxRotDeg": 158.4,
+          "endDispPx": 8.5,
+          "peakAtMs": 217
+        },
+        {
+          "rest": {
+            "cx": 827,
+            "cy": 248
+          },
+          "distToSweepY": 5,
+          "maxDispPx": 113.1,
+          "dxPeakPx": -70.5,
+          "dyPeakPx": 88.5,
+          "maxRotDeg": 33.9,
+          "endDispPx": 109.8,
+          "peakAtMs": 10083
+        },
+        {
+          "rest": {
+            "cx": 695,
+            "cy": 429
+          },
+          "distToSweepY": 186,
+          "maxDispPx": 10.1,
+          "dxPeakPx": 8.4,
+          "dyPeakPx": 5.6,
+          "maxRotDeg": 10.8,
+          "endDispPx": 7.5,
+          "peakAtMs": 700
+        },
+        {
+          "rest": {
+            "cx": 778,
+            "cy": 325
+          },
+          "distToSweepY": 82,
+          "maxDispPx": 46.4,
+          "dxPeakPx": -17.3,
+          "dyPeakPx": 43.1,
+          "maxRotDeg": 80.5,
+          "endDispPx": 46.4,
+          "peakAtMs": 583
+        },
+        {
+          "rest": {
+            "cx": 750,
+            "cy": 271
+          },
+          "distToSweepY": 28,
+          "maxDispPx": 95.4,
+          "dxPeakPx": -75.2,
+          "dyPeakPx": 58.6,
+          "maxRotDeg": 128.7,
+          "endDispPx": 94.3,
+          "peakAtMs": 2900
+        },
+        {
+          "rest": {
+            "cx": 468,
+            "cy": 303
+          },
+          "distToSweepY": 60,
+          "maxDispPx": 64.7,
+          "dxPeakPx": -42.1,
+          "dyPeakPx": -49.2,
+          "maxRotDeg": 11.6,
+          "endDispPx": 50.2,
+          "peakAtMs": 8166
+        },
+        {
+          "rest": {
+            "cx": 672,
+            "cy": 245
+          },
+          "distToSweepY": 2,
+          "maxDispPx": 166.4,
+          "dxPeakPx": 164.5,
+          "dyPeakPx": 25,
+          "maxRotDeg": 71.4,
+          "endDispPx": 166.4,
+          "peakAtMs": 10166
+        },
+        {
+          "rest": {
+            "cx": 756,
+            "cy": 281
+          },
+          "distToSweepY": 38,
+          "maxDispPx": 99.2,
+          "dxPeakPx": 0.7,
+          "dyPeakPx": 99.2,
+          "maxRotDeg": 136.8,
+          "endDispPx": 99.2,
+          "peakAtMs": 2783
+        },
+        {
+          "rest": {
+            "cx": 765,
+            "cy": 345
+          },
+          "distToSweepY": 102,
+          "maxDispPx": 51.4,
+          "dxPeakPx": -4.7,
+          "dyPeakPx": -51.2,
+          "maxRotDeg": 93.3,
+          "endDispPx": 28.5,
+          "peakAtMs": 4066
+        },
+        {
+          "rest": {
+            "cx": 700,
+            "cy": 435
+          },
+          "distToSweepY": 192,
+          "maxDispPx": 13.8,
+          "dxPeakPx": 13.8,
+          "dyPeakPx": -0.5,
+          "maxRotDeg": 16.4,
+          "endDispPx": 13.7,
+          "peakAtMs": 5750
+        },
+        {
+          "rest": {
+            "cx": 593,
+            "cy": 295
+          },
+          "distToSweepY": 52,
+          "maxDispPx": 5.4,
+          "dxPeakPx": 5.4,
+          "dyPeakPx": 0.4,
+          "maxRotDeg": 2.4,
+          "endDispPx": 4.5,
+          "peakAtMs": 9983
+        }
+      ]
+    },
+    {
+      "speedPxS": 600,
+      "rep": 1,
+      "fps": 58.9,
+      "sweepY": 243,
+      "maxDispAcrossChips": 87.9,
+      "chips": [
+        {
+          "rest": {
+            "cx": 436,
+            "cy": 288
+          },
+          "distToSweepY": 45,
+          "maxDispPx": 23.1,
+          "dxPeakPx": -22.9,
+          "dyPeakPx": 3.3,
+          "maxRotDeg": 15.7,
+          "endDispPx": 20.8,
+          "peakAtMs": 3133
+        },
+        {
+          "rest": {
+            "cx": 477,
+            "cy": 259
+          },
+          "distToSweepY": 16,
+          "maxDispPx": 6.6,
+          "dxPeakPx": 6.6,
+          "dyPeakPx": 1,
+          "maxRotDeg": 8.4,
+          "endDispPx": 6.6,
+          "peakAtMs": 250
+        },
+        {
+          "rest": {
+            "cx": 580,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 18.1,
+          "dxPeakPx": 17.5,
+          "dyPeakPx": 4.8,
+          "maxRotDeg": 5.1,
+          "endDispPx": 18,
+          "peakAtMs": 1767
+        },
+        {
+          "rest": {
+            "cx": 690,
+            "cy": 235
+          },
+          "distToSweepY": 8,
+          "maxDispPx": 87.9,
+          "dxPeakPx": 86.8,
+          "dyPeakPx": 14,
+          "maxRotDeg": 6.8,
+          "endDispPx": 87.9,
+          "peakAtMs": 3650
+        },
+        {
+          "rest": {
+            "cx": 709,
+            "cy": 336
+          },
+          "distToSweepY": 93,
+          "maxDispPx": 24.5,
+          "dxPeakPx": -23.7,
+          "dyPeakPx": -6,
+          "maxRotDeg": 5.1,
+          "endDispPx": 24.5,
+          "peakAtMs": 633
+        },
+        {
+          "rest": {
+            "cx": 753,
+            "cy": 278
+          },
+          "distToSweepY": 35,
+          "maxDispPx": 34.9,
+          "dxPeakPx": 10.1,
+          "dyPeakPx": 33.4,
+          "maxRotDeg": 149,
+          "endDispPx": 21.9,
+          "peakAtMs": 2133
+        },
+        {
+          "rest": {
+            "cx": 847,
+            "cy": 266
+          },
+          "distToSweepY": 23,
+          "maxDispPx": 45,
+          "dxPeakPx": -11.8,
+          "dyPeakPx": 43.4,
+          "maxRotDeg": 2.6,
+          "endDispPx": 45,
+          "peakAtMs": 3650
+        },
+        {
+          "rest": {
+            "cx": 759,
+            "cy": 294
+          },
+          "distToSweepY": 51,
+          "maxDispPx": 79.4,
+          "dxPeakPx": -0.3,
+          "dyPeakPx": 79.4,
+          "maxRotDeg": 162.4,
+          "endDispPx": 18.1,
+          "peakAtMs": 3500
+        }
+      ]
+    },
+    {
+      "speedPxS": 600,
+      "rep": 2,
+      "fps": 59.2,
+      "sweepY": 243,
+      "maxDispAcrossChips": 94.8,
+      "chips": [
+        {
+          "rest": {
+            "cx": 423,
+            "cy": 278
+          },
+          "distToSweepY": 35,
+          "maxDispPx": 60.5,
+          "dxPeakPx": 49,
+          "dyPeakPx": -35.5,
+          "maxRotDeg": 12.9,
+          "endDispPx": 60.5,
+          "peakAtMs": 3583
+        },
+        {
+          "rest": {
+            "cx": 583,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 23.5,
+          "dxPeakPx": -13,
+          "dyPeakPx": -19.5,
+          "maxRotDeg": 38.7,
+          "endDispPx": 19.5,
+          "peakAtMs": 1267
+        },
+        {
+          "rest": {
+            "cx": 758,
+            "cy": 286
+          },
+          "distToSweepY": 43,
+          "maxDispPx": 89.5,
+          "dxPeakPx": 0.3,
+          "dyPeakPx": 89.5,
+          "maxRotDeg": 159.5,
+          "endDispPx": 8.9,
+          "peakAtMs": 250
+        },
+        {
+          "rest": {
+            "cx": 801,
+            "cy": 263
+          },
+          "distToSweepY": 20,
+          "maxDispPx": 45.7,
+          "dxPeakPx": 45.6,
+          "dyPeakPx": -4.2,
+          "maxRotDeg": 13,
+          "endDispPx": 45.7,
+          "peakAtMs": 3716
+        },
+        {
+          "rest": {
+            "cx": 816,
+            "cy": 322
+          },
+          "distToSweepY": 79,
+          "maxDispPx": 75.2,
+          "dxPeakPx": -56.7,
+          "dyPeakPx": 49.4,
+          "maxRotDeg": 84.2,
+          "endDispPx": 57.4,
+          "peakAtMs": 3233
+        },
+        {
+          "rest": {
+            "cx": 699,
+            "cy": 429
+          },
+          "distToSweepY": 186,
+          "maxDispPx": 16.8,
+          "dxPeakPx": 16.1,
+          "dyPeakPx": 4.7,
+          "maxRotDeg": 14.5,
+          "endDispPx": 16.8,
+          "peakAtMs": 1133
+        },
+        {
+          "rest": {
+            "cx": 806,
+            "cy": 323
+          },
+          "distToSweepY": 80,
+          "maxDispPx": 94.8,
+          "dxPeakPx": -93.7,
+          "dyPeakPx": -14.3,
+          "maxRotDeg": 90.4,
+          "endDispPx": 94.8,
+          "peakAtMs": 3716
+        },
+        {
+          "rest": {
+            "cx": 722,
+            "cy": 431
+          },
+          "distToSweepY": 188,
+          "maxDispPx": 0.3,
+          "dxPeakPx": -0.3,
+          "dyPeakPx": -0.2,
+          "maxRotDeg": 1.3,
+          "endDispPx": 0.3,
+          "peakAtMs": 2833
+        },
+        {
+          "rest": {
+            "cx": 673,
+            "cy": 246
+          },
+          "distToSweepY": 3,
+          "maxDispPx": 13.3,
+          "dxPeakPx": 13.3,
+          "dyPeakPx": -1.2,
+          "maxRotDeg": 5.9,
+          "endDispPx": 13.3,
+          "peakAtMs": 3716
+        },
+        {
+          "rest": {
+            "cx": 444,
+            "cy": 301
+          },
+          "distToSweepY": 58,
+          "maxDispPx": 8.6,
+          "dxPeakPx": -5.9,
+          "dyPeakPx": -6.3,
+          "maxRotDeg": 0.5,
+          "endDispPx": 8.6,
+          "peakAtMs": 3716
+        }
+      ]
+    },
+    {
+      "speedPxS": 600,
+      "rep": 3,
+      "fps": 58.9,
+      "sweepY": 243,
+      "maxDispAcrossChips": 93,
+      "chips": [
+        {
+          "rest": {
+            "cx": 422,
+            "cy": 281
+          },
+          "distToSweepY": 38,
+          "maxDispPx": 10.3,
+          "dxPeakPx": -8.3,
+          "dyPeakPx": 6.1,
+          "maxRotDeg": 6.8,
+          "endDispPx": 3,
+          "peakAtMs": 2266
+        },
+        {
+          "rest": {
+            "cx": 581,
+            "cy": 291
+          },
+          "distToSweepY": 48,
+          "maxDispPx": 16.5,
+          "dxPeakPx": 15.8,
+          "dyPeakPx": 4.7,
+          "maxRotDeg": 5,
+          "endDispPx": 15.4,
+          "peakAtMs": 2266
+        },
+        {
+          "rest": {
+            "cx": 717,
+            "cy": 237
+          },
+          "distToSweepY": 6,
+          "maxDispPx": 83.7,
+          "dxPeakPx": 81.7,
+          "dyPeakPx": 18.2,
+          "maxRotDeg": 9.3,
+          "endDispPx": 83.7,
+          "peakAtMs": 3700
+        },
+        {
+          "rest": {
+            "cx": 851,
+            "cy": 271
+          },
+          "distToSweepY": 28,
+          "maxDispPx": 53.8,
+          "dxPeakPx": -32.1,
+          "dyPeakPx": 43.2,
+          "maxRotDeg": 13.8,
+          "endDispPx": 53.8,
+          "peakAtMs": 3700
+        },
+        {
+          "rest": {
+            "cx": 762,
+            "cy": 317
+          },
+          "distToSweepY": 74,
+          "maxDispPx": 68.2,
+          "dxPeakPx": -4.1,
+          "dyPeakPx": 68.1,
+          "maxRotDeg": 172,
+          "endDispPx": 48,
+          "peakAtMs": 683
+        },
+        {
+          "rest": {
+            "cx": 764,
+            "cy": 352
+          },
+          "distToSweepY": 109,
+          "maxDispPx": 93,
+          "dxPeakPx": -16.6,
+          "dyPeakPx": -91.5,
+          "maxRotDeg": 126.8,
+          "endDispPx": 78.3,
+          "peakAtMs": 950
+        },
+        {
+          "rest": {
+            "cx": 761,
+            "cy": 288
+          },
+          "distToSweepY": 45,
+          "maxDispPx": 69.6,
+          "dxPeakPx": 1.8,
+          "dyPeakPx": 69.6,
+          "maxRotDeg": 128.3,
+          "endDispPx": 59.9,
+          "peakAtMs": 1383
+        }
+      ]
+    },
+    {
+      "speedPxS": 2000,
+      "rep": 1,
+      "fps": 58.2,
+      "sweepY": 243,
+      "maxDispAcrossChips": 77.5,
+      "chips": [
+        {
+          "rest": {
+            "cx": 433,
+            "cy": 267
+          },
+          "distToSweepY": 24,
+          "maxDispPx": 54,
+          "dxPeakPx": 45,
+          "dyPeakPx": -29.7,
+          "maxRotDeg": 6.1,
+          "endDispPx": 54,
+          "peakAtMs": 1967
+        },
+        {
+          "rest": {
+            "cx": 578,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 18,
+          "dxPeakPx": 17.3,
+          "dyPeakPx": 4.9,
+          "maxRotDeg": 5.4,
+          "endDispPx": 18,
+          "peakAtMs": 1883
+        },
+        {
+          "rest": {
+            "cx": 745,
+            "cy": 266
+          },
+          "distToSweepY": 23,
+          "maxDispPx": 61.7,
+          "dxPeakPx": 7.8,
+          "dyPeakPx": 61.2,
+          "maxRotDeg": 152.2,
+          "endDispPx": 51.4,
+          "peakAtMs": 1800
+        },
+        {
+          "rest": {
+            "cx": 792,
+            "cy": 307
+          },
+          "distToSweepY": 64,
+          "maxDispPx": 77.5,
+          "dxPeakPx": -37,
+          "dyPeakPx": 68.1,
+          "maxRotDeg": 79.4,
+          "endDispPx": 50.8,
+          "peakAtMs": 350
+        },
+        {
+          "rest": {
+            "cx": 819,
+            "cy": 269
+          },
+          "distToSweepY": 26,
+          "maxDispPx": 25.2,
+          "dxPeakPx": 25.2,
+          "dyPeakPx": -0.2,
+          "maxRotDeg": 8.1,
+          "endDispPx": 25.2,
+          "peakAtMs": 2133
+        },
+        {
+          "rest": {
+            "cx": 687,
+            "cy": 428
+          },
+          "distToSweepY": 185,
+          "maxDispPx": 33.5,
+          "dxPeakPx": 33,
+          "dyPeakPx": 5.7,
+          "maxRotDeg": 12.1,
+          "endDispPx": 32.2,
+          "peakAtMs": 983
+        },
+        {
+          "rest": {
+            "cx": 476,
+            "cy": 298
+          },
+          "distToSweepY": 55,
+          "maxDispPx": 32.6,
+          "dxPeakPx": -32.4,
+          "dyPeakPx": 3.3,
+          "maxRotDeg": 6.6,
+          "endDispPx": 32.6,
+          "peakAtMs": 2167
+        },
+        {
+          "rest": {
+            "cx": 506,
+            "cy": 233
+          },
+          "distToSweepY": 10,
+          "maxDispPx": 3.3,
+          "dxPeakPx": 2.1,
+          "dyPeakPx": -2.5,
+          "maxRotDeg": 105.7,
+          "endDispPx": 3.2,
+          "peakAtMs": 1633
+        },
+        {
+          "rest": {
+            "cx": 763,
+            "cy": 362
+          },
+          "distToSweepY": 119,
+          "maxDispPx": 15.7,
+          "dxPeakPx": 1.6,
+          "dyPeakPx": -15.6,
+          "maxRotDeg": 14.7,
+          "endDispPx": 9.2,
+          "peakAtMs": 1183
+        },
+        {
+          "rest": {
+            "cx": 675,
+            "cy": 239
+          },
+          "distToSweepY": 4,
+          "maxDispPx": 4.2,
+          "dxPeakPx": 4,
+          "dyPeakPx": 1.5,
+          "maxRotDeg": 1.5,
+          "endDispPx": 4.2,
+          "peakAtMs": 2167
+        }
+      ]
+    },
+    {
+      "speedPxS": 2000,
+      "rep": 2,
+      "fps": 60,
+      "sweepY": 243,
+      "maxDispAcrossChips": 62,
+      "chips": [
+        {
+          "rest": {
+            "cx": 425,
+            "cy": 307
+          },
+          "distToSweepY": 64,
+          "maxDispPx": 23.9,
+          "dxPeakPx": -10.8,
+          "dyPeakPx": -21.3,
+          "maxRotDeg": 3.3,
+          "endDispPx": 23.9,
+          "peakAtMs": 2267
+        },
+        {
+          "rest": {
+            "cx": 578,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 20.5,
+          "dxPeakPx": 19.9,
+          "dyPeakPx": 5,
+          "maxRotDeg": 2.3,
+          "endDispPx": 20.2,
+          "peakAtMs": 2133
+        },
+        {
+          "rest": {
+            "cx": 682,
+            "cy": 332
+          },
+          "distToSweepY": 89,
+          "maxDispPx": 11.7,
+          "dxPeakPx": -11.4,
+          "dyPeakPx": 2.8,
+          "maxRotDeg": 9.1,
+          "endDispPx": 11.6,
+          "peakAtMs": 267
+        },
+        {
+          "rest": {
+            "cx": 710,
+            "cy": 249
+          },
+          "distToSweepY": 6,
+          "maxDispPx": 55.3,
+          "dxPeakPx": 54.7,
+          "dyPeakPx": -8.1,
+          "maxRotDeg": 89.2,
+          "endDispPx": 55.3,
+          "peakAtMs": 2267
+        },
+        {
+          "rest": {
+            "cx": 760,
+            "cy": 339
+          },
+          "distToSweepY": 96,
+          "maxDispPx": 62,
+          "dxPeakPx": -6.4,
+          "dyPeakPx": -61.6,
+          "maxRotDeg": 170.7,
+          "endDispPx": 18.7,
+          "peakAtMs": 600
+        },
+        {
+          "rest": {
+            "cx": 850,
+            "cy": 266
+          },
+          "distToSweepY": 23,
+          "maxDispPx": 29.9,
+          "dxPeakPx": -8.6,
+          "dyPeakPx": 28.6,
+          "maxRotDeg": 13.8,
+          "endDispPx": 29.9,
+          "peakAtMs": 2267
+        },
+        {
+          "rest": {
+            "cx": 688,
+            "cy": 428
+          },
+          "distToSweepY": 185,
+          "maxDispPx": 22.1,
+          "dxPeakPx": 21.6,
+          "dyPeakPx": 4.3,
+          "maxRotDeg": 9.8,
+          "endDispPx": 22.1,
+          "peakAtMs": 983
+        },
+        {
+          "rest": {
+            "cx": 767,
+            "cy": 330
+          },
+          "distToSweepY": 87,
+          "maxDispPx": 50.4,
+          "dxPeakPx": -9.1,
+          "dyPeakPx": -49.6,
+          "maxRotDeg": 165.4,
+          "endDispPx": 15.4,
+          "peakAtMs": 1850
+        }
+      ]
+    },
+    {
+      "speedPxS": 2000,
+      "rep": 3,
+      "fps": 59.1,
+      "sweepY": 243,
+      "maxDispAcrossChips": 105.6,
+      "chips": [
+        {
+          "rest": {
+            "cx": 418,
+            "cy": 264
+          },
+          "distToSweepY": 21,
+          "maxDispPx": 26.3,
+          "dxPeakPx": 23.6,
+          "dyPeakPx": -11.6,
+          "maxRotDeg": 7.4,
+          "endDispPx": 26.3,
+          "peakAtMs": 2217
+        },
+        {
+          "rest": {
+            "cx": 580,
+            "cy": 290
+          },
+          "distToSweepY": 47,
+          "maxDispPx": 23.4,
+          "dxPeakPx": 22.8,
+          "dyPeakPx": 5,
+          "maxRotDeg": 3.1,
+          "endDispPx": 23.4,
+          "peakAtMs": 2217
+        },
+        {
+          "rest": {
+            "cx": 752,
+            "cy": 274
+          },
+          "distToSweepY": 31,
+          "maxDispPx": 105.6,
+          "dxPeakPx": 5.6,
+          "dyPeakPx": 105.4,
+          "maxRotDeg": 152.7,
+          "endDispPx": 85.9,
+          "peakAtMs": 467
+        },
+        {
+          "rest": {
+            "cx": 790,
+            "cy": 238
+          },
+          "distToSweepY": 5,
+          "maxDispPx": 45,
+          "dxPeakPx": 38,
+          "dyPeakPx": 24.2,
+          "maxRotDeg": 10.1,
+          "endDispPx": 45,
+          "peakAtMs": 2217
+        },
+        {
+          "rest": {
+            "cx": 826,
+            "cy": 316
+          },
+          "distToSweepY": 73,
+          "maxDispPx": 76.8,
+          "dxPeakPx": -62.6,
+          "dyPeakPx": 44.5,
+          "maxRotDeg": 88.6,
+          "endDispPx": 62.6,
+          "peakAtMs": 1250
+        },
+        {
+          "rest": {
+            "cx": 701,
+            "cy": 429
+          },
+          "distToSweepY": 186,
+          "maxDispPx": 32.4,
+          "dxPeakPx": 32.2,
+          "dyPeakPx": 3.6,
+          "maxRotDeg": 3,
+          "endDispPx": 32.4,
+          "peakAtMs": 1333
+        },
+        {
+          "rest": {
+            "cx": 764,
+            "cy": 346
+          },
+          "distToSweepY": 103,
+          "maxDispPx": 88.6,
+          "dxPeakPx": -14.8,
+          "dyPeakPx": -87.4,
+          "maxRotDeg": 99.4,
+          "endDispPx": 60.7,
+          "peakAtMs": 750
+        }
+      ]
+    }
+  ],
+  "s4": [
+    {
+      "slide": 1,
+      "theme": "light",
+      "chipIdx": 1,
+      "fps": 55,
+      "hoverCursor": "auto",
+      "sampleCount": 207,
+      "hoveredFrameCount": 111,
+      "scaleW": 1.16,
+      "scaleH": 1.154,
+      "scaleSqrtArea": 1.202,
+      "maxRotDeltaDeg": 11.88,
+      "scaleInDurMs": 50,
+      "scaleOutDurMs": 50,
+      "colorInDurMs": 0,
+      "colorInEasing": "power2InOut",
+      "colorInCurve": [
+        {
+          "tMs": 684,
+          "rgb": [
+            191,
+            90,
+            18
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 26,
+          "angleDeg": -3.27
+        },
+        {
+          "tMs": 700,
+          "rgb": [
+            192,
+            91,
+            18
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 26,
+          "angleDeg": -3.27
+        },
+        {
+          "tMs": 717,
+          "rgb": [
+            202,
+            95,
+            19
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 26,
+          "angleDeg": -3.42
+        },
+        {
+          "tMs": 734,
+          "rgb": [
+            216,
+            101,
+            19
+          ],
+          "orangeRatio": 0.99,
+          "w": 58,
+          "h": 28,
+          "angleDeg": -3.62
+        },
+        {
+          "tMs": 750,
+          "rgb": [
+            217,
+            101,
+            19
+          ],
+          "orangeRatio": 0.99,
+          "w": 58,
+          "h": 28,
+          "angleDeg": -3.55
+        },
+        {
+          "tMs": 767,
+          "rgb": [
+            227,
+            105,
+            19
+          ],
+          "orangeRatio": 0.96,
+          "w": 56,
+          "h": 28,
+          "angleDeg": -4.05
+        },
+        {
+          "tMs": 783,
+          "rgb": [
+            229,
+            106,
+            19
+          ],
+          "orangeRatio": 0.96,
+          "w": 56,
+          "h": 28,
+          "angleDeg": -4.22
+        }
+      ],
+      "colorOutDurMs": 50,
+      "colorOutEasing": "springCrit",
+      "colorOutCurve": [
+        {
+          "tMs": 2567,
+          "rgb": [
+            187,
+            88,
+            18
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 28,
+          "angleDeg": 4.98
+        },
+        {
+          "tMs": 2583,
+          "rgb": [
+            184,
+            86,
+            18
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 28,
+          "angleDeg": 5.23
+        },
+        {
+          "tMs": 2633,
+          "rgb": [
+            104,
+            52,
+            17
+          ],
+          "orangeRatio": 0,
+          "w": 52,
+          "h": 24,
+          "angleDeg": 5.17
+        },
+        {
+          "tMs": 2667,
+          "rgb": [
+            81,
+            43,
+            17
+          ],
+          "orangeRatio": 0,
+          "w": 52,
+          "h": 24,
+          "angleDeg": 6.03
+        },
+        {
+          "tMs": 2683,
+          "rgb": [
+            81,
+            43,
+            17
+          ],
+          "orangeRatio": 0,
+          "w": 52,
+          "h": 24,
+          "angleDeg": 6
+        },
+        {
+          "tMs": 2700,
+          "rgb": [
+            62,
+            35,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 52,
+          "h": 26,
+          "angleDeg": 5.84
+        },
+        {
+          "tMs": 2716,
+          "rgb": [
+            61,
+            35,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 52,
+          "h": 26,
+          "angleDeg": 5.84
+        }
+      ],
+      "restCols": {
+        "bodyHex": "#0F0F10",
+        "textHex": "#868686"
+      },
+      "hovCols": {
+        "bodyHex": "#BF5A12",
+        "textHex": "#805130"
+      }
+    },
+    {
+      "slide": 1,
+      "theme": "light",
+      "chipIdx": 2,
+      "fps": 54.2,
+      "hoverCursor": "grab",
+      "sampleCount": 109,
+      "hoveredFrameCount": 0,
+      "scaleW": 1,
+      "scaleH": 1,
+      "scaleSqrtArea": 1,
+      "maxRotDeltaDeg": 0,
+      "scaleInDurMs": null,
+      "scaleOutDurMs": null,
+      "colorInDurMs": null,
+      "colorInEasing": "UNKNOWN",
+      "colorInCurve": [],
+      "colorOutDurMs": null,
+      "colorOutEasing": "UNKNOWN",
+      "colorOutCurve": [],
+      "restCols": {
+        "bodyHex": "#0E0E0F",
+        "textHex": "#868685"
+      },
+      "hovCols": null
+    },
+    {
+      "slide": 1,
+      "theme": "light",
+      "chipIdx": 3,
+      "fps": 56.3,
+      "hoverCursor": "auto",
+      "sampleCount": 208,
+      "hoveredFrameCount": 114,
+      "scaleW": 1.173,
+      "scaleH": 2.083,
+      "scaleSqrtArea": 1.291,
+      "maxRotDeltaDeg": 82.62,
+      "scaleInDurMs": 200,
+      "scaleOutDurMs": 267,
+      "colorInDurMs": 0,
+      "colorInEasing": "springCrit",
+      "colorInCurve": [
+        {
+          "tMs": 650,
+          "rgb": [
+            82,
+            43,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 26,
+          "angleDeg": -6.46
+        },
+        {
+          "tMs": 667,
+          "rgb": [
+            87,
+            45,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 26,
+          "angleDeg": -6.4
+        },
+        {
+          "tMs": 683,
+          "rgb": [
+            97,
+            49,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 80,
+          "h": 26,
+          "angleDeg": -6.47
+        },
+        {
+          "tMs": 700,
+          "rgb": [
+            254,
+            130,
+            42
+          ],
+          "orangeRatio": 1,
+          "w": 38,
+          "h": 50,
+          "angleDeg": 77.61
+        },
+        {
+          "tMs": 717,
+          "rgb": [
+            254,
+            126,
+            34
+          ],
+          "orangeRatio": 1,
+          "w": 38,
+          "h": 50,
+          "angleDeg": 76.06
+        },
+        {
+          "tMs": 733,
+          "rgb": [
+            178,
+            83,
+            17
+          ],
+          "orangeRatio": 1,
+          "w": 84,
+          "h": 30,
+          "angleDeg": -6.59
+        },
+        {
+          "tMs": 750,
+          "rgb": [
+            193,
+            90,
+            17
+          ],
+          "orangeRatio": 1,
+          "w": 86,
+          "h": 30,
+          "angleDeg": -6.55
+        },
+        {
+          "tMs": 767,
+          "rgb": [
+            194,
+            90,
+            17
+          ],
+          "orangeRatio": 1,
+          "w": 86,
+          "h": 30,
+          "angleDeg": -6.44
+        },
+        {
+          "tMs": 783,
+          "rgb": [
+            208,
+            96,
+            17
+          ],
+          "orangeRatio": 0.99,
+          "w": 86,
+          "h": 30,
+          "angleDeg": -6.41
+        },
+        {
+          "tMs": 800,
+          "rgb": [
+            216,
+            99,
+            17
+          ],
+          "orangeRatio": 0.98,
+          "w": 86,
+          "h": 30,
+          "angleDeg": -6.53
+        }
+      ],
+      "colorOutDurMs": 50,
+      "colorOutEasing": "springCrit",
+      "colorOutCurve": [
+        {
+          "tMs": 2633,
+          "rgb": [
+            255,
+            116,
+            17
+          ],
+          "orangeRatio": 0.94,
+          "w": 88,
+          "h": 28,
+          "angleDeg": -5.04
+        },
+        {
+          "tMs": 2650,
+          "rgb": [
+            204,
+            94,
+            16
+          ],
+          "orangeRatio": 1,
+          "w": 86,
+          "h": 28,
+          "angleDeg": -5.01
+        },
+        {
+          "tMs": 2667,
+          "rgb": [
+            171,
+            80,
+            16
+          ],
+          "orangeRatio": 1,
+          "w": 82,
+          "h": 28,
+          "angleDeg": -5.16
+        },
+        {
+          "tMs": 2717,
+          "rgb": [
+            113,
+            56,
+            15
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -5.14
+        },
+        {
+          "tMs": 2733,
+          "rgb": [
+            110,
+            55,
+            15
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -5.03
+        },
+        {
+          "tMs": 2750,
+          "rgb": [
+            87,
+            45,
+            15
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -4.74
+        },
+        {
+          "tMs": 2766,
+          "rgb": [
+            86,
+            44,
+            15
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -4.74
+        },
+        {
+          "tMs": 2783,
+          "rgb": [
+            65,
+            36,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -4.28
+        },
+        {
+          "tMs": 2800,
+          "rgb": [
+            64,
+            35,
+            15
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -4.21
+        },
+        {
+          "tMs": 2816,
+          "rgb": [
+            50,
+            30,
+            16
+          ],
+          "orangeRatio": 0,
+          "w": 78,
+          "h": 24,
+          "angleDeg": -4.42
+        }
+      ],
+      "restCols": {
+        "bodyHex": "#0F0F10",
+        "textHex": "#838381"
+      },
+      "hovCols": {
+        "bodyHex": "#FF7817",
+        "textHex": "#FF7412"
+      }
+    },
+    {
+      "slide": 2,
+      "theme": "dark",
+      "chipIdx": 1,
+      "fps": 57.3,
+      "hoverCursor": "auto",
+      "sampleCount": 210,
+      "hoveredFrameCount": 108,
+      "scaleW": 1.138,
+      "scaleH": 1.273,
+      "scaleSqrtArea": 1.215,
+      "maxRotDeltaDeg": 1.65,
+      "scaleInDurMs": 67,
+      "scaleOutDurMs": 67,
+      "colorInDurMs": 0,
+      "colorInEasing": "springCrit",
+      "colorInCurve": [
+        {
+          "tMs": 600,
+          "rgb": [
+            243,
+            183,
+            139
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 22,
+          "angleDeg": 3.46
+        },
+        {
+          "tMs": 617,
+          "rgb": [
+            239,
+            239,
+            236
+          ],
+          "orangeRatio": 0,
+          "w": 30,
+          "h": 18,
+          "angleDeg": 2.19
+        },
+        {
+          "tMs": 633,
+          "rgb": [
+            239,
+            239,
+            236
+          ],
+          "orangeRatio": 0,
+          "w": 30,
+          "h": 18,
+          "angleDeg": 0.48
+        },
+        {
+          "tMs": 650,
+          "rgb": [
+            246,
+            157,
+            92
+          ],
+          "orangeRatio": 1,
+          "w": 62,
+          "h": 26,
+          "angleDeg": 4.72
+        },
+        {
+          "tMs": 667,
+          "rgb": [
+            246,
+            155,
+            90
+          ],
+          "orangeRatio": 1,
+          "w": 62,
+          "h": 26,
+          "angleDeg": 4.72
+        },
+        {
+          "tMs": 683,
+          "rgb": [
+            247,
+            143,
+            69
+          ],
+          "orangeRatio": 1,
+          "w": 64,
+          "h": 26,
+          "angleDeg": 4.42
+        },
+        {
+          "tMs": 700,
+          "rgb": [
+            247,
+            142,
+            67
+          ],
+          "orangeRatio": 1,
+          "w": 64,
+          "h": 26,
+          "angleDeg": 4.45
+        },
+        {
+          "tMs": 717,
+          "rgb": [
+            248,
+            135,
+            55
+          ],
+          "orangeRatio": 1,
+          "w": 66,
+          "h": 26,
+          "angleDeg": 3.78
+        },
+        {
+          "tMs": 733,
+          "rgb": [
+            247,
+            131,
+            49
+          ],
+          "orangeRatio": 1,
+          "w": 66,
+          "h": 28,
+          "angleDeg": 3.9
+        },
+        {
+          "tMs": 750,
+          "rgb": [
+            247,
+            131,
+            48
+          ],
+          "orangeRatio": 1,
+          "w": 66,
+          "h": 28,
+          "angleDeg": 3.79
+        }
+      ],
+      "colorOutDurMs": 67,
+      "colorOutEasing": "springCrit",
+      "colorOutCurve": [
+        {
+          "tMs": 2483,
+          "rgb": [
+            246,
+            148,
+            78
+          ],
+          "orangeRatio": 1,
+          "w": 62,
+          "h": 26,
+          "angleDeg": 2.48
+        },
+        {
+          "tMs": 2500,
+          "rgb": [
+            245,
+            150,
+            82
+          ],
+          "orangeRatio": 1,
+          "w": 62,
+          "h": 26,
+          "angleDeg": 2.62
+        },
+        {
+          "tMs": 2567,
+          "rgb": [
+            243,
+            183,
+            139
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 20,
+          "angleDeg": 2.4
+        },
+        {
+          "tMs": 2600,
+          "rgb": [
+            242,
+            199,
+            166
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 22,
+          "angleDeg": 3.4
+        },
+        {
+          "tMs": 2617,
+          "rgb": [
+            242,
+            200,
+            168
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 22,
+          "angleDeg": 3.26
+        },
+        {
+          "tMs": 2650,
+          "rgb": [
+            241,
+            211,
+            187
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 22,
+          "angleDeg": 3.65
+        },
+        {
+          "tMs": 2667,
+          "rgb": [
+            241,
+            212,
+            189
+          ],
+          "orangeRatio": 0,
+          "w": 58,
+          "h": 22,
+          "angleDeg": 3.7
+        }
+      ],
+      "restCols": {
+        "bodyHex": "#EFEFEC",
+        "textHex": "#797978"
+      },
+      "hovCols": {
+        "bodyHex": "#F69D5C",
+        "textHex": "#7C5133"
+      }
+    },
+    {
+      "slide": 2,
+      "theme": "dark",
+      "chipIdx": 2,
+      "fps": 57.3,
+      "hoverCursor": "auto",
+      "sampleCount": 211,
+      "hoveredFrameCount": 114,
+      "scaleW": 1.192,
+      "scaleH": 1.556,
+      "scaleSqrtArea": 1.233,
+      "maxRotDeltaDeg": 7.58,
+      "scaleInDurMs": 150,
+      "scaleOutDurMs": null,
+      "colorInDurMs": 0,
+      "colorInEasing": "backOut",
+      "colorInCurve": [
+        {
+          "tMs": 650,
+          "rgb": [
+            242,
+            242,
+            239
+          ],
+          "orangeRatio": 0,
+          "w": 46,
+          "h": 26,
+          "angleDeg": -7.61
+        },
+        {
+          "tMs": 667,
+          "rgb": [
+            242,
+            242,
+            239
+          ],
+          "orangeRatio": 0,
+          "w": 46,
+          "h": 26,
+          "angleDeg": -7.47
+        },
+        {
+          "tMs": 683,
+          "rgb": [
+            248,
+            156,
+            90
+          ],
+          "orangeRatio": 1,
+          "w": 56,
+          "h": 24,
+          "angleDeg": 5.76
+        },
+        {
+          "tMs": 700,
+          "rgb": [
+            248,
+            155,
+            88
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 24,
+          "angleDeg": 5.58
+        },
+        {
+          "tMs": 717,
+          "rgb": [
+            249,
+            143,
+            68
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 24,
+          "angleDeg": 4.66
+        },
+        {
+          "tMs": 733,
+          "rgb": [
+            248,
+            142,
+            67
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 24,
+          "angleDeg": 4.56
+        },
+        {
+          "tMs": 750,
+          "rgb": [
+            250,
+            135,
+            53
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.41
+        },
+        {
+          "tMs": 767,
+          "rgb": [
+            250,
+            134,
+            52
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.43
+        },
+        {
+          "tMs": 783,
+          "rgb": [
+            251,
+            129,
+            42
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.66
+        }
+      ],
+      "colorOutDurMs": 17,
+      "colorOutEasing": "springCrit",
+      "colorOutCurve": [
+        {
+          "tMs": 2616,
+          "rgb": [
+            249,
+            150,
+            78
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.76
+        },
+        {
+          "tMs": 2633,
+          "rgb": [
+            248,
+            151,
+            81
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.62
+        },
+        {
+          "tMs": 2650,
+          "rgb": [
+            248,
+            154,
+            85
+          ],
+          "orangeRatio": 1,
+          "w": 58,
+          "h": 26,
+          "angleDeg": 5.58
+        },
+        {
+          "tMs": 2667,
+          "rgb": [
+            241,
+            241,
+            238
+          ],
+          "orangeRatio": 0,
+          "w": 44,
+          "h": 24,
+          "angleDeg": 3.6
+        },
+        {
+          "tMs": 2683,
+          "rgb": [
+            245,
+            195,
+            158
+          ],
+          "orangeRatio": 0,
+          "w": 54,
+          "h": 22,
+          "angleDeg": 5.14
+        },
+        {
+          "tMs": 2700,
+          "rgb": [
+            245,
+            197,
+            160
+          ],
+          "orangeRatio": 0,
+          "w": 54,
+          "h": 22,
+          "angleDeg": 5.42
+        },
+        {
+          "tMs": 2717,
+          "rgb": [
+            244,
+            209,
+            181
+          ],
+          "orangeRatio": 0,
+          "w": 54,
+          "h": 22,
+          "angleDeg": 4.9
+        },
+        {
+          "tMs": 2733,
+          "rgb": [
+            244,
+            210,
+            184
+          ],
+          "orangeRatio": 0,
+          "w": 54,
+          "h": 22,
+          "angleDeg": 4.94
+        },
+        {
+          "tMs": 2750,
+          "rgb": [
+            243,
+            218,
+            197
+          ],
+          "orangeRatio": 0,
+          "w": 54,
+          "h": 22,
+          "angleDeg": 4.57
+        }
+      ],
+      "restCols": {
+        "bodyHex": "#EFEFEC",
+        "textHex": "#7D7D7B"
+      },
+      "hovCols": {
+        "bodyHex": "#F89C5A",
+        "textHex": "#7E5132"
+      }
+    },
+    {
+      "emptySpace": true,
+      "cursor": "auto"
+    }
+  ],
+  "s5": [
+    {
+      "name": "chip-slow",
+      "target": "chip",
+      "dx": 200,
+      "dy": -40,
+      "fps": 58.8,
+      "targetMove": {
+        "samples": 92,
+        "maxDispPx": 87.1,
+        "dxEnd": -3.3,
+        "dyEnd": -19.3
+      }
+    },
+    {
+      "name": "chip-med",
+      "target": "chip",
+      "dx": 220,
+      "dy": -50,
+      "fps": 59,
+      "targetMove": {
+        "samples": 75,
+        "maxDispPx": 64.3,
+        "dxEnd": -5.3,
+        "dyEnd": 17.1
+      }
+    },
+    {
+      "name": "chip-fast",
+      "target": "chip",
+      "dx": 240,
+      "dy": -40,
+      "fps": 59.5,
+      "targetMove": {
+        "samples": 61,
+        "maxDispPx": 54.5,
+        "dxEnd": -37.4,
+        "dyEnd": 20.5
+      }
+    },
+    {
+      "name": "letters-med",
+      "target": "letters",
+      "dx": 220,
+      "dy": -20,
+      "fps": 59.5,
+      "targetMove": null
+    }
+  ],
+  "s6": {
+    "entranceFps": 49.7,
+    "detectedCount": 0,
+    "popupUrlOnClick": null
+  },
+  "s7": {
+    "idleSlide1": {
+      "count": 211,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 17,
+      "max": 17.1,
+      "bins": {
+        "<10ms": 1,
+        "10-15ms": 0,
+        "15-18ms": 210,
+        "18-22ms": 0,
+        "22-33ms": 0,
+        "33-50ms": 0,
+        ">50ms": 0
+      }
+    },
+    "transitions": [
+      {
+        "name": "0to1",
+        "count": 109,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 17.1,
+        "bins": {
+          "<10ms": 0,
+          "10-15ms": 1,
+          "15-18ms": 108,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 0,
+          ">50ms": 0
+        }
+      },
+      {
+        "name": "1to2",
+        "count": 108,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.9,
+        "max": 33.3,
+        "bins": {
+          "<10ms": 0,
+          "10-15ms": 1,
+          "15-18ms": 106,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 1,
+          ">50ms": 0
+        }
+      },
+      {
+        "name": "2to3",
+        "count": 109,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.9,
+        "bins": {
+          "<10ms": 1,
+          "10-15ms": 0,
+          "15-18ms": 108,
+          "18-22ms": 0,
+          "22-33ms": 0,
+          "33-50ms": 0,
+          ">50ms": 0
+        }
+      }
+    ]
+  },
+  "s8": {
+    "lightSlide1": {
+      "bgHex": "#F3F3F0",
+      "chips": [
+        {
+          "bodyHex": "#101011",
+          "textHex": "#A4A4A2"
+        },
+        {
+          "bodyHex": "#0E0E0F",
+          "textHex": "#CBCBC9"
+        },
+        {
+          "bodyHex": "#0E0E0F",
+          "textHex": "#888887"
+        }
+      ]
+    },
+    "darkSlide2": {
+      "bgHex": "#0C0C0D",
+      "chips": [
+        {
+          "bodyHex": "#F0F0ED",
+          "textHex": "#707070"
+        },
+        {
+          "bodyHex": "#EFEFEC",
+          "textHex": "#717171"
+        },
+        {
+          "bodyHex": "#F3F3F0",
+          "textHex": "#0C0C0D"
+        },
+        {
+          "bodyHex": "#E8E8E5",
+          "textHex": "#9A9A99"
+        },
+        {
+          "bodyHex": "#F1F1EE",
+          "textHex": "#EAEAE8"
+        }
+      ]
+    },
+    "hoveredSamples": [
+      {
+        "slide": 1,
+        "theme": "light",
+        "bodyHex": "#BF5A12",
+        "textHex": "#805130"
+      },
+      {
+        "slide": 1,
+        "theme": "light",
+        "bodyHex": "#FF7817",
+        "textHex": "#FF7412"
+      },
+      {
+        "slide": 2,
+        "theme": "dark",
+        "bodyHex": "#F69D5C",
+        "textHex": "#7C5133"
+      },
+      {
+        "slide": 2,
+        "theme": "dark",
+        "bodyHex": "#F89C5A",
+        "textHex": "#7E5132"
+      }
+    ]
+  },
+  "contactSheets": [
+    "sheet-s1-0to1.png",
+    "sheet-s1-1to2.png",
+    "sheet-s2-idle.png",
+    "sheet-s3-sweep600.png",
+    "sheet-s4-light.png",
+    "sheet-s4-dark.png",
+    "sheet-s5-chip-med.png",
+    "sheet-s5-letters-med.png",
+    "sheet-s6-social.png"
+  ]
+}
