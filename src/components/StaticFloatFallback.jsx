@@ -179,26 +179,39 @@ export default function StaticFloatFallback() {
         >
           {SOCIAL_ITEMS.map((sp) => {
             const href = PROFILE.links[sp.key];
-            if (!href) return null;
             const Icon = sp.Icon;
+            const inner = (
+              <>
+                <span
+                  className="flex h-12 w-12 items-center justify-center rounded-full border bg-[#161822] text-white sm:h-14 sm:w-14"
+                  style={{ borderColor: sp.color }}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="rounded-full border border-white/15 bg-[#0D0E14] px-2.5 py-0.5 text-[11px] font-medium text-[#F2F4F8]">
+                  {sp.label}
+                </span>
+              </>
+            );
             return (
               <li key={sp.id}>
-                <a
-                  href={href}
-                  target={sp.external ? '_blank' : undefined}
-                  rel={sp.external ? 'noopener noreferrer' : undefined}
-                  className="flex flex-col items-center gap-1.5 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <span
-                    className="flex h-12 w-12 items-center justify-center rounded-full border bg-[#161822] text-white sm:h-14 sm:w-14"
-                    style={{ borderColor: sp.color }}
+                {href ? (
+                  <a
+                    href={href}
+                    target={sp.external ? '_blank' : undefined}
+                    rel={sp.external ? 'noopener noreferrer' : undefined}
+                    className="flex flex-col items-center gap-1.5 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    {inner}
+                  </a>
+                ) : (
+                  <span
+                    className="flex flex-col items-center gap-1.5 rounded-xl p-1 opacity-85"
+                    aria-label={sp.label}
+                  >
+                    {inner}
                   </span>
-                  <span className="rounded-full border border-white/15 bg-[#0D0E14] px-2.5 py-0.5 text-[11px] font-medium text-[#F2F4F8]">
-                    {sp.label}
-                  </span>
-                </a>
+                )}
               </li>
             );
           })}

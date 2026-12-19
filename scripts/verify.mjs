@@ -1,5 +1,6 @@
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { chromium } from 'playwright';
@@ -1553,6 +1554,175 @@ async function main() {
       }
       addResult('1280x720', 'Graphics selector toggles dpr & shadows + A11yList links', notes.length === 0, notes.join(' | ') || 'clean');
       await ctx.close();
+    }
+
+    // 5. Injected error inside FloatPhysics keeps 3D Canvas rendering with static interactive fallback
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const page = await ctx.newPage();
+      const notes = [];
+      const badErrs = [];
+      page.on('pageerror', (e) => {
+        if (!/Injected physics test error/i.test(e.message)) badErrs.push(`[pageerror] ${e.message}`);
+      });
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          const txt = msg.text();
+          if (/Injected physics test error|Error occurred in the <FloatPhysics>|The above error occurred in/i.test(txt)) return;
+          badErrs.push(`[console.error] ${txt}`);
+        }
+      });
+      try {
+        await page.goto(`${BASE_URL}/?test=1&quality=low#stack`, { waitUntil: 'domcontentloaded' });
+        await waitForReady(page, 30000);
+        await waitForSettled(page, 2);
+        await page.evaluate(() => window.__app.injectPhysicsError(true));
+        await sleep(300);
+
+        const fb = page.locator('[data-testid="static-float-fallback"]');
+        const fbVis = await fb.isVisible().catch(() => false);
+        const hasCanvas = await page.evaluate(() => Boolean(document.querySelector('canvas')));
+        const hasTopbar = await page.locator('[data-testid="topbar"]').isVisible().catch(() => false);
+        const stackText = await fb.innerText().catch(() => '');
+        const shotStack = await page.screenshot({ path: path.join(VERIFY_DIR, '1280x720-physics-fallback.png') });
+        const { stdev } = computePngVariance(shotStack);
+
+        if (!fbVis) notes.push('static-float-fallback not visible on #stack');
+        if (!hasCanvas || stdev <= 2.0) notes.push(`3D canvas missing/blank (has=${hasCanvas}, stdev=${stdev})`);
+        if (!hasTopbar) notes.push('topbar missing (FallbackSite shown?)');
+        if (!stackText.includes('AI-assisted workflows') || !stackText.includes('Google Antigravity')) {
+          notes.push('static fallback missing required stack chips');
+        }
+
+        await page.locator('[data-testid="timeline"] button[data-stop]').nth(4).click();
+        await waitForSettled(page, 4);
+        await sleep(220);
+        const certDownloads = await fb.locator('a[download]').count();
+        if (certDownloads < 3) notes.push(`static cert download links=${certDownloads} (<3)`);
+
+        await page.locator('[data-testid="timeline"] button[data-stop]').nth(5).click();
+        await waitForSettled(page, 5);
+        await sleep(220);
+        const contactLinks = await fb.locator('a[href]').count();
+        const contactItems = await fb.locator('li').count();
+        if (contactLinks < 10) notes.push(`static contact links=${contactLinks} (<10)`);
+        if (contactItems < 11) notes.push(`static contact items=${contactItems} (<11)`);
+      } catch (e) {
+        notes.push(e.message);
+      }
+      if (badErrs.length) notes.push(...badErrs);
+      addResult('1280x720', 'Physics error boundary keeps 3D world & static fallback', notes.length === 0, notes.join(' | ') || 'clean');
+      await ctx.close();
+    }
+
+    // 6. Dev-mode smoke check (fresh node_modules/.vite, free port, /, #stack, #certificates, #contact, HMR)
+    {
+      const getFreePort = () =>
+        new Promise((resolve, reject) => {
+          const srv = net.createServer();
+          srv.on('error', reject);
+          srv.listen(0, '127.0.0.1', () => {
+            const addr = srv.address();
+            const port = typeof addr === 'object' && addr ? addr.port : 0;
+            srv.close(() => resolve(port));
+          });
+        });
+
+      const viteCacheDir = path.resolve('node_modules/.vite');
+      fs.rmSync(viteCacheDir, { recursive: true, force: true });
+      const devPort = await getFreePort();
+      const devUrl = `http://127.0.0.1:${devPort}`;
+      const devProc = spawn(
+        process.execPath,
+        [path.resolve('node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(devPort), '--strictPort'],
+        { stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+      let viteLogs = '';
+      devProc.stdout?.on('data', (d) => { viteLogs += d.toString(); });
+      devProc.stderr?.on('data', (d) => { viteLogs += d.toString(); });
+
+      const seaHeaderPath = path.resolve('src/components/SeaHeader.jsx');
+      const seaHeaderOrig = fs.readFileSync(seaHeaderPath, 'utf8');
+      const notes = [];
+      let ctx = null;
+
+      try {
+        await waitForServer(devUrl, 25000);
+        ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+        const page = await ctx.newPage();
+        const consoleErrs = [];
+        const pageErrs = [];
+        page.on('console', (msg) => {
+          const txt = msg.text();
+          if (/Download the React DevTools|SwiftShader|GL Driver Message/i.test(txt)) return;
+          if (msg.type() === 'error') consoleErrs.push(`[console.error] ${txt.slice(0, 200)}`);
+          if (/optimized dependencies changed/i.test(txt)) consoleErrs.push(`[reload] ${txt.slice(0, 200)}`);
+        });
+        page.on('pageerror', (err) => {
+          pageErrs.push(`[pageerror] ${err.message}`);
+        });
+
+        const routes = [
+          { hash: '', label: 'home', minItems: 0 },
+          { hash: '#stack', label: 'stack', minItems: 12 },
+          { hash: '#certificates', label: 'certificates', minItems: 4 },
+          { hash: '#contact', label: 'contact', minItems: 11 },
+        ];
+        for (const rt of routes) {
+          await page.goto('about:blank');
+          await page.goto(`${devUrl}/?test=1${rt.hash}`, { waitUntil: 'domcontentloaded' });
+          await waitForReady(page, 30000);
+          if (rt.minItems > 0) {
+            await page.waitForFunction(
+              (min) => (window.__app?.state()?.items?.length || 0) >= min,
+              rt.minItems,
+              { timeout: 15000 }
+            ).catch(() => {});
+          }
+          await sleep(600);
+          const st = await page.evaluate(() => ({
+            canvas: Boolean(document.querySelector('canvas')),
+            topbar: Boolean(document.querySelector('[data-testid="topbar"]')),
+            banner: document.querySelector('[data-testid="physics-dev-banner"]')?.textContent || null,
+            items: window.__app?.state()?.items?.length || 0,
+          }));
+          if (!st.canvas || !st.topbar) notes.push(`${rt.label}: missing canvas/topbar (FallbackSite?)`);
+          if (st.banner) notes.push(`${rt.label}: unexpected physics banner (${st.banner})`);
+          if (rt.minItems > 0 && st.items < rt.minItems) notes.push(`${rt.label}: items=${st.items}<${rt.minItems}`);
+          const png = await page.screenshot(
+            rt.label === 'contact' ? { path: path.join(VERIFY_DIR, '1280x720-dev-smoke-contact.png') } : undefined
+          );
+          const { stdev } = computePngVariance(png);
+          if (stdev <= 2.0) notes.push(`${rt.label}: blank canvas (stdev=${stdev})`);
+        }
+
+        // HMR check: touch SeaHeader.jsx comment, verify canvas & items remain live
+        fs.writeFileSync(seaHeaderPath, `${seaHeaderOrig}\n// hmr-smoke-check\n`, 'utf8');
+        await sleep(2500);
+        const afterHmr = await page.evaluate(() => ({
+          canvas: Boolean(document.querySelector('canvas')),
+          topbar: Boolean(document.querySelector('[data-testid="topbar"]')),
+          banner: document.querySelector('[data-testid="physics-dev-banner"]')?.textContent || null,
+          items: window.__app?.state()?.items?.length || 0,
+        }));
+        const hmrPng = await page.screenshot();
+        const hmrVar = computePngVariance(hmrPng);
+        if (!afterHmr.canvas || !afterHmr.topbar || afterHmr.banner || hmrVar.stdev <= 2.0) {
+          notes.push(`hmr failed: ${JSON.stringify({ ...afterHmr, stdev: hmrVar.stdev })}`);
+        }
+        if (/optimized dependencies changed/i.test(viteLogs)) {
+          notes.push('vite logged "optimized dependencies changed"');
+        }
+        if (consoleErrs.length) notes.push(...consoleErrs);
+        if (pageErrs.length) notes.push(...pageErrs);
+      } catch (e) {
+        notes.push(e.message);
+      } finally {
+        fs.writeFileSync(seaHeaderPath, seaHeaderOrig, 'utf8');
+        if (ctx) await ctx.close().catch(() => {});
+        killProcessTree(devProc);
+      }
+      addResult('1280x720', 'Dev-mode smoke (fresh .vite, /, #stack, #certs, #contact, HMR)', notes.length === 0, notes.join(' | ') || 'clean');
     }
   } finally {
     await browser.close();
