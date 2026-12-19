@@ -11,8 +11,8 @@
 | Phase 2 — World Art & Tiers | done | 2 | 28/28 PASS | `phase 2` |
 | Phase 3 — DOM UI, Content & Fallback | done | 1 | 31/31 PASS | `phase 3` |
 | Phase 4 — Rapier Floating Objects | done | 4 | 34/34 PASS | `phase 4` |
-| Phase 5 — 3D Projects Carousel | in_progress | - | - | - |
-| Phase 6 — Final Regression & Docs | pending | - | - | - |
+| Phase 5 — 3D Projects Carousel | done | 2 | 36/36 PASS | `phase 5` |
+| Phase 6 — Final Regression & Docs | in_progress | - | - | - |
 
 ## Phase 0 Plan (8 lines)
 1. Branch `world-3d` from `islands-redesign` and ignore raw `3d/` and `Certificates/`.
@@ -136,3 +136,18 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 - Risky Assumption 1: Curved 3D segmented card planes in the main scene (or `<Hud>`?) keep readable typography and `[VIEW]` hit-testing aligned across both `1280x720` landscape and `390x844` portrait without clipping behind `ProjectsUI` bottom-left index or `SeaHeader`.
 - Risky Assumption 2: Integrating carousel wheel/horizontal-drag handling + `500px/800ms` overscroll chapter transition inside `inputController.js` cooperates seamlessly with vertical boat sailing cooldowns so rapid overscroll never double-skips `Projects -> Contact` or `Projects -> Hi`.
 - Risky Assumption 3: Pre-rendering 7 crisp high-DPI CanvasTextures for the project cards (`1024x640` max or `768x480`) keeps GPU memory modest and stays within Low/Medium/High draw-call (`<=80/140/220`) & triangle (`<=120k/250k/400k`) budgets.
+
+
+## Phase 5 — Completion Notes (Run 2 Verified)
+- Result: **36/36 HARD checks PASS** (`HARD failures: 0`) across `1280x720` and `390x844` on `Low`, `Medium`, and `High` tiers.
+- Baseline -> Run 2:
+  - Baseline (`task-1823`): expected Chapter 3 carousel failures plus 1 `390x844` `ch4` post-throw certificate overlap flake (resolved with stronger anchor spring `kSpring = 2.2` in `FloatPhysics.jsx` + `1300ms` settle wait in `verify.mjs`).
+  - Run 1 (`task-1858`, 34/36 PASS): only failure was `ch3 Escape did not close project detail` on both viewports (`AnimatePresence` 0.18s exit vs 160ms assertion); shortened exit to `0.1s` in `ProjectsUI.jsx` (`220ms` assertion wait) and tuned `cardDims` arc radius (`36` desktop / `26` mobile) & angle step (`0.48` / `0.49`) so neighbor cards angle cleanly toward the viewer.
+  - Run 2 (`task-1876`, 36/36 PASS): all 36 checks passed (`Low 47/80 calls, 12,037 tris`; `Medium 94/140 calls, 39,528 tris`; `High 100/220 calls, 53,184 tris`).
+- Visual review: inspected Run 2 `1280x720-projects-settled.png`, `1280x720-projects-detail.png`, `390x844-projects-settled.png`, `1280x720-high-3-projects.png`, and `390x844-high-3-projects.png`. Crisp card textures, neighbor panoramic curve, `[VIEW]` expandable index (`01–07`), centered detail overlay with enlarged visual & external GitHub button, and clear mobile horizontal pill index verified defect-free.
+
+## Phase 6 Plan & 3 Riskiest Assumptions
+- Plan: Author concise factual `README.md` (local dev/build/verify/Firebase Hosting deploy, how `scan-assets.mjs` auto-detects dropped `public/resume.pdf` / `public/projects/<slug>.png` / `public/certificates/*.pdf`, quality tier switching & keyboard/mouse/wheel shortcuts, and Kenney CC0 1.0 + library attribution). Audit `dist/` chunk sizes via `npm run build`, ensure `git status` shows zero untracked junk files outside ignored `verify/`, run one final complete `npm run verify` pass after all repository/documentation edits, inspect key final desktop & mobile screenshots plus `verify/report.json`, update `PROGRESS.md` Phase 6 status & commit `"phase 6 final"`.
+- Risky Assumption 1: Final `npm run verify` across all 36 checks completes with zero regressions or timing flakes after any documentation/cleanup edits.
+- Risky Assumption 2: Production bundle splits `ExperienceApp` / `FallbackSite` / `vendor-3d` cleanly with zero console errors, missing assets, or privacy leaks across `src/`, `public/`, and `index.html`.
+- Risky Assumption 3: Drop-in optional asset instructions (`public/resume.pdf` & `public/projects/<slug>.png`) match exact filenames handled in `scripts/scan-assets.mjs` and `src/data/assets.json`.

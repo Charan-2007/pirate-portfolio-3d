@@ -8,6 +8,7 @@ import FloatPhysics from './FloatPhysics';
 import Islands from './Islands';
 import Lighting from './Lighting';
 import { ModelCacheProvider } from './ModelCache';
+import ProjectsCarousel from './ProjectsCarousel';
 import SkyDome from './SkyDome';
 import WaterPlane from './WaterPlane';
 
@@ -79,6 +80,7 @@ export default function Experience() {
       <Suspense fallback={null}>
         <ModelCacheProvider>
           <Islands />
+          <ProjectsCarousel />
           <BoatRig />
           <CameraRig />
           <MainWorldRenderer />

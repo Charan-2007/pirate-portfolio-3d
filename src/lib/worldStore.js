@@ -86,7 +86,7 @@ export const worldMotion = {
   items: [],
   playArea: null,
   activeDragId: null,
-  carousel: { index: 0, offset: 0 },
+  carousel: { index: 0, offset: 0, hoveredProjectId: null },
   islands: [],
   stopPos: { x: 0, y: 0, z: 0 },
   reducedMotion: false,
@@ -161,6 +161,7 @@ export const useWorldStore = create((set, get) => ({
   setCarouselIndex: (idx) => {
     const clamped = Math.max(0, Math.min(6, idx));
     worldMotion.carousel.index = clamped;
+    worldMotion.carousel.offset = clamped;
     set({ carouselIndex: clamped });
   },
 
@@ -176,19 +177,25 @@ export const useWorldStore = create((set, get) => ({
 
     clearFailsafe();
 
-    if (state.reducedMotion) {
-      if (reducedFadeTimer !== null) clearTimeout(reducedFadeTimer);
-      worldMotion.moving = false;
-      set({
-        target: index,
-        chapter: index,
-        locked: false,
-        moving: false,
-        tripId: state.tripId + 1,
-        transitionFade: true,
-        aiPopoverOpen: false,
-        selectedProjectId: null,
-      });
+      if (state.reducedMotion) {
+        if (reducedFadeTimer !== null) clearTimeout(reducedFadeTimer);
+        worldMotion.moving = false;
+        if (index === 3) {
+          worldMotion.carousel.index = 0;
+          worldMotion.carousel.offset = 0;
+          worldMotion.carousel.hoveredProjectId = null;
+        }
+        set({
+          target: index,
+          chapter: index,
+          locked: false,
+          moving: false,
+          tripId: state.tripId + 1,
+          transitionFade: true,
+          aiPopoverOpen: false,
+          selectedProjectId: null,
+          ...(index === 3 ? { carouselIndex: 0 } : {}),
+        });
       const ch = CHAPTER_META[index];
       if (ch && typeof window !== 'undefined') {
         const nextHash = `#${ch.id}`;
@@ -204,6 +211,11 @@ export const useWorldStore = create((set, get) => ({
     }
 
     worldMotion.moving = true;
+    if (index === 3) {
+      worldMotion.carousel.index = 0;
+      worldMotion.carousel.offset = 0;
+      worldMotion.carousel.hoveredProjectId = null;
+    }
     set({
       target: index,
       locked: true,
@@ -211,6 +223,7 @@ export const useWorldStore = create((set, get) => ({
       tripId: state.tripId + 1,
       aiPopoverOpen: false,
       selectedProjectId: null,
+      ...(index === 3 ? { carouselIndex: 0 } : {}),
     });
     failsafeTimer = setTimeout(() => {
       failsafeTimer = null;

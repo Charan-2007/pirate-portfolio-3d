@@ -5,6 +5,11 @@ export function attachInputController(stageEl) {
   let wheelAcc = 0;
   let wheelCooldownUntil = 0;
   let lastWheelEventAt = 0;
+  let carouselWheelAcc = 0;
+  let carouselCooldownUntil = 0;
+  let overscrollAcc = 0;
+  let overscrollStart = 0;
+  let overscrollDir = 0;
 
   let touchStartX = 0;
   let touchStartY = 0;
@@ -22,12 +27,64 @@ export function attachInputController(stageEl) {
     if (isIgnoredTarget(event.target)) return;
 
     event.preventDefault();
-    if (store.locked) return;
+    if (store.locked || store.selectedProjectId || store.aiPopoverOpen) return;
 
     const now = performance.now();
     if (now < wheelCooldownUntil) return;
 
-    // Projects carousel overscroll hook arrives in Phase 5; regular chapter step here
+    // Chapter 3 (Projects): scrub 01-07 carousel, require 500px or 800ms overscroll to sail out
+    if (store.chapter === 3 && store.target === 3) {
+      const rawDelta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      if (Math.abs(rawDelta) < 1) return;
+
+      const dir = rawDelta > 0 ? 1 : -1;
+      const curIdx = store.carouselIndex ?? 0;
+
+      if ((dir > 0 && curIdx < 6) || (dir < 0 && curIdx > 0)) {
+        overscrollAcc = 0;
+        overscrollStart = 0;
+        overscrollDir = 0;
+        if (now - lastWheelEventAt > 240) carouselWheelAcc = 0;
+        lastWheelEventAt = now;
+        carouselWheelAcc += rawDelta;
+
+        if (now >= carouselCooldownUntil && Math.abs(carouselWheelAcc) >= 40) {
+          carouselWheelAcc = 0;
+          carouselCooldownUntil = now + 110;
+          store.setCarouselIndex(curIdx + dir);
+        }
+        return;
+      }
+
+      // Boundary overscroll toward adjacent chapter
+      if (overscrollDir !== dir || now - lastWheelEventAt > 750) {
+        overscrollAcc = 0;
+        overscrollStart = now;
+        overscrollDir = dir;
+      }
+      lastWheelEventAt = now;
+      overscrollAcc += Math.abs(rawDelta);
+
+      const sustained =
+        overscrollStart > 0 &&
+        now - overscrollStart >= 800 &&
+        overscrollAcc >= 160;
+      if (overscrollAcc >= 500 || sustained) {
+        overscrollAcc = 0;
+        overscrollStart = 0;
+        overscrollDir = 0;
+        wheelCooldownUntil = now + 650;
+        if (dir > 0) store.next();
+        else store.prev();
+      }
+      return;
+    }
+
+    overscrollAcc = 0;
+    overscrollStart = 0;
     if (now - lastWheelEventAt > 240) {
       wheelAcc = 0;
     }
@@ -49,18 +106,37 @@ export function attachInputController(stageEl) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
 
     const store = useWorldStore.getState();
+    if (store.selectedProjectId || store.aiPopoverOpen) return;
+
+    const onProjects = store.chapter === 3 && store.target === 3 && !store.locked;
 
     switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault();
+        if (onProjects) {
+          if (store.carouselIndex < 6) store.setCarouselIndex(store.carouselIndex + 1);
+          else store.next();
+        } else {
+          store.next();
+        }
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        if (onProjects) {
+          if (store.carouselIndex > 0) store.setCarouselIndex(store.carouselIndex - 1);
+          else store.prev();
+        } else {
+          store.prev();
+        }
+        break;
       case 'ArrowDown':
       case 'PageDown':
       case ' ':
-      case 'ArrowRight':
         event.preventDefault();
         store.next();
         break;
       case 'ArrowUp':
       case 'PageUp':
-      case 'ArrowLeft':
         event.preventDefault();
         store.prev();
         break;
@@ -113,12 +189,23 @@ export function attachInputController(stageEl) {
 
   const handleTouchMove = (event) => {
     if (worldMotion.activeDragId !== null || !touchTracking || event.touches.length !== 1) return;
-    const dy = touchStartY - event.touches[0].clientY;
-    const dx = Math.abs(touchStartX - event.touches[0].clientX);
-    if (Math.abs(dy) >= 60 && Math.abs(dy) > dx) {
+    const rawDy = touchStartY - event.touches[0].clientY;
+    const rawDx = touchStartX - event.touches[0].clientX;
+    const store = useWorldStore.getState();
+
+    if (store.chapter === 3 && store.target === 3 && !store.locked && Math.abs(rawDx) >= 48 && Math.abs(rawDx) > Math.abs(rawDy)) {
       touchTracking = false;
-      const store = useWorldStore.getState();
-      if (dy > 0) store.next();
+      const dir = rawDx > 0 ? 1 : -1;
+      if (dir > 0 && store.carouselIndex < 6) store.setCarouselIndex(store.carouselIndex + 1);
+      else if (dir < 0 && store.carouselIndex > 0) store.setCarouselIndex(store.carouselIndex - 1);
+      else if (dir > 0) store.next();
+      else store.prev();
+      return;
+    }
+
+    if (Math.abs(rawDy) >= 60 && Math.abs(rawDy) > Math.abs(rawDx)) {
+      touchTracking = false;
+      if (rawDy > 0) store.next();
       else store.prev();
     }
   };

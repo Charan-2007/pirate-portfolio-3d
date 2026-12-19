@@ -801,7 +801,7 @@ async function runPhysicsChecks(page, vp, ctx) {
     issues.push(...certThrow.issues);
     if (unexpectedDownload) issues.push('ch4 cert drag triggered download');
 
-    await sleep(600);
+    await sleep(1300);
     const certNow = await page.evaluate(() => window.__app.state().items.find((i) => i.id === 'nptel-daa'));
     if (certNow?.screen) {
       const [dl] = await Promise.all([
@@ -900,6 +900,167 @@ async function runPhysicsChecks(page, vp, ctx) {
       }
     } finally {
       await ctx.unroute(ghRoute).catch(() => {});
+    }
+  }
+
+  return issues;
+}
+
+async function runProjectsChecks(page, vp) {
+  const issues = [];
+
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
+  await waitForSettled(page, 3);
+  await sleep(450);
+  await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-projects-settled.png`) });
+
+  const ch3 = await page.evaluate(() => {
+    const pick = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    };
+    return {
+      state: window.__app.state(),
+      listCount: document.querySelectorAll('[data-testid="projects-list"] [data-project-row]').length,
+      ui: {
+        topbar: pick('[data-testid="topbar"]'),
+        seaHeader: pick('[data-testid="sea-header"]'),
+        timeline: pick('[data-testid="timeline"]'),
+        list: pick('[data-testid="projects-list"]'),
+      },
+    };
+  });
+
+  const projItems = (ch3.state.items || []).filter((i) => i.kind === 'project');
+  if (projItems.length !== 7) {
+    issues.push(`ch3 projects items=${projItems.length} (!=7)`);
+  }
+  if (ch3.listCount !== 7) {
+    issues.push(`ch3 list rows=${ch3.listCount} (!=7)`);
+  }
+  if ((ch3.state.carousel?.index ?? -1) !== 0) {
+    issues.push(`ch3 initial carousel index=${ch3.state.carousel?.index}`);
+  }
+
+  const activeCard = projItems.find((i) => i.active) || projItems[0];
+  if (activeCard?.screen) {
+    const r = rectFromScreen(activeCard);
+    if (r.left < 0 || r.right > vp.width || r.top < 0 || r.bottom > vp.height) {
+      issues.push(`ch3 active card out of viewport (${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)})`);
+    }
+    for (const [uiName, uiR] of Object.entries(ch3.ui)) {
+      if (!uiR) continue;
+      if (r.left < uiR.right && r.right > uiR.left && r.top < uiR.bottom && r.bottom > uiR.top) {
+        issues.push(`ch3 active card overlaps ${uiName}`);
+      }
+    }
+  } else {
+    issues.push('ch3 missing active project screen bounds');
+  }
+
+  // Hover row 2 on desktop -> moves carousel index to 2
+  const rows = page.locator('[data-testid="projects-list"] [data-project-row]');
+  if (ch3.listCount >= 7) {
+    if (!vp.mobile) {
+      await rows.nth(2).hover();
+      await sleep(260);
+      const idxHover = await page.evaluate(() => window.__app.state().carousel?.index);
+      if (idxHover !== 2) {
+        issues.push(`ch3 hover row 2 index=${idxHover} (!=2)`);
+      }
+    }
+
+    // Check Project 07 "In Progress" label in list or detail
+    await rows.nth(6).click();
+    await sleep(240);
+    const d07 = page.locator('[data-testid="project-detail"]');
+    const d07Text = (await d07.innerText().catch(() => '')) || '';
+    if (!d07Text.includes('In Progress')) {
+      issues.push('ch3 project 07 missing "In Progress" status');
+    }
+    await page.keyboard.press('Escape');
+    await sleep(160);
+
+    // Open project 03 ("Eco Plastic") detail & verify GitHub link
+    await rows.nth(2).click();
+    await sleep(240);
+    const detail = page.locator('[data-testid="project-detail"]');
+    const detailVis = await detail.isVisible().catch(() => false);
+    if (!detailVis) {
+      issues.push('ch3 click row 2 did not open detail');
+    } else {
+      const txt = await detail.innerText();
+      if (!txt.includes('Eco Plastic') || !txt.includes('MongoDB')) {
+        issues.push('ch3 detail missing Eco Plastic content');
+      }
+      const ghHref = await detail.locator('a[href*="github.com"]').getAttribute('href').catch(() => null);
+      if (!ghHref || !ghHref.includes('EcoPlastic')) {
+        issues.push(`ch3 detail github href=${ghHref}`);
+      }
+      if (!vp.mobile) {
+        await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-projects-detail.png`) });
+      }
+      await page.keyboard.press('Escape');
+      await sleep(220);
+      const stillVis = await detail.isVisible().catch(() => false);
+      if (stillVis) issues.push('ch3 Escape did not close project detail');
+    }
+
+    // Ensure carousel resets to index 0, test single wheel step inside carousel, then 500px overscroll back to ch 2
+    await rows.nth(0).hover().catch(() => {});
+    await page.locator('[data-testid="timeline"] button[data-stop]').nth(2).click();
+    await waitForSettled(page, 2);
+    await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
+    await waitForSettled(page, 3);
+    await sleep(240);
+
+    await page.mouse.move(Math.round(vp.width * 0.52), Math.round(vp.height * 0.36));
+    await page.mouse.wheel(0, 90);
+    await sleep(240);
+    const afterWheel = await page.evaluate(() => window.__app.state());
+    if (afterWheel.chapter !== 3 || (afterWheel.carousel?.index ?? 0) < 1) {
+      issues.push(`ch3 wheel advance failed ch=${afterWheel.chapter} idx=${afterWheel.carousel?.index}`);
+    }
+
+    // Return to card 0, verify mild wheel up does NOT exit immediately, then 500px+ exits to chapter 2
+    await page.mouse.wheel(0, -90);
+    await sleep(220);
+    await page.mouse.wheel(0, -140);
+    await sleep(180);
+    const stayCh = await page.evaluate(() => window.__app.state().target);
+    if (stayCh !== 3) {
+      issues.push(`ch3 mild overscroll jumped prematurely to ${stayCh}`);
+    }
+
+    for (let k = 0; k < 6; k += 1) {
+      await page.mouse.wheel(0, -120);
+      await sleep(30);
+    }
+    await waitForSettled(page, 2);
+    const backed = await page.evaluate(() => window.__app.state().chapter);
+    if (backed !== 2) {
+      issues.push(`ch3 500px backward overscroll ended at ch=${backed}`);
+    }
+
+    // Return to ch3, go to last project (index 6), overscroll forward >= 500px -> sails to ch 4
+    await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
+    await waitForSettled(page, 3);
+    for (let k = 0; k < 6; k += 1) {
+      await page.keyboard.press('ArrowRight');
+      await sleep(40);
+    }
+    await sleep(220);
+    await page.mouse.move(Math.round(vp.width * 0.52), Math.round(vp.height * 0.36));
+    for (let k = 0; k < 6; k += 1) {
+      await page.mouse.wheel(0, 120);
+      await sleep(30);
+    }
+    await waitForSettled(page, 4);
+    const fwd = await page.evaluate(() => window.__app.state().chapter);
+    if (fwd !== 4) {
+      issues.push(`ch3 500px forward overscroll ended at ch=${fwd}`);
     }
   }
 
@@ -1246,6 +1407,9 @@ async function main() {
 
         const physIssues = await runPhysicsChecks(page, vp, ctx);
         addResult(vp.name, 'Rapier Stack/Certificates/Contact physics, bounds, throw & click', physIssues.length === 0, physIssues.join(' | ') || 'clean');
+
+        const projIssues = await runProjectsChecks(page, vp);
+        addResult(vp.name, 'Projects 3D carousel, hover list, detail panel & 500px overscroll', projIssues.length === 0, projIssues.join(' | ') || 'clean');
 
         if (!vp.mobile) {
           await captureFilmstrip(page, 4, 3, '4to3');

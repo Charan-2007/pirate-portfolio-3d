@@ -525,7 +525,7 @@ function ActiveChapterBodies({ chapterIdx, items, playArea }) {
           const swayY = Math.cos(t * 1.45 + it.seed * 1.3) * 7;
           const dx = anc[0] + swayX - pos.x;
           const dy = anc[1] + swayY - pos.y;
-          const kSpring = chapterIdx === 2 ? 1.55 : chapterIdx === 4 ? 1.35 : 1.55;
+          const kSpring = chapterIdx === 2 ? 1.55 : chapterIdx === 4 ? 2.2 : 1.55;
           b.applyImpulse(
             { x: dx * kSpring * mass * dt, y: dy * kSpring * mass * dt, z: 0 },
             true

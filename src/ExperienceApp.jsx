@@ -7,6 +7,7 @@ import A11yList from './components/A11yList';
 import CertificatesPopover from './components/CertificatesPopover';
 import ChapterCard from './components/ChapterCard';
 import LoadingScreen from './components/LoadingScreen';
+import ProjectsUI from './components/ProjectsUI';
 import SeaHeader from './components/SeaHeader';
 import Timeline from './components/Timeline';
 import TopBar from './components/TopBar';
@@ -56,6 +57,7 @@ export default function ExperienceApp() {
         <TopBar />
         <SeaHeader />
         <ChapterCard />
+        <ProjectsUI />
         <CertificatesPopover />
         <Timeline />
         <A11yList />

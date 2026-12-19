@@ -140,7 +140,7 @@ export const PROFILE = {
       stack: ['React', 'GSAP', 'Framer Motion'],
       status: 'In Progress',
       summary:
-        'Camera-driven horizontal islands portfolio with Matter.js physics and motion design.',
+        '3D sailing-between-islands interactive portfolio with React Three Fiber, Rapier physics, and motion design.',
       github: null,
       live: null,
     },
