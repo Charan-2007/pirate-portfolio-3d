@@ -217,10 +217,10 @@ function buildLayouts(items, chapterIdx, playArea, vw, vh) {
   } else if (chapterIdx === 4) {
     // Certificates: 2x2 on narrow viewports (<980px), 4-across staggered on wide desktop
     if (vw < 980) {
-      const gapX = isMobile ? 14 : 28;
-      const gapY = isMobile ? 20 : 28;
-      const w = items[0]?.width || 166;
-      const h = items[0]?.height || 106;
+      const gapX = isMobile ? 20 : 28;
+      const gapY = isMobile ? 22 : 28;
+      const w = items[0]?.width || 156;
+      const h = items[0]?.height || 104;
       const coords = [
         [-0.5 * (w + gapX), -0.5 * (h + gapY)],
         [0.5 * (w + gapX), -0.5 * (h + gapY)],
@@ -525,7 +525,7 @@ function ActiveChapterBodies({ chapterIdx, items, playArea }) {
           const swayY = Math.cos(t * 1.45 + it.seed * 1.3) * 7;
           const dx = anc[0] + swayX - pos.x;
           const dy = anc[1] + swayY - pos.y;
-          const kSpring = chapterIdx === 2 ? 1.55 : chapterIdx === 4 ? 2.2 : 1.55;
+          const kSpring = chapterIdx === 2 ? 1.55 : chapterIdx === 4 ? 1.85 : 1.55;
           b.applyImpulse(
             { x: dx * kSpring * mass * dt, y: dy * kSpring * mass * dt, z: 0 },
             true
@@ -619,9 +619,9 @@ function ActiveChapterBodies({ chapterIdx, items, playArea }) {
             position={[anc[0], anc[1], 0]}
             enabledTranslations={[true, true, false]}
             enabledRotations={[false, false, !lockRot]}
-            linearDamping={0.85}
+            linearDamping={chapterIdx === 4 ? 1.55 : 0.85}
             angularDamping={3.6}
-            restitution={0.68}
+            restitution={chapterIdx === 4 ? 0.45 : 0.68}
             friction={0.08}
           >
             {it.shape === 'ball' ? (

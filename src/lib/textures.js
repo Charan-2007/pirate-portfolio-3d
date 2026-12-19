@@ -158,8 +158,8 @@ export function makeCertTexture({
   isMobile = false,
 }) {
   const dpr = 2;
-  const width = isMobile ? 166 : 224;
-  const height = isMobile ? 106 : 136;
+  const width = isMobile ? 156 : 224;
+  const height = isMobile ? 104 : 136;
 
   const canvas = document.createElement('canvas');
   canvas.width = width * dpr;
@@ -196,7 +196,7 @@ export function makeCertTexture({
     ctx.font = `500 ${isMobile ? 9 : 10}px ${FONT_MONO}`;
     ctx.fillStyle = '#9EA4B4';
     ctx.textBaseline = 'top';
-    ctx.fillText(`${issuer} · ${date}`.slice(0, isMobile ? 22 : 28), padX, isMobile ? 12 : 14);
+    ctx.fillText(`${issuer} · ${date}`.slice(0, isMobile ? 20 : 28), padX, isMobile ? 12 : 14);
 
     // Icon chip top-right
     const iconBox = isMobile ? 22 : 26;

@@ -12,7 +12,7 @@
 | Phase 3 — DOM UI, Content & Fallback | done | 1 | 31/31 PASS | `phase 3` |
 | Phase 4 — Rapier Floating Objects | done | 4 | 34/34 PASS | `phase 4` |
 | Phase 5 — 3D Projects Carousel | done | 2 | 36/36 PASS | `phase 5` |
-| Phase 6 — Final Regression & Docs | in_progress | - | - | - |
+| Phase 6 — Final Regression & Docs | done | 3 | 36/36 PASS | `phase 6 final` |
 
 ## Phase 0 Plan (8 lines)
 1. Branch `world-3d` from `islands-redesign` and ignore raw `3d/` and `Certificates/`.
@@ -151,3 +151,11 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 - Risky Assumption 1: Final `npm run verify` across all 36 checks completes with zero regressions or timing flakes after any documentation/cleanup edits.
 - Risky Assumption 2: Production bundle splits `ExperienceApp` / `FallbackSite` / `vendor-3d` cleanly with zero console errors, missing assets, or privacy leaks across `src/`, `public/`, and `index.html`.
 - Risky Assumption 3: Drop-in optional asset instructions (`public/resume.pdf` & `public/projects/<slug>.png`) match exact filenames handled in `scripts/scan-assets.mjs` and `src/data/assets.json`.
+
+## Phase 6 — Completion Notes (Run 2 & Final Regression Verified)
+- Result: **36/36 HARD checks PASS** (`HARD failures: 0`) across `1280x720` and `390x844` on `Low`, `Medium`, and `High` tiers, plus `?webgl=off` fallback and runtime Graphics switcher.
+- Run 1 (`task-1926`, 35/36 PASS) caught a `390x844` post-throw certificate click race on Chapter 4 (`ch4 download filename=abhinava-hackathon.pdf`) caused by an underdamped spring + tight horizontal spacing after slamming cards together during `throwItemAndMeasure`. Fixed cleanly at the root by sizing mobile cert cards to `156x104` (`src/lib/textures.js`) with `20px` gap, `linearDamping={1.55}`, `restitution={0.45}`, and `kSpring = 1.85` on Chapter 4 (`src/components/scene/FloatPhysics.jsx`) — preserving `>= 140px` throw glide while settling calmly without multi-second crossing collisions.
+- Production bundle (`npm run build`): `dist/index.html` `0.67 kB`, `dist/assets/index-*.css` `21.60 kB`, `dist/assets/FallbackSite-*.js` `10.03 kB`, `dist/assets/index-*.js` `136.70 kB`, `dist/assets/ExperienceApp-*.js` `364.16 kB`, `dist/assets/vendor-3d-*.js` `2,969.88 kB` (gzip `1,010.65 kB`; `?webgl=off` never loads `vendor-3d`).
+- Peak tier budgets (`verify/report.json`): Low `47/80` calls (`12,037` tris desktop, `40/80` `11,097` mobile), Medium `94/140` calls (`39,528` tris desktop, `81/140` `38,588` mobile), High `100/220` calls (`53,184` tris desktop, `87/220` `52,244` mobile). First-load HTTP bytes `2954.9 KB`.
+- Docs added: [README.md](file:///d:/Portfolio%20Anti/README.md) covering chapters/shortcuts, `scan-assets.mjs` optional asset conventions (`public/resume.pdf`, `public/projects/<slug>.png`, `public/certificates/*.pdf`), quality tiers, URL flags, verification, deploy steps, and Kenney CC0 1.0 attribution.
+- Visual review: inspected desktop `1280x720-high-{0..5}.png`, `1280x720-fallback.png`, mobile `390x844-{stack,certs,contact,projects}-settled.png`, and `390x844-high-0-hi.png`. All chapters, physics clusters, curved carousel, cards, and fallback render cleanly without overlap or clipping.
