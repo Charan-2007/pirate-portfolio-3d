@@ -4,6 +4,7 @@ import { attachInputController } from './lib/inputController';
 import { installTestHookIfEnabled } from './lib/testHook';
 import { useWorldStore } from './lib/worldStore';
 import A11yList from './components/A11yList';
+import CertificatesPopover from './components/CertificatesPopover';
 import ChapterCard from './components/ChapterCard';
 import LoadingScreen from './components/LoadingScreen';
 import SeaHeader from './components/SeaHeader';
@@ -55,6 +56,7 @@ export default function ExperienceApp() {
         <TopBar />
         <SeaHeader />
         <ChapterCard />
+        <CertificatesPopover />
         <Timeline />
         <A11yList />
         <LoadingScreen />

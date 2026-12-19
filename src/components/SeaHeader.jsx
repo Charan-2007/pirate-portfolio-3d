@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ExternalLink, FolderOpen } from 'lucide-react';
 import { CHAPTER_META } from '../data/chapters';
 import { LINKS } from '../data/links';
+import { PROFILE } from '../data/profile';
 import { useWorldStore } from '../lib/worldStore';
 
 export default function SeaHeader() {
@@ -49,6 +51,19 @@ export default function SeaHeader() {
               >
                 {chapter.hint}
               </p>
+            )}
+            {chapter.id === 'certificates' && PROFILE.certificatesFolder && (
+              <a
+                href={PROFILE.certificatesFolder}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open all certificates Drive folder"
+                className="no-nav pointer-events-auto mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <FolderOpen className="h-3 w-3 text-accent" aria-hidden="true" />
+                <span>All certificates</span>
+                <ExternalLink className="h-3 w-3 text-muted" aria-hidden="true" />
+              </a>
             )}
             {chapter.id === 'contact' && (
               <a

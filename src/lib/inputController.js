@@ -1,5 +1,5 @@
 import { CHAPTER_META, getIndexFromHash } from '../data/chapters';
-import { useWorldStore } from './worldStore';
+import { useWorldStore, worldMotion } from './worldStore';
 
 export function attachInputController(stageEl) {
   let wheelAcc = 0;
@@ -77,22 +77,42 @@ export function attachInputController(stageEl) {
     }
   };
 
+  const isPointInPhysicsItem = (clientX, clientY) => {
+    const items = worldMotion.items || [];
+    for (let i = 0; i < items.length; i += 1) {
+      const s = items[i]?.screen;
+      if (!s) continue;
+      const hw = (s.width || 40) * 0.5 + 8;
+      const hh = (s.height || 40) * 0.5 + 8;
+      if (clientX >= s.x - hw && clientX <= s.x + hw && clientY >= s.y - hh && clientY <= s.y + hh) {
+        return true;
+      }
+    }
+    return false;
+  };
+
   const handleTouchStart = (event) => {
     if (event.touches.length !== 1) {
       touchTracking = false;
       return;
     }
-    if (isIgnoredTarget(event.target)) {
+    if (worldMotion.activeDragId !== null || isIgnoredTarget(event.target)) {
       touchTracking = false;
       return;
     }
-    touchStartX = event.touches[0].clientX;
-    touchStartY = event.touches[0].clientY;
+    const tx = event.touches[0].clientX;
+    const ty = event.touches[0].clientY;
+    if (isPointInPhysicsItem(tx, ty)) {
+      touchTracking = false;
+      return;
+    }
+    touchStartX = tx;
+    touchStartY = ty;
     touchTracking = true;
   };
 
   const handleTouchMove = (event) => {
-    if (!touchTracking || event.touches.length !== 1) return;
+    if (worldMotion.activeDragId !== null || !touchTracking || event.touches.length !== 1) return;
     const dy = touchStartY - event.touches[0].clientY;
     const dx = Math.abs(touchStartX - event.touches[0].clientX);
     if (Math.abs(dy) >= 60 && Math.abs(dy) > dx) {

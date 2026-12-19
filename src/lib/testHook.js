@@ -44,6 +44,7 @@ export function installTestHookIfEnabled() {
             screen: { ...worldMotion.boat.screen },
           },
           items: worldMotion.items,
+          playArea: worldMotion.playArea ? { ...worldMotion.playArea } : null,
           carousel: { ...worldMotion.carousel },
           islands: worldMotion.islands,
         };

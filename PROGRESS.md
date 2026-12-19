@@ -10,8 +10,8 @@
 | Phase 1 — Foundation & Harness | done | 6 | 20/20 PASS | `phase 1` |
 | Phase 2 — World Art & Tiers | done | 2 | 28/28 PASS | `phase 2` |
 | Phase 3 — DOM UI, Content & Fallback | done | 1 | 31/31 PASS | `phase 3` |
-| Phase 4 — Rapier Floating Objects | in_progress | - | - | - |
-| Phase 5 — 3D Projects Carousel | pending | - | - | - |
+| Phase 4 — Rapier Floating Objects | done | 4 | 34/34 PASS | `phase 4` |
+| Phase 5 — 3D Projects Carousel | in_progress | - | - | - |
 | Phase 6 — Final Regression & Docs | pending | - | - | - |
 
 ## Phase 0 Plan (8 lines)
@@ -121,3 +121,18 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 - Risky Assumption 1: `@react-three/rapier` runs cleanly inside Drei `<Hud>` (`createPortal` separate scene + orthographic camera matching screen coordinates `[-w/2..w/2, -h/2..h/2]`) and pointer events on HUD meshes receive accurate raycasts above/alongside GSAP stage input without triggering camera swipe navigation.
 - Risky Assumption 2: `renderToStaticMarkup` Lucide SVGs rasterized via `Image` (`data:image/svg+xml`) -> `CanvasTexture` render crisply under headless Chromium SwiftShader & HiDPI (`SRGBColorSpace`), load synchronously/fast on canvas without white flicker or cross-origin requests, and clean up memory safely across tier switches.
 - Risky Assumption 3: Gentle anchor restoring springs + angular restoring torque keep Stack IC chips readable (`<=±12°` after settle), gently nudgeable (`<=0.6x` width), AND throwable (`>=140px` glide) while preventing any item from escaping topbar/sea-header/timeline play margins.
+
+
+## Phase 4 — Completion Notes (Run 4 Verified)
+- Result: **34/34 HARD checks PASS** (`HARD failures: 0`) across `1280x720` and `390x844` on `Low`, `Medium`, and `High` quality tiers.
+- Root causes resolved across Runs 1–4:
+  1. `OrthoHudCamera`: removed `camera` from the `useLayoutEffect` swap dependencies in `FloatPhysics.jsx` to eliminate an infinite mount/unmount camera-set loop.
+  2. Vector Lucide rasterization: replaced `IconComponent(...)` function calls with React `createElement(IconComponent, ...)` inside `src/lib/textures.js` because Lucide v0.468 icons are `React.forwardRef` objects; added missing `AI-assisted workflows` chip entry to `STACK_CHIP_LIST`.
+  3. External popup latency isolation: scoped a `ctx.route(/^https:\/\/github\.com\//, ...)` fulfill mock strictly around the `ch5` Contact GitHub popup test in `scripts/verify.mjs` after confirming `window.open('https://github.com/Charan-2007', '_blank', 'noopener,noreferrer')` executed in <2ms while external TLS/DNS timed out under SwiftShader headless load (documented under Test changes).
+- Visual review: inspected Run 4 `1280x720-{stack,certs,contact}-settled.png`, `390x844-{stack,certs,contact}-settled.png`, and `1280x720-high-{2-stack,4-certificates,5-contact}.png`. Verified crisp IC pins, wide violet `AI-assisted workflows` + `Google Antigravity`, crisp Lucide glyphs across all 4 Certs & 11 Contact orbs, 6-course Infosys PDF popover, real `.pdf` downloads, and zero overlap.
+
+## Phase 5 Plan & 3 Riskiest Assumptions
+- Plan: Extend `scripts/verify.mjs` FIRST with Phase 5 HARD checks for Chapter 3 (`Projects`): 7 segmented curved cards rendered, wheel/drag advance updating active index & URL/visual highlight, hovering list item expands & centers that card, clicking opens detail card/links (`GitHub`, `Live`), `500px / 800ms` overscroll exit forward/backward, and zero overlap with TopBar/SeaHeader/Timeline on `1280x720` and `390x844`. Build `src/lib/texturesProject.js` (stylized deterministic procedural project preview CanvasTextures when `assets.json` lacks PNGs + card framing), `src/components/scene/ProjectsCarousel.jsx` (curved 3D ribbon + smooth GSAP/useFrame spring inertia), `src/components/ProjectsUI.jsx` (bottom-left `01–07` hover-expanding list + `[VIEW]` cursor/focus indicator + accessible detail panel), and extend `src/lib/inputController.js` for carousel scroll/drag & `500px/800ms` boundary overscroll sailing.
+- Risky Assumption 1: Curved 3D segmented card planes in the main scene (or `<Hud>`?) keep readable typography and `[VIEW]` hit-testing aligned across both `1280x720` landscape and `390x844` portrait without clipping behind `ProjectsUI` bottom-left index or `SeaHeader`.
+- Risky Assumption 2: Integrating carousel wheel/horizontal-drag handling + `500px/800ms` overscroll chapter transition inside `inputController.js` cooperates seamlessly with vertical boat sailing cooldowns so rapid overscroll never double-skips `Projects -> Contact` or `Projects -> Hi`.
+- Risky Assumption 3: Pre-rendering 7 crisp high-DPI CanvasTextures for the project cards (`1024x640` max or `768x480`) keeps GPU memory modest and stays within Low/Medium/High draw-call (`<=80/140/220`) & triangle (`<=120k/250k/400k`) budgets.

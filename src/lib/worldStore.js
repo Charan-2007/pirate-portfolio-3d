@@ -84,6 +84,8 @@ export const worldMotion = {
   drawCalls: 0,
   triangles: 0,
   items: [],
+  playArea: null,
+  activeDragId: null,
   carousel: { index: 0, offset: 0 },
   islands: [],
   stopPos: { x: 0, y: 0, z: 0 },

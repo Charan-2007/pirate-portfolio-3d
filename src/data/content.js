@@ -23,6 +23,7 @@ export const STACK_CHIP_LIST = [
   { label: 'DSA', group: 'cs', mobile: true },
   { label: 'OOP', group: 'cs', mobile: true },
   { label: 'SQL', group: 'cs', mobile: true },
+  { label: 'AI-assisted workflows', group: 'ai', mobile: true },
   { label: 'Google Antigravity', group: 'ai', mobile: true },
   { label: 'After Effects', group: 'creative', mobile: false },
   { label: 'Premiere Pro', group: 'creative', mobile: false },

@@ -602,6 +602,310 @@ async function runRetargetTest(page) {
   return issues;
 }
 
+function rectFromScreen(it) {
+  const hw = (it.screen?.width || 40) * 0.5;
+  const hh = (it.screen?.height || 40) * 0.5;
+  return {
+    left: it.screen.x - hw,
+    right: it.screen.x + hw,
+    top: it.screen.y - hh,
+    bottom: it.screen.y + hh,
+    width: hw * 2,
+    height: hh * 2,
+    area: Math.max(1, hw * 2 * hh * 2),
+  };
+}
+
+function validateItemsLayout(items, playArea, uiRects, label, checkRotation = false) {
+  const issues = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const it = items[i];
+    if (!it.screen) {
+      issues.push(`${label}: ${it.id} missing screen coords`);
+      continue;
+    }
+    const r = rectFromScreen(it);
+    if (playArea) {
+      if (r.left < playArea.left - 3 || r.right > playArea.right + 3 || r.top < playArea.top - 3 || r.bottom > playArea.bottom + 3) {
+        issues.push(`${label}: ${it.id} out of playArea (${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}) vs (${Math.round(playArea.left)},${Math.round(playArea.top)},${Math.round(playArea.right)},${Math.round(playArea.bottom)})`);
+      }
+    }
+    for (const [uiName, uiR] of Object.entries(uiRects)) {
+      if (!uiR) continue;
+      if (r.left < uiR.right && r.right > uiR.left && r.top < uiR.bottom && r.bottom > uiR.top) {
+        issues.push(`${label}: ${it.id} overlaps ${uiName}`);
+      }
+    }
+    if (checkRotation && Math.abs(it.rotationDeg || 0) > 12) {
+      issues.push(`${label}: ${it.id} rot=${Number(it.rotationDeg).toFixed(1)}deg (>12)`);
+    }
+    for (let j = i + 1; j < items.length; j += 1) {
+      const b = rectFromScreen(items[j]);
+      const ox = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left));
+      const oy = Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top));
+      const inter = ox * oy;
+      const minArea = Math.min(r.area, b.area);
+      if (inter / minArea > 0.30) {
+        issues.push(`${label}: ${it.id}&${items[j].id} overlap=${Math.round((inter / minArea) * 100)}%`);
+      }
+    }
+  }
+  return issues;
+}
+
+async function throwItemAndMeasure(page, itemId, playArea, expectedChapter) {
+  const beforeState = await page.evaluate(() => window.__app.state());
+  const item = (beforeState.items || []).find((i) => i.id === itemId);
+  if (!item) return { issues: [`missing item ${itemId}`], glideDist: 0 };
+
+  const sx = item.screen.x;
+  const sy = item.screen.y;
+  const pa = playArea || beforeState.playArea || { left: 20, top: 180, right: 360, bottom: 700 };
+  const cx = (pa.left + pa.right) * 0.5;
+  const cy = (pa.top + pa.bottom) * 0.5;
+  const dirX = cx >= sx ? 1 : -1;
+  const dirY = cy >= sy ? 1 : -1;
+  const ex = Math.max(pa.left + 30, Math.min(pa.right - 30, sx + dirX * Math.min(130, (pa.right - pa.left) * 0.32)));
+  const ey = Math.max(pa.top + 30, Math.min(pa.bottom - 30, sy + dirY * Math.min(165, (pa.bottom - pa.top) * 0.36)));
+
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  for (let s = 1; s <= 5; s += 1) {
+    const t = s / 5;
+    await page.mouse.move(sx + (ex - sx) * t, sy + (ey - sy) * t);
+    await sleep(14);
+  }
+  await page.mouse.up();
+
+  let maxDist = 0;
+  for (let k = 0; k < 24; k += 1) {
+    await sleep(22);
+    const snap = await page.evaluate((id) => {
+      const st = window.__app.state();
+      return {
+        ch: st.chapter,
+        it: (st.items || []).find((i) => i.id === id),
+      };
+    }, itemId);
+    if (snap.ch !== expectedChapter) {
+      return { issues: [`throw ${itemId} changed chapter to ${snap.ch}`], glideDist: maxDist };
+    }
+    if (snap.it?.screen) {
+      maxDist = Math.max(maxDist, Math.hypot(snap.it.screen.x - sx, snap.it.screen.y - sy));
+    }
+  }
+  await sleep(1200);
+  const afterState = await page.evaluate(() => window.__app.state());
+  const uiRects = await page.evaluate(() => {
+    const pick = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    };
+    return {
+      topbar: pick('[data-testid="topbar"]'),
+      timeline: pick('[data-testid="timeline"]'),
+    };
+  });
+  const afterIt = (afterState.items || []).find((i) => i.id === itemId);
+  const issues = [];
+  if (maxDist < 140) {
+    issues.push(`${itemId} glide=${maxDist.toFixed(0)}px (<140px)`);
+  }
+  if (afterIt) {
+    issues.push(...validateItemsLayout([afterIt], afterState.playArea, uiRects, `${itemId}-post-throw`, false));
+  }
+  return { issues, glideDist: maxDist };
+}
+
+async function runPhysicsChecks(page, vp, ctx) {
+  const issues = [];
+  const getUiRects = () =>
+    page.evaluate(() => {
+      const pick = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      };
+      return {
+        topbar: pick('[data-testid="topbar"]'),
+        seaHeader: pick('[data-testid="sea-header"]'),
+        timeline: pick('[data-testid="timeline"]'),
+      };
+    });
+
+  // --- CHAPTER 2: STACK ---
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(2).click();
+  await waitForSettled(page, 2);
+  await sleep(3000);
+  await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-stack-settled.png`) });
+
+  const ch2 = await page.evaluate(() => window.__app.state());
+  const ui2 = await getUiRects();
+  const minStackCount = 12;
+  if (!ch2.items || ch2.items.length < minStackCount) {
+    issues.push(`ch2 items=${ch2.items?.length || 0} (<${minStackCount})`);
+  } else {
+    const labels = ch2.items.map((i) => i.label);
+    if (!labels.includes('AI-assisted workflows')) issues.push('ch2 missing AI-assisted workflows');
+    if (!labels.includes('Google Antigravity')) issues.push('ch2 missing Google Antigravity');
+    issues.push(...validateItemsLayout(ch2.items, ch2.playArea, ui2, 'ch2-stack', true));
+
+    if (!vp.mobile) {
+      const firstChip = ch2.items[0];
+      const cx = firstChip.screen.x;
+      const cy = firstChip.screen.y;
+      await humanMove(page, { x: cx - 75, y: cy }, { x: cx + 25, y: cy }, 240);
+      await sleep(220);
+      const afterNudge = await page.evaluate((id) => {
+        const st = window.__app.state();
+        return { ch: st.chapter, it: (st.items || []).find((i) => i.id === id) };
+      }, firstChip.id);
+      if (afterNudge.ch !== 2) issues.push('ch2 nudge changed chapter');
+      if (afterNudge.it?.screen) {
+        const nd = Math.hypot(afterNudge.it.screen.x - cx, afterNudge.it.screen.y - cy);
+        if (nd > 0.6 * firstChip.screen.width) {
+          issues.push(`ch2 nudge dist=${nd.toFixed(1)} > 0.6*w (${(0.6 * firstChip.screen.width).toFixed(1)})`);
+        }
+      }
+    }
+
+    const sortedStack = [...ch2.items].sort((a, b) => a.screen.y - b.screen.y);
+    const throwRes = await throwItemAndMeasure(page, sortedStack[0].id, ch2.playArea, 2);
+    issues.push(...throwRes.issues);
+  }
+
+  // --- CHAPTER 4: CERTIFICATES ---
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(4).click();
+  await waitForSettled(page, 4);
+  await sleep(3000);
+  await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-certs-settled.png`) });
+
+  const ch4 = await page.evaluate(() => window.__app.state());
+  const ui4 = await getUiRects();
+  if (!ch4.items || ch4.items.length !== 4) {
+    issues.push(`ch4 cert items=${ch4.items?.length || 0} (!=4)`);
+  } else {
+    issues.push(...validateItemsLayout(ch4.items, ch4.playArea, ui4, 'ch4-certs', true));
+
+    let unexpectedDownload = false;
+    const onDl = (d) => {
+      unexpectedDownload = true;
+      d.cancel().catch(() => {});
+    };
+    page.on('download', onDl);
+    const certThrow = await throwItemAndMeasure(page, 'nptel-daa', ch4.playArea, 4);
+    page.off('download', onDl);
+    issues.push(...certThrow.issues);
+    if (unexpectedDownload) issues.push('ch4 cert drag triggered download');
+
+    await sleep(600);
+    const certNow = await page.evaluate(() => window.__app.state().items.find((i) => i.id === 'nptel-daa'));
+    if (certNow?.screen) {
+      const [dl] = await Promise.all([
+        page.waitForEvent('download', { timeout: 4000 }).catch(() => null),
+        (async () => {
+          await page.mouse.move(certNow.screen.x, certNow.screen.y);
+          await page.mouse.down();
+          await sleep(40);
+          await page.mouse.up();
+        })(),
+      ]);
+      if (!dl) {
+        issues.push('ch4 click nptel-daa did not trigger download');
+      } else {
+        const fn = dl.suggestedFilename();
+        await dl.cancel().catch(() => {});
+        if (!/nptel-daa\.pdf/i.test(fn)) {
+          issues.push(`ch4 download filename=${fn}`);
+        }
+      }
+    }
+
+    const infoNow = await page.evaluate(() => window.__app.state().items.find((i) => i.id === 'infosys-foundations'));
+    if (infoNow?.screen) {
+      await page.mouse.move(infoNow.screen.x, infoNow.screen.y);
+      await page.mouse.down();
+      await sleep(40);
+      await page.mouse.up();
+      await sleep(220);
+      const pop = page.locator('[data-testid="ai-foundations-popover"]');
+      const popVis = await pop.isVisible().catch(() => false);
+      if (!popVis) {
+        issues.push('ch4 click infosys-foundations did not open popover');
+      } else {
+        const links = await pop.locator('a[download]').count();
+        if (links !== 6) issues.push(`ch4 popover PDF links=${links} (!=6)`);
+        if (!vp.mobile) {
+          await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-certs-popover.png`) });
+        }
+        await page.keyboard.press('Escape');
+        await sleep(160);
+      }
+    }
+  }
+
+  // --- CHAPTER 5: CONTACT ---
+  await page.locator('[data-testid="timeline"] button[data-stop]').nth(5).click();
+  await waitForSettled(page, 5);
+  await sleep(3000);
+  await page.screenshot({ path: path.join(VERIFY_DIR, `${vp.name}-contact-settled.png`) });
+
+  const ch5 = await page.evaluate(() => window.__app.state());
+  const ui5 = await getUiRects();
+  if (!ch5.items || ch5.items.length < 11) {
+    issues.push(`ch5 contact items=${ch5.items?.length || 0} (<11)`);
+  } else {
+    issues.push(...validateItemsLayout(ch5.items, ch5.playArea, ui5, 'ch5-contact', false));
+
+    let unexpectedPopup = false;
+    const onPop = (p) => {
+      unexpectedPopup = true;
+      p.close().catch(() => {});
+    };
+    page.on('popup', onPop);
+    const ghThrow = await throwItemAndMeasure(page, 'github', ch5.playArea, 5);
+    page.off('popup', onPop);
+    issues.push(...ghThrow.issues);
+    if (unexpectedPopup) issues.push('ch5 contact drag opened popup');
+
+    await sleep(600);
+    const ghRoute = /^https:\/\/github\.com\//;
+    await ctx.route(ghRoute, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>ok</body></html>' })
+    );
+    try {
+      const ghNow = await page.evaluate(() => window.__app.state().items.find((i) => i.id === 'github'));
+      if (ghNow?.screen) {
+        const [pop] = await Promise.all([
+          page.waitForEvent('popup', { timeout: 5000 }).catch(() => null),
+          (async () => {
+            await page.mouse.move(ghNow.screen.x, ghNow.screen.y);
+            await page.mouse.down();
+            await sleep(40);
+            await page.mouse.up();
+          })(),
+        ]);
+        if (!pop) {
+          issues.push('ch5 plain click github did not open popup');
+        } else {
+          const popUrl = pop.url();
+          await pop.close().catch(() => {});
+          if (!/github\.com\/Charan-2007/i.test(popUrl)) {
+            issues.push(`ch5 github popup url=${popUrl}`);
+          }
+        }
+      }
+    } finally {
+      await ctx.unroute(ghRoute).catch(() => {});
+    }
+  }
+
+  return issues;
+}
+
 async function main() {
   fs.mkdirSync(VERIFY_DIR, { recursive: true });
   const results = [];
@@ -698,6 +1002,7 @@ async function main() {
         viewport: { width: vp.width, height: vp.height },
         isMobile: vp.mobile,
         hasTouch: vp.mobile,
+        acceptDownloads: true,
       });
       const page = await ctx.newPage();
       const tel = await attachTelemetry(page, 'low');
@@ -938,6 +1243,9 @@ async function main() {
 
         const retargetIssues = await runRetargetTest(page);
         addResult(vp.name, 'Mid-trip retargeting (30%, 60%, 85%, 100%)', retargetIssues.length === 0, retargetIssues.join(' | ') || 'clean');
+
+        const physIssues = await runPhysicsChecks(page, vp, ctx);
+        addResult(vp.name, 'Rapier Stack/Certificates/Contact physics, bounds, throw & click', physIssues.length === 0, physIssues.join(' | ') || 'clean');
 
         if (!vp.mobile) {
           await captureFilmstrip(page, 4, 3, '4to3');
