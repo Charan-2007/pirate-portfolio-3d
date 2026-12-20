@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { attachInputController } from './lib/inputController';
 import { installTestHookIfEnabled } from './lib/testHook';
@@ -13,6 +13,10 @@ import StaticFloatFallback from './components/StaticFloatFallback';
 import Timeline from './components/Timeline';
 import TopBar from './components/TopBar';
 import Experience from './components/scene/Experience';
+
+const TunePanel = import.meta.env.DEV
+  ? lazy(() => import('./components/TunePanel'))
+  : null;
 
 export default function ExperienceApp() {
   const stageRef = useRef(null);
@@ -64,6 +68,11 @@ export default function ExperienceApp() {
         <Timeline />
         <A11yList />
         <LoadingScreen />
+        {TunePanel && (
+          <Suspense fallback={null}>
+            <TunePanel />
+          </Suspense>
+        )}
       </main>
     </MotionConfig>
   );

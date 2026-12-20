@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CHAPTER_META } from './chapters.js';
+import { getTune } from './tuneConfig.js';
 
 export { CHAPTER_META as CHAPTERS };
 
@@ -111,39 +112,92 @@ export function getBoatPoseAtU(u) {
   return { pos, tan, tangentYaw };
 }
 
-export function getCameraPoseAtU(u, isPortrait) {
+// Reserved normalized screen boxes for the boat on sea chapters (used by camera & physics obstacle)
+export function getBoatSafeZone(chapterIdx, isPortrait) {
+  if (chapterIdx === 3) {
+    return isPortrait
+      ? { left: 0.72, right: 0.96, top: 0.66, bottom: 0.85 }
+      : { left: 0.72, right: 0.94, top: 0.68, bottom: 0.86 };
+  }
+  if (chapterIdx === 2 || chapterIdx === 4 || chapterIdx === 5) {
+    return isPortrait
+      ? { left: 0.04, right: 0.30, top: 0.70, bottom: 0.86 }
+      : { left: 0.04, right: 0.24, top: 0.68, bottom: 0.86 };
+  }
+  return null;
+}
+
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+function getSeaLookTarget(boatPos, camPos, targetXNorm, targetYNorm, fovDeg, aspect) {
+  const baseFwd = new THREE.Vector3().subVectors(boatPos, camPos).normalize();
+  const baseRight = new THREE.Vector3().crossVectors(baseFwd, WORLD_UP).normalize();
+  const baseUp = new THREE.Vector3().crossVectors(baseRight, baseFwd).normalize();
+  const dist = camPos.distanceTo(boatPos);
+  const halfH = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5)) * dist;
+  const halfW = halfH * aspect;
+  const ndcX = targetXNorm * 2 - 1;
+  const ndcY = 1 - targetYNorm * 2;
+  // Offset lookTarget opposite the desired boat NDC so the boat lands directly in the safe zone
+  return new THREE.Vector3()
+    .copy(boatPos)
+    .addScaledVector(baseRight, -ndcX * halfW)
+    .addScaledVector(baseUp, -ndcY * halfH);
+}
+
+function getStopLookTarget(stopIdx, boatPos, camPos, isPortrait, aspect) {
+  if (stopIdx === 0 || stopIdx === 1) {
+    return isPortrait
+      ? new THREE.Vector3(boatPos.x - 1.5, boatPos.y - 21, boatPos.z - 20)
+      : new THREE.Vector3(boatPos.x + 12, boatPos.y + 1.0, boatPos.z - 5);
+  }
+  const fovDeg = isPortrait ? 55 : 45;
+  const zone = getBoatSafeZone(stopIdx, isPortrait);
+  const tx = zone ? (zone.left + zone.right) * 0.5 : 0.14;
+  const ty = zone ? (zone.top + zone.bottom) * 0.5 : 0.77;
+  return getSeaLookTarget(boatPos, camPos, tx, ty, fovDeg, aspect);
+}
+
+export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 : 1280 / 720) {
   const clamped = Math.max(0, Math.min(1, u));
   const boatPos = ROUTE_CURVE.getPointAt(clamped);
 
-  // Smooth island framing weight near chapters 0 and 1
-  const w0 = Math.max(0, 1 - Math.abs(clamped - STOP_U[0]) / (STOP_U[1] || 0.2));
-  const w1 = Math.max(0, 1 - Math.abs(clamped - STOP_U[1]) / ((STOP_U[2] - STOP_U[0]) * 0.5 || 0.2));
-  const islandWeight = Math.min(1, w0 + w1);
+  const pitchDeg = getTune().cam.pitchDeg ?? 22;
+  const seaHoriz = 52.15;
+  const seaCamY = seaHoriz * Math.tan(THREE.MathUtils.degToRad(pitchDeg));
 
-  if (isPortrait) {
-    const camPos = new THREE.Vector3(
-      boatPos.x - 44 - islandWeight * 6,
-      boatPos.y + 27 + islandWeight * 10,
-      boatPos.z + 24 + islandWeight * 22
-    );
-    const lookTarget = new THREE.Vector3(
-      boatPos.x - islandWeight * 1.5,
-      boatPos.y - 6 - islandWeight * 10,
-      boatPos.z - islandWeight * 20
-    );
-    return { camPos, lookTarget };
+  // Smoothly blend between exact per-stop camera poses along the route (keeps camPos.x monotonic!)
+  let s0 = 0;
+  for (let i = 0; i < STOP_U.length - 1; i += 1) {
+    if (clamped >= STOP_U[i]) s0 = i;
   }
+  const s1 = Math.min(STOP_U.length - 1, s0 + 1);
+  const span = Math.max(1e-5, STOP_U[s1] - STOP_U[s0]);
+  const rawT = Math.max(0, Math.min(1, (clamped - STOP_U[s0]) / span));
+  const t = rawT * rawT * (3 - 2 * rawT);
 
+  const camOffsetAt = (idx) => {
+    if (idx === 0 || idx === 1) {
+      return isPortrait ? [-50, 37, 46] : [-54, 24, 42];
+    }
+    return isPortrait ? [-32, seaCamY + 12, 48] : [-36, seaCamY, 38];
+  };
+
+  const o0 = camOffsetAt(s0);
+  const o1 = camOffsetAt(s1);
   const camPos = new THREE.Vector3(
-    boatPos.x - 44 - islandWeight * 10,
-    boatPos.y + 21 + islandWeight * 3,
-    boatPos.z + 28 + islandWeight * 14
+    boatPos.x + o0[0] + (o1[0] - o0[0]) * t,
+    boatPos.y + o0[1] + (o1[1] - o0[1]) * t,
+    boatPos.z + o0[2] + (o1[2] - o0[2]) * t
   );
-  const lookTarget = new THREE.Vector3(
-    boatPos.x + 12,
-    boatPos.y + 1.0,
-    boatPos.z - islandWeight * 5
-  );
+
+  // Compute each stop's look offset relative to its boatPos, then blend smoothly
+  const c0 = new THREE.Vector3(boatPos.x + o0[0], boatPos.y + o0[1], boatPos.z + o0[2]);
+  const c1 = new THREE.Vector3(boatPos.x + o1[0], boatPos.y + o1[1], boatPos.z + o1[2]);
+  const l0 = getStopLookTarget(s0, boatPos, c0, isPortrait, aspect);
+  const l1 = getStopLookTarget(s1, boatPos, c1, isPortrait, aspect);
+  const lookTarget = new THREE.Vector3().lerpVectors(l0, l1, t);
+
   return { camPos, lookTarget };
 }
 

@@ -1,57 +1,73 @@
 import { CHAPTER_META, getIndexFromHash } from '../data/chapters';
+import { getTune } from '../data/tuneConfig';
 import { useWorldStore, worldMotion } from './worldStore';
 
-const WHEEL_GESTURE_GAP_MS = 180;
-const WHEEL_END_REST_MS = 400;
-const WHEEL_EXIT_PX = 900;
-const WHEEL_EXIT_WINDOW_MS = 1000;
-const WHEEL_ARRIVAL_IGNORE_MS = 500;
-const WHEEL_COOLDOWN_MS = 600;
-// Previous speed: 1 card / 40px = 0.025 cards/px. New (~72%): 1 card / 56px ≈ 0.0179 cards/px.
-const WHEEL_PX_PER_CARD = 56;
-const WHEEL_MAX_CARDS_PER_GESTURE = 4;
+const GESTURE_GAP_MS = 180;
+const FRESH_GAP_MS = 150;
+const KEY_REPEAT_GUARD_MS = 600;
+const CHAPTER_WHEEL_THRESHOLD = 24;
+
+function normalizeWheelDelta(val, deltaMode) {
+  if (deltaMode === 1) return val * 33; // lines -> ~100px per 3-line notch
+  if (deltaMode === 2) return val * (typeof window !== 'undefined' ? window.innerHeight : 720);
+  return val;
+}
 
 export function attachInputController(stageEl) {
+  let lastRawWheelAt = 0;
+  let lastKeyRepeatAt = 0;
+
+  // Chapter-level wheel gesture state (strictly 1 step per gesture)
   let wheelAcc = 0;
   let wheelCooldownUntil = 0;
-  let arrivalIgnoreUntil = 0;
-  let lastWheelEventAt = 0;
+  let chapterGestureStepped = false;
+  let chapterInTail = false;
+  let chapterPrevAbs = 0;
+  let chapterPeakAbs = 0;
+  let chapterTailCount = 0;
+  let waitingFreshAfterStep = false;
 
-  let gestureStartTime = 0;
-  let gestureStartIdx = 0;
-  let gestureCanExit = false;
-  let gestureExitDir = 0;
-  let gestureExitAcc = 0;
-  let gestureStepAcc = 0;
-  let gesturePrevAbs = 0;
-  let gesturePeakAbs = 0;
-  let gestureTailCount = 0;
-  let gestureInTail = false;
-  let endRestSince = performance.now();
-  let lastObservedIdx = -1;
-  let failedExitTimer = null;
+  // Projects carousel (chapter 3) wheel gesture state
+  let projLastObservedIdx = -1;
+  let projEndRestSince = performance.now();
+  let projGestureStartIdx = 0;
+  let projGestureCanExit = false;
+  let projGestureExitDir = 0;
+  let projGestureExitAcc = 0;
+  let projGestureStepAcc = 0;
+  let projGestureStepsTaken = 0;
+  let projPrevAbs = 0;
+  let projPeakAbs = 0;
+  let projTailCount = 0;
+  let projInTail = false;
+  let projLastActiveWheelAt = 0;
 
   let touchStartX = 0;
   let touchStartY = 0;
   let touchTracking = false;
 
-  const clearFailedExitTimer = () => {
-    if (failedExitTimer !== null) {
-      clearTimeout(failedExitTimer);
-      failedExitTimer = null;
-    }
+  const resetChapterGesture = () => {
+    wheelAcc = 0;
+    chapterGestureStepped = false;
+    chapterInTail = false;
+    chapterPrevAbs = 0;
+    chapterPeakAbs = 0;
+    chapterTailCount = 0;
   };
 
-  const resetGesture = () => {
-    gestureCanExit = false;
-    gestureExitDir = 0;
-    gestureExitAcc = 0;
-    gestureStepAcc = 0;
-    gesturePrevAbs = 0;
-    gesturePeakAbs = 0;
-    gestureTailCount = 0;
-    gestureInTail = false;
-    clearFailedExitTimer();
+  const resetProjGesture = (curIdx, now, restMs) => {
+    projGestureStartIdx = curIdx;
+    projGestureStepAcc = 0;
+    projGestureExitAcc = 0;
+    projGestureStepsTaken = 0;
+    projPrevAbs = 0;
+    projPeakAbs = 0;
+    projTailCount = 0;
+    projInTail = false;
+    const atEnd = curIdx === 0 || curIdx === 6;
+    const restBase = projEndRestSince !== null ? projEndRestSince : worldMotion.carousel.lastIndexChangeAt || 0;
+    projGestureCanExit = atEnd && now - restBase >= restMs;
+    projGestureExitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
   };
 
   const isIgnoredTarget = (target) => {
@@ -66,138 +82,152 @@ export function attachInputController(stageEl) {
     if (isIgnoredTarget(event.target)) return;
 
     event.preventDefault();
-    if (store.locked || store.selectedProjectId || store.aiPopoverOpen) return;
+    if (store.selectedProjectId || store.aiPopoverOpen) return;
 
     const now = performance.now();
+    const tune = getTune();
+    const rawDy = normalizeWheelDelta(event.deltaY, event.deltaMode);
+    const rawDx = normalizeWheelDelta(event.deltaX, event.deltaMode);
+    const gapSinceLast = lastRawWheelAt === 0 ? Infinity : now - lastRawWheelAt;
+    lastRawWheelAt = now;
 
-    // Chapter 3 (Projects): strict gesture-gated wheel scrub & deliberate end-stop exit
-    if (store.chapter === 3 && store.target === 3) {
-      const rawDelta =
-        Math.abs(event.deltaX) > Math.abs(event.deltaY)
-          ? event.deltaX
-          : event.deltaY;
+    // Track fresh gap (>=150ms silence) after a chapter wheel step
+    if (waitingFreshAfterStep && gapSinceLast >= FRESH_GAP_MS) {
+      waitingFreshAfterStep = false;
+    }
+
+    // Chapter 3 (Projects): deterministic 100px = 1 card, fresh-gesture exit after restMs
+    if (store.chapter === 3 && store.target === 3 && !store.locked) {
+      const rawDelta = Math.abs(rawDx) > Math.abs(rawDy) ? rawDx : rawDy;
       if (Math.abs(rawDelta) < 1) return;
 
       const curIdx = store.carouselIndex ?? 0;
-      if (curIdx !== lastObservedIdx) {
-        lastObservedIdx = curIdx;
-        endRestSince = curIdx === 0 || curIdx === 6 ? (worldMotion.carousel.lastIndexChangeAt || now) : null;
+      if (curIdx !== projLastObservedIdx) {
+        projLastObservedIdx = curIdx;
+        projEndRestSince =
+          curIdx === 0 || curIdx === 6
+            ? worldMotion.carousel.lastIndexChangeAt || now
+            : null;
       }
 
-      if (now < wheelCooldownUntil || now < arrivalIgnoreUntil) {
-        lastWheelEventAt = now;
-        return;
+      const isNewProjGesture =
+        projLastActiveWheelAt === 0 || now - projLastActiveWheelAt >= GESTURE_GAP_MS;
+      if (isNewProjGesture) {
+        resetProjGesture(curIdx, now, tune.exit.restMs);
       }
+      projLastActiveWheelAt = now;
+      worldMotion.carousel.lastWheelAt = now;
 
       const dir = rawDelta > 0 ? 1 : -1;
       const absDelta = Math.abs(rawDelta);
 
-      // Start a fresh gesture after >= 180ms gap
-      const isNewGesture = lastWheelEventAt === 0 || now - lastWheelEventAt >= WHEEL_GESTURE_GAP_MS;
-      if (isNewGesture) {
-        resetGesture();
-        gestureStartTime = now;
-        gestureStartIdx = curIdx;
-        const atEnd = curIdx === 0 || curIdx === 6;
-        const restBase = endRestSince !== null ? endRestSince : worldMotion.carousel.lastIndexChangeAt;
-        gestureCanExit = atEnd && restBase !== null && now - restBase >= WHEEL_END_REST_MS;
-        gestureExitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
+      if (projPeakAbs > 0 && absDelta < projPrevAbs - 0.5) {
+        projTailCount += 1;
+        if (projTailCount >= 3) projInTail = true;
+      } else if (absDelta > projPrevAbs + 0.5) {
+        projTailCount = 0;
       }
-      lastWheelEventAt = now;
-      worldMotion.carousel.lastWheelAt = now;
+      projPeakAbs = Math.max(projPeakAbs, absDelta);
+      projPrevAbs = absDelta;
 
-      // Track monotonic inertia tail (3+ strictly decreasing deltas after a larger one)
-      if (gesturePeakAbs > 0 && absDelta < gesturePrevAbs - 0.1) {
-        gestureTailCount += 1;
-        if (gestureTailCount >= 3) gestureInTail = true;
-      } else if (absDelta > gesturePrevAbs + 0.1) {
-        gestureTailCount = 0;
-      }
-      gesturePeakAbs = Math.max(gesturePeakAbs, absDelta);
-      gesturePrevAbs = absDelta;
-
-      // Moving inward between cards (never exits)
+      // Inward movement between cards (never exits)
       if ((dir > 0 && curIdx < 6) || (dir < 0 && curIdx > 0)) {
-        gestureExitAcc = 0;
+        projGestureExitAcc = 0;
         worldMotion.carousel.rubberBand = 0;
-        gestureStepAcc += rawDelta;
+        projGestureStepAcc += rawDelta;
 
-        while (Math.abs(gestureStepAcc) >= WHEEL_PX_PER_CARD) {
-          const stepDir = gestureStepAcc > 0 ? 1 : -1;
+        const pxPerCard = Math.max(40, tune.carousel.pxPerCard || 100);
+        const maxCards = Math.max(1, tune.carousel.maxCardsPerGesture || 3);
+
+        while (Math.abs(projGestureStepAcc) >= pxPerCard - 0.5) {
+          if (projGestureStepsTaken >= maxCards) {
+            projGestureStepAcc = 0;
+            break;
+          }
+          const stepDir = projGestureStepAcc > 0 ? 1 : -1;
           const liveIdx = useWorldStore.getState().carouselIndex ?? 0;
           const nextIdx = Math.max(0, Math.min(6, liveIdx + stepDir));
-          if (Math.abs(nextIdx - gestureStartIdx) > WHEEL_MAX_CARDS_PER_GESTURE) {
-            gestureStepAcc = 0;
-            break;
-          }
           if (nextIdx === liveIdx) {
-            gestureStepAcc = 0;
+            projGestureStepAcc = 0;
             break;
           }
-          gestureStepAcc -= stepDir * WHEEL_PX_PER_CARD;
+          projGestureStepAcc -= stepDir * pxPerCard;
+          projGestureStepsTaken += 1;
           store.setCarouselIndex(nextIdx);
-          lastObservedIdx = nextIdx;
+          projLastObservedIdx = nextIdx;
           if (nextIdx === 0 || nextIdx === 6) {
-            // Reached end card by wheel/momentum -> block further wheel for 500ms & disallow exit
-            endRestSince = now;
-            arrivalIgnoreUntil = now + WHEEL_ARRIVAL_IGNORE_MS;
-            gestureCanExit = false;
-            gestureStepAcc = 0;
+            // Arrived at end card during this gesture -> forbid exiting in the same gesture
+            projEndRestSince = now;
+            projGestureCanExit = false;
+            projGestureStepAcc = 0;
             break;
           }
         }
         return;
       }
 
-      // At end card pushing outward (rubber-band feedback, max 0.25 card)
-      const rbTarget = dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, absDelta / 380 * 0.25));
-      worldMotion.carousel.rubberBand = rbTarget;
+      // At end card pushing outward -> small rubber-band feedback
+      worldMotion.carousel.rubberBand =
+        dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, (absDelta / Math.max(80, tune.exit.pxToExit)) * 0.25));
 
-      if (!gestureCanExit || gestureInTail || dir !== gestureExitDir) {
+      if (!projGestureCanExit || projInTail || dir !== projGestureExitDir) {
         return;
       }
 
-      if (now - gestureStartTime > WHEEL_EXIT_WINDOW_MS) {
-        resetGesture();
-        wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
-        return;
-      }
+      // Check exit cooldown & rest gate
+      projGestureExitAcc += absDelta;
+      worldMotion.carousel.rubberBand =
+        dir * Math.min(0.25, (projGestureExitAcc / Math.max(80, tune.exit.pxToExit)) * 0.25);
 
-      gestureExitAcc += absDelta;
-      worldMotion.carousel.rubberBand = dir * Math.min(0.25, (gestureExitAcc / WHEEL_EXIT_PX) * 0.25);
-
-      clearFailedExitTimer();
-      if (gestureExitAcc >= WHEEL_EXIT_PX) {
-        resetGesture();
+      if (projGestureExitAcc >= tune.exit.pxToExit - 0.5) {
+        projGestureCanExit = false;
+        projGestureExitAcc = 0;
+        projLastActiveWheelAt = 0;
         worldMotion.carousel.rubberBand = 0;
-        wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
+        wheelCooldownUntil = now + tune.wheel.cooldownMs;
+        waitingFreshAfterStep = true;
+        resetChapterGesture();
+        chapterGestureStepped = true;
         if (dir > 0) store.next();
         else store.prev();
-      } else {
-        failedExitTimer = setTimeout(() => {
-          failedExitTimer = null;
-          if (gestureExitAcc > 0 && gestureExitAcc < WHEEL_EXIT_PX) {
-            resetGesture();
-            wheelCooldownUntil = performance.now() + WHEEL_COOLDOWN_MS;
-          }
-        }, WHEEL_GESTURE_GAP_MS + 30);
       }
       return;
     }
 
-    lastObservedIdx = -1;
-    resetGesture();
-    if (now < wheelCooldownUntil) return;
-    if (now - lastWheelEventAt > 240) {
-      wheelAcc = 0;
-    }
-    lastWheelEventAt = now;
-    wheelAcc += event.deltaY;
+    projLastObservedIdx = -1;
+    projLastActiveWheelAt = 0;
 
-    if (Math.abs(wheelAcc) >= 24) {
+    // Gate non-Projects chapter wheel: require cooldownMs AND cooldownProgress AND fresh gap
+    const progressOk = !store.moving || worldMotion.tripProgress >= tune.wheel.cooldownProgress;
+    if (now < wheelCooldownUntil || !progressOk || waitingFreshAfterStep) {
+      return;
+    }
+
+    if (gapSinceLast >= GESTURE_GAP_MS) {
+      resetChapterGesture();
+    }
+
+    const absDy = Math.abs(rawDy);
+    if (chapterPeakAbs > 0 && absDy < chapterPrevAbs - 0.5) {
+      chapterTailCount += 1;
+      if (chapterTailCount >= 3) chapterInTail = true;
+    } else if (absDy > chapterPrevAbs + 0.5) {
+      chapterTailCount = 0;
+    }
+    chapterPeakAbs = Math.max(chapterPeakAbs, absDy);
+    chapterPrevAbs = absDy;
+
+    if (chapterGestureStepped || chapterInTail) {
+      return;
+    }
+
+    wheelAcc += rawDy;
+    if (Math.abs(wheelAcc) >= CHAPTER_WHEEL_THRESHOLD) {
       const dir = wheelAcc > 0 ? 1 : -1;
       wheelAcc = 0;
-      wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
+      chapterGestureStepped = true;
+      waitingFreshAfterStep = true;
+      wheelCooldownUntil = now + tune.wheel.cooldownMs;
       if (dir > 0) store.next();
       else store.prev();
     }
@@ -210,6 +240,17 @@ export function attachInputController(stageEl) {
 
     const store = useWorldStore.getState();
     if (store.selectedProjectId || store.aiPopoverOpen) return;
+
+    const now = performance.now();
+    if (event.repeat) {
+      if (now - lastKeyRepeatAt < KEY_REPEAT_GUARD_MS) {
+        event.preventDefault();
+        return;
+      }
+      lastKeyRepeatAt = now;
+    } else {
+      lastKeyRepeatAt = now;
+    }
 
     const onProjects = store.chapter === 3 && store.target === 3 && !store.locked;
 
@@ -319,7 +360,7 @@ export function attachInputController(stageEl) {
 
   const handleHashChange = () => {
     const idx = getIndexFromHash(window.location.hash);
-    useWorldStore.getState().goTo(idx, { force: true });
+    useWorldStore.getState().goTo(idx);
   };
 
   stageEl.addEventListener('wheel', handleWheel, { passive: false });
@@ -331,7 +372,6 @@ export function attachInputController(stageEl) {
   window.addEventListener('hashchange', handleHashChange);
 
   return () => {
-    clearFailedExitTimer();
     stageEl.removeEventListener('wheel', handleWheel);
     stageEl.removeEventListener('touchstart', handleTouchStart);
     stageEl.removeEventListener('touchmove', handleTouchMove);

@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useWorldStore, worldMotion } from '../../lib/worldStore';
+import { getTune } from '../../data/tuneConfig';
 import { useModelCache } from './ModelCache';
 
 const TEMP_VEC = new THREE.Vector3();
+const BOX_CORNER = new THREE.Vector3();
 const WAKE_DUMMY = new THREE.Object3D();
 const WAKE_COLOR_START = new THREE.Color('#F5FBFF');
 const WAKE_COLOR_END = new THREE.Color('#2F9EC0');
@@ -95,7 +97,12 @@ export default function BoatRig() {
     outer.position.set(bx, by, bz);
     outer.rotation.set(0, yaw, 0);
 
+    // Live boat scale from tuneConfig.boat.targetSize (ModelCache normalizes ship-medium to 3.2u)
+    const targetBoatSize = getTune().boat.targetSize ?? 4.2;
+    const liveScale = targetBoatSize / 3.2;
+
     if (inner) {
+      inner.scale.setScalar(liveScale);
       if (worldMotion.reducedMotion || worldMotion.moving) {
         inner.position.y = 0;
         inner.rotation.z = 0;
@@ -177,6 +184,33 @@ export default function BoatRig() {
     TEMP_VEC.project(camera);
     worldMotion.boat.screen.x = (TEMP_VEC.x + 1) * 0.5 * size.width;
     worldMotion.boat.screen.y = (-TEMP_VEC.y + 1) * 0.5 * size.height;
+
+    // Project approximate 3D hull bounding box onto screen pixels for safe-zone overlap checks
+    const hl = targetBoatSize * 0.52;
+    const hw = targetBoatSize * 0.25;
+    const hh = targetBoatSize * 0.85;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    const cY = Math.cos(yaw);
+    const sY = Math.sin(yaw);
+    for (const lx of [-hw, hw]) {
+      for (const lz of [-hl, hl]) {
+        const wx = bx + lx * cY + lz * sY;
+        const wz = bz - lx * sY + lz * cY;
+        for (const wy of [0, hh]) {
+          BOX_CORNER.set(wx, wy, wz).project(camera);
+          const sx = (BOX_CORNER.x + 1) * 0.5 * size.width;
+          const sy = (-BOX_CORNER.y + 1) * 0.5 * size.height;
+          if (sx < minX) minX = sx;
+          if (sx > maxX) maxX = sx;
+          if (sy < minY) minY = sy;
+          if (sy > maxY) maxY = sy;
+        }
+      }
+    }
+    worldMotion.boat.box = { left: minX, right: maxX, top: minY, bottom: maxY };
   });
 
   return (

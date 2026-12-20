@@ -10,7 +10,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "preverify": "node scripts/scan-assets.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "preverify:fast": "node scripts/scan-assets.mjs",
+    "verify:fast": "node scripts/verify-fast.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.120.4",

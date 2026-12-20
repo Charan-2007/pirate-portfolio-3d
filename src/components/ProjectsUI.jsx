@@ -45,6 +45,7 @@ export default function ProjectsUI() {
   const setCarouselIndex = useWorldStore((s) => s.setCarouselIndex);
   const selectedProjectId = useWorldStore((s) => s.selectedProjectId);
   const setSelectedProjectId = useWorldStore((s) => s.setSelectedProjectId);
+  const goTo = useWorldStore((s) => s.goTo);
   const prefersReducedMotion = useReducedMotion();
 
   const [hoveredListIdx, setHoveredListIdx] = useState(null);
@@ -159,6 +160,26 @@ export default function ProjectsUI() {
           );
         })}
       </nav>
+
+      {/* Always-visible chapter navigation pills in Projects */}
+      <div className="no-nav fixed left-1/2 top-[128px] z-20 flex -translate-x-1/2 items-center gap-2 sm:top-[142px]">
+        <button
+          type="button"
+          data-testid="projects-prev-pill"
+          onClick={() => goTo(2)}
+          className={`inline-flex min-h-[30px] items-center rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-white/85 transition-colors hover:border-accent hover:text-white ${focusRing}`}
+        >
+          ‹ Stack
+        </button>
+        <button
+          type="button"
+          data-testid="projects-next-pill"
+          onClick={() => goTo(4)}
+          className={`inline-flex min-h-[30px] items-center rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[10px] tracking-[0.06em] text-white/85 transition-colors hover:border-accent hover:text-white ${focusRing}`}
+        >
+          Certificates ›
+        </button>
+      </div>
 
       {/* Quiet end-stop hint shown only at first or last card */}
       {(carouselIndex === 0 || carouselIndex === projects.length - 1) && !selectedProject && (

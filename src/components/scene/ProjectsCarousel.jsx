@@ -3,9 +3,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import ASSETS from '../../data/assets.json';
 import { PROFILE } from '../../data/profile';
+import { subscribeTune } from '../../data/tuneConfig';
 import { getCameraPoseAtU, STOP_U } from '../../data/world';
 import { makeProjectCardTexture } from '../../lib/texturesProject';
 import { useWorldStore, worldMotion } from '../../lib/worldStore';
+import { useState } from 'react';
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const TMP_A = new THREE.Vector3();
@@ -58,6 +60,23 @@ export default function ProjectsCarousel() {
   const hoveredIdxRef = useRef(-1);
   const dragRef = useRef(null);
   const smoothOffsetRef = useRef(carouselIndex);
+  const tweenRef = useRef({ active: false, from: carouselIndex, to: carouselIndex, startTs: 0, durMs: 500 });
+  const [tuneTick, setTuneTick] = useState(0);
+
+  useEffect(() => subscribeTune(() => setTuneTick((v) => v + 1)), []);
+
+  // Deterministic 0.5s power3.out transition whenever carouselIndex changes
+  useEffect(() => {
+    const prev = smoothOffsetRef.current;
+    if (Math.abs(prev - carouselIndex) < 0.001) return;
+    tweenRef.current = {
+      active: true,
+      from: prev,
+      to: carouselIndex,
+      startTs: performance.now(),
+      durMs: 500,
+    };
+  }, [carouselIndex]);
 
   const cardDims = useMemo(
     () =>
@@ -79,16 +98,18 @@ export default function ProjectsCarousel() {
     prevGeoRef.current = cardGeo;
   }, [cardGeo]);
 
-  // Compute ribbon base world frame perpendicular to Chapter 3 camera view
+  // Compute ribbon base world frame perpendicular to Chapter 3 camera view (elevated clear of bottom-right boat)
   const ribbonPose = useMemo(() => {
-    const { camPos, lookTarget } = getCameraPoseAtU(STOP_U[3], isPortrait);
+    void tuneTick;
+    const aspect = size.width / Math.max(1, size.height);
+    const { camPos, lookTarget } = getCameraPoseAtU(STOP_U[3], isPortrait, aspect);
     TMP_FWD.subVectors(lookTarget, camPos).normalize();
     TMP_RIGHT.crossVectors(TMP_FWD, WORLD_UP).normalize();
     TMP_UP.crossVectors(TMP_RIGHT, TMP_FWD).normalize();
 
     const dist = 38;
-    const rightShift = isPortrait ? 0 : 2.3;
-    const upShift = isPortrait ? 2.6 : 0.7;
+    const rightShift = isPortrait ? 0 : 1.0;
+    const upShift = isPortrait ? 3.2 : 1.6;
 
     const anchor = new THREE.Vector3()
       .copy(camPos)
@@ -103,7 +124,7 @@ export default function ProjectsCarousel() {
     TMP_MAT.makeBasis(TMP_A, TMP_B, back);
     const quat = new THREE.Quaternion().setFromRotationMatrix(TMP_MAT);
     return { position: [anchor.x, anchor.y, anchor.z], quaternion: quat };
-  }, [isPortrait]);
+  }, [isPortrait, size.width, size.height, tuneTick]);
 
   const cardTextures = useMemo(
     () =>
@@ -207,14 +228,22 @@ export default function ProjectsCarousel() {
       : carouselIndex + rb;
 
     if (reducedMotion || worldMotion.reducedMotion) {
+      tweenRef.current.active = false;
       smoothOffsetRef.current = carouselIndex;
+    } else if (dragRef.current) {
+      tweenRef.current.active = false;
+      smoothOffsetRef.current = worldMotion.carousel.offset;
+    } else if (tweenRef.current.active) {
+      const tw = tweenRef.current;
+      const u = Math.max(0, Math.min(1, (performance.now() - tw.startTs) / tw.durMs));
+      const eased = 1 - Math.pow(1 - u, 3); // power3.out over 0.5s
+      smoothOffsetRef.current = tw.from + (tw.to - tw.from) * eased + rb;
+      if (u >= 1) {
+        tw.active = false;
+        smoothOffsetRef.current = carouselIndex + rb;
+      }
     } else {
-      const k = 1 - Math.exp(-dt * 10);
-      smoothOffsetRef.current = THREE.MathUtils.lerp(
-        smoothOffsetRef.current,
-        targetFloat,
-        k
-      );
+      smoothOffsetRef.current = carouselIndex + rb;
     }
 
     const screenItems = [];

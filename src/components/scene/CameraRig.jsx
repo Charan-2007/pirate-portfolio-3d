@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CHAPTER_META } from '../../data/chapters';
+import { getTune } from '../../data/tuneConfig';
 import {
   STOP_U,
   STOPS,
@@ -102,9 +103,13 @@ export default function CameraRig() {
     const startYaw = worldMotion.boat.yaw;
     const backward = endU < startBoatU;
 
+    const tune = getTune();
     const uSpan = Math.abs(endU - startBoatU);
     const approxJumps = Math.max(1, uSpan * (CHAPTER_META.length - 1));
-    const totalDuration = Math.min(3.6, 1.8 + 0.5 * (approxJumps - 1));
+    const totalDuration = Math.min(
+      tune.trip.maxSeconds,
+      tune.trip.baseSeconds + tune.trip.perExtraJump * (approxJumps - 1)
+    );
     const camDelay = 0.1;
     const camDuration = Math.max(0.5, totalDuration - camDelay);
 
@@ -116,6 +121,7 @@ export default function CameraRig() {
       endU,
     };
     worldMotion.moving = true;
+    worldMotion.tripProgress = 0;
     worldMotion.stopPos = { x: stopVec.x, y: stopVec.y, z: stopVec.z };
 
     const animState = {
@@ -130,10 +136,14 @@ export default function CameraRig() {
     let unlockedDone = false;
 
     const tl = gsap.timeline({
+      onUpdate: () => {
+        worldMotion.tripProgress = tl.progress();
+      },
       onComplete: () => {
         activeTlRef.current = null;
         tripMetaRef.current.active = false;
         worldMotion.moving = false;
+        worldMotion.tripProgress = 1;
         worldMotion.boatU = endU;
         worldMotion.camU = endU;
         worldMotion.pullback = 0;
@@ -187,8 +197,9 @@ export default function CameraRig() {
           const q = animState.pullPhase;
           const bell = 0.5 * (1 - Math.cos(Math.PI * 2 * q));
           const blend = Math.min(1, q / 0.22);
-          worldMotion.pullback = lerp(startPull, bell * 5, blend);
-          worldMotion.fovBoost = lerp(startFov, bell * 4, blend);
+          const maxPull = getTune().cam.pullback;
+          worldMotion.pullback = lerp(startPull, bell * maxPull, blend);
+          worldMotion.fovBoost = lerp(startFov, bell * Math.min(4, maxPull * 0.8), blend);
         },
       },
       camDelay
@@ -273,7 +284,8 @@ export default function CameraRig() {
 
     const { camPos, lookTarget } = getCameraPoseAtU(
       worldMotion.camU,
-      isPortrait
+      isPortrait,
+      size.width / Math.max(1, size.height)
     );
     camPos.y += worldMotion.pullback * 0.72;
     camPos.z += worldMotion.pullback * 0.7;

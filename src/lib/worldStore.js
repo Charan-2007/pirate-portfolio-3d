@@ -75,6 +75,7 @@ export const worldMotion = {
   pullback: 0,
   fovBoost: 0,
   moving: false,
+  tripProgress: 1,
   timeScale: 1,
   boat: { x: 0, y: 0, z: 0, yaw: Math.PI / 2, screen: { x: 0, y: 0 } },
   boatHasMap: false,
@@ -117,6 +118,7 @@ export const useWorldStore = create((set, get) => ({
   ready: false,
   chapter: initialIdx,
   target: initialIdx,
+  pendingTarget: null,
   locked: false,
   moving: false,
   tripId: 0,
@@ -198,33 +200,45 @@ export const useWorldStore = create((set, get) => ({
   goTo: (index, options = {}) => {
     const force = Boolean(options?.force);
     const state = get();
-    if (!force && state.locked) return;
     if (index < 0 || index >= CHAPTER_META.length) return;
+
+    // Keep lock model: requests arriving while locked go into a single pending slot (last wins)
+    if (!force && state.locked) {
+      if (index === state.target) {
+        set({ pendingTarget: null });
+      } else {
+        set({ pendingTarget: index });
+      }
+      return;
+    }
+
     if (index === state.target) return;
 
     clearFailsafe();
 
-      if (state.reducedMotion) {
-        if (reducedFadeTimer !== null) clearTimeout(reducedFadeTimer);
-        worldMotion.moving = false;
-        if (index === 3) {
-          worldMotion.carousel.index = 0;
-          worldMotion.carousel.offset = 0;
-          worldMotion.carousel.rubberBand = 0;
-          worldMotion.carousel.lastIndexChangeAt = performance.now();
-          worldMotion.carousel.hoveredProjectId = null;
-        }
-        set({
-          target: index,
-          chapter: index,
-          locked: false,
-          moving: false,
-          tripId: state.tripId + 1,
-          transitionFade: true,
-          aiPopoverOpen: false,
-          selectedProjectId: null,
-          ...(index === 3 ? { carouselIndex: 0 } : {}),
-        });
+    if (state.reducedMotion) {
+      if (reducedFadeTimer !== null) clearTimeout(reducedFadeTimer);
+      worldMotion.moving = false;
+      worldMotion.tripProgress = 1;
+      if (index === 3) {
+        worldMotion.carousel.index = 0;
+        worldMotion.carousel.offset = 0;
+        worldMotion.carousel.rubberBand = 0;
+        worldMotion.carousel.lastIndexChangeAt = performance.now();
+        worldMotion.carousel.hoveredProjectId = null;
+      }
+      set({
+        target: index,
+        chapter: index,
+        pendingTarget: null,
+        locked: false,
+        moving: false,
+        tripId: state.tripId + 1,
+        transitionFade: true,
+        aiPopoverOpen: false,
+        selectedProjectId: null,
+        ...(index === 3 ? { carouselIndex: 0 } : {}),
+      });
       const ch = CHAPTER_META[index];
       if (ch && typeof window !== 'undefined') {
         const nextHash = `#${ch.id}`;
@@ -240,13 +254,17 @@ export const useWorldStore = create((set, get) => ({
     }
 
     worldMotion.moving = true;
+    worldMotion.tripProgress = 0;
     if (index === 3) {
       worldMotion.carousel.index = 0;
       worldMotion.carousel.offset = 0;
+      worldMotion.carousel.rubberBand = 0;
+      worldMotion.carousel.lastIndexChangeAt = performance.now();
       worldMotion.carousel.hoveredProjectId = null;
     }
     set({
       target: index,
+      pendingTarget: null,
       locked: true,
       moving: true,
       tripId: state.tripId + 1,
@@ -257,20 +275,23 @@ export const useWorldStore = create((set, get) => ({
     failsafeTimer = setTimeout(() => {
       failsafeTimer = null;
       worldMotion.moving = false;
+      worldMotion.tripProgress = 1;
       if (get().locked || get().moving) {
-        set({ locked: false, moving: false });
+        get().unlock();
       }
     }, 5000);
   },
 
   next: () => {
-    const { target, goTo } = get();
-    goTo(Math.min(CHAPTER_META.length - 1, target + 1));
+    const { target, pendingTarget, goTo } = get();
+    const base = pendingTarget !== null ? Math.max(target, pendingTarget) : target;
+    goTo(Math.min(CHAPTER_META.length - 1, base + 1));
   },
 
   prev: () => {
-    const { target, goTo } = get();
-    goTo(Math.max(0, target - 1));
+    const { target, pendingTarget, goTo } = get();
+    const base = pendingTarget !== null ? Math.max(target, pendingTarget) : target;
+    goTo(Math.max(0, base - 1));
   },
 
   setSettled: (index) => {
@@ -286,14 +307,29 @@ export const useWorldStore = create((set, get) => ({
 
   unlock: () => {
     clearFailsafe();
-    if (get().locked) {
+    const { locked, pendingTarget, target, goTo } = get();
+    if (locked) {
       set({ locked: false });
+    }
+    if (pendingTarget !== null && pendingTarget !== target) {
+      const nextIdx = pendingTarget;
+      set({ pendingTarget: null });
+      goTo(nextIdx, { force: true });
+    } else if (pendingTarget !== null) {
+      set({ pendingTarget: null });
     }
   },
 
   finishMoving: () => {
     clearFailsafe();
     worldMotion.moving = false;
+    worldMotion.tripProgress = 1;
+    const { pendingTarget, target, goTo } = get();
     set({ locked: false, moving: false });
+    if (pendingTarget !== null && pendingTarget !== target) {
+      const nextIdx = pendingTarget;
+      set({ pendingTarget: null });
+      goTo(nextIdx, { force: true });
+    }
   },
 }));

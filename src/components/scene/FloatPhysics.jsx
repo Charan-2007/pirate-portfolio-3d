@@ -30,6 +30,7 @@ import ASSETS from '../../data/assets.json';
 import { STACK_CHIP_LIST } from '../../data/content';
 import { FLOAT_CONFIG } from '../../data/floatConfig';
 import { PROFILE } from '../../data/profile';
+import { getBoatSafeZone } from '../../data/world';
 import { mulberry32 } from '../../lib/seeded';
 import {
   makeChipTexture,
@@ -229,10 +230,16 @@ function OrthoHudCamera() {
 }
 
 function buildLayouts(items, chapterIdx, playArea, vw, vh) {
+  const isPortrait = vh > vw;
+  const boatZone = getBoatSafeZone(chapterIdx, isPortrait);
+  // Keep initial spawns cleanly above the reserved boat safe zone (+16px buffer)
+  const effectiveBottom = boatZone
+    ? Math.min(playArea.bottom, Math.floor(boatZone.top * vh) - 16)
+    : playArea.bottom;
   const paW = playArea.right - playArea.left;
-  const paH = playArea.bottom - playArea.top;
+  const paH = Math.max(200, effectiveBottom - playArea.top);
   const centerPxX = (playArea.left + playArea.right) * 0.5;
-  const centerPxY = (playArea.top + playArea.bottom) * 0.5;
+  const centerPxY = (playArea.top + effectiveBottom) * 0.5;
   const isMobile = vw < 640;
   const { layout } = FLOAT_CONFIG;
 
@@ -885,6 +892,24 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
   const wallHalf = 30;
   const { spring, throw: throwCfg } = FLOAT_CONFIG;
 
+  // Boat safe-zone static collider obstacle (Stack, Certificates, Contact) with 12px margin
+  const isPortrait = size.height > size.width;
+  const boatZone = getBoatSafeZone(chapterIdx, isPortrait);
+  let boatObs = null;
+  if (boatZone) {
+    const pad = 14;
+    const zL = boatZone.left * size.width - pad;
+    const zR = boatZone.right * size.width + pad;
+    const zT = boatZone.top * size.height - pad;
+    const zB = boatZone.bottom * size.height + pad;
+    boatObs = {
+      x: (zL + zR) * 0.5 - size.width * 0.5,
+      y: size.height * 0.5 - (zT + zB) * 0.5,
+      hw: (zR - zL) * 0.5,
+      hh: (zB - zT) * 0.5,
+    };
+  }
+
   return (
     <group name={`hud-physics-${chapterIdx}`}>
       <RigidBody type="fixed" colliders={false} position={[0, hudTop + wallHalf, 0]}>
@@ -899,6 +924,11 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
       <RigidBody type="fixed" colliders={false} position={[hudRight + wallHalf, 0, 0]}>
         <CuboidCollider args={[wallHalf, size.height, 25]} restitution={throwCfg.wallRestitution} />
       </RigidBody>
+      {boatObs && (
+        <RigidBody type="fixed" colliders={false} position={[boatObs.x, boatObs.y, 0]}>
+          <CuboidCollider args={[boatObs.hw, boatObs.hh, 25]} restitution={throwCfg.wallRestitution} />
+        </RigidBody>
+      )}
 
       {items.map((it, idx) => {
         const anc = anchors[idx] || [0, 0];
