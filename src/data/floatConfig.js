@@ -41,8 +41,11 @@ export const FLOAT_CONFIG = {
     speedMidPxS: 600,
     speedFullPxS: 2000,
     speedMidGain: 0.14,
-    pushStrength: 9500,
-    maxPushSpeedPxS: 260,
+    pushStrength: 28000,
+    wakeGain: 6500,
+    wakeDecayRate: 0.72,
+    postDragSuppressMs: 350,
+    maxPushSpeedPxS: 620,
     maxDispPx: 32,
     velSmoothMs: 28,
     velDecayMs: 110,
@@ -57,8 +60,8 @@ export const FLOAT_CONFIG = {
     colorOutMs: 294, // Ref 283–300ms (mean 294ms)
     // Threshold crossing factor for exponential 1 - exp(-t/tau): 92% settled at -ln(0.08) = 2.5257 * tau
     settleFactor: 2.5257,
-    tauScaleInMs: 43.5, // 110 / 2.5257
-    tauScaleOutMs: 51.5, // 130 / 2.5257
+    tauScaleInMs: 49.0, // Discrete 92%-cross ~108ms (target 110ms)
+    tauScaleOutMs: 59.0, // Discrete 92%-cross ~130ms (target 130ms)
     tauColorInMs: 82.3, // 208 / 2.5257
     tauColorOutMs: 116.4, // 294 / 2.5257 (~115ms measured)
     accentColor: '#F2C14E', // Sunlit Gold (island-theme winner, 11.28:1 with #0D1117)

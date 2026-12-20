@@ -357,6 +357,8 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
   const meshRefs = useRef([]);
   const hoverTRefs = useRef([]);
   const scaleRefs = useRef([]);
+  const wakeOffsetsRef = useRef([]);
+  const lastDragEndRef = useRef(0);
   const hoveredIdRef = useRef(null);
   const dragRef = useRef(null);
   const pendingExternalClickRef = useRef(null);
@@ -381,6 +383,10 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
       hoveredIdRef.current = null;
       dragRef.current = null;
       worldMotion.activeDragId = null;
+      lastDragEndRef.current = performance.now();
+      pointerStateRef.current.vx = 0;
+      pointerStateRef.current.vy = 0;
+      pointerStateRef.current.speed = 0;
       worldMotion.items = [];
       if (typeof document !== 'undefined') document.body.style.cursor = '';
     } else if (!exiting) {
@@ -413,6 +419,10 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
       hoveredIdRef.current = null;
       dragRef.current = null;
       worldMotion.activeDragId = null;
+      lastDragEndRef.current = performance.now();
+      pointerStateRef.current.vx = 0;
+      pointerStateRef.current.vy = 0;
+      pointerStateRef.current.speed = 0;
       worldMotion.items = [];
       if (typeof document !== 'undefined') document.body.style.cursor = '';
     };
@@ -485,6 +495,10 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
       if (!drag) return;
       dragRef.current = null;
       worldMotion.activeDragId = null;
+      lastDragEndRef.current = performance.now();
+      pointerStateRef.current.vx = 0;
+      pointerStateRef.current.vy = 0;
+      pointerStateRef.current.speed = 0;
 
       const dtDown = performance.now() - drag.downTime;
       const isClick =
@@ -723,10 +737,65 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
 
       if (!reducedMotion && !exiting) {
         const mass = b.mass() || 1;
+        let wake = wakeOffsetsRef.current[i];
+        if (!wake) {
+          wake = { x: 0, y: 0 };
+          wakeOffsetsRef.current[i] = wake;
+        }
+        if (drag && drag.idx === i) {
+          wake.x = 0;
+          wake.y = 0;
+        } else if (chapterIdx === 2) {
+          const wDecay = Math.exp(-dt * ptrCfg.wakeDecayRate);
+          wake.x *= wDecay;
+          wake.y *= wDecay;
+          if (Math.hypot(wake.x, wake.y) < 0.05) {
+            wake.x = 0;
+            wake.y = 0;
+          }
+          // S3 Speed-gated pointer influence (Stack only, zero below 180px/s, clamped to 32px)
+          if (
+            isFinePointer &&
+            !drag &&
+            ptr.inside &&
+            speedGate > 0 &&
+            performance.now() - lastDragEndRef.current > ptrCfg.postDragSuppressMs
+          ) {
+            const rx = pos.x - ptr.hudX;
+            const ry = pos.y - ptr.hudY;
+            const dist = Math.hypot(rx, ry);
+            const radius = Math.max(ptrCfg.radiusPx, it.width * 0.65);
+            if (dist > 1 && dist < radius) {
+              const falloff = 1 - dist / radius;
+              const nx = rx / dist;
+              const ny = ry / dist;
+              const wakeStep = ptrCfg.wakeGain * speedGate * falloff * dt;
+              wake.x += nx * wakeStep;
+              wake.y += ny * wakeStep;
+              const wakeCap = ptrCfg.maxDispPx * speedGate;
+              const wakeLen = Math.hypot(wake.x, wake.y);
+              if (wakeLen > wakeCap) {
+                const s = wakeCap / wakeLen;
+                wake.x *= s;
+                wake.y *= s;
+              }
+              const dv = Math.min(
+                ptrCfg.maxPushSpeedPxS * speedGate * falloff,
+                ptrCfg.pushStrength * speedGate * falloff * dt
+              );
+              const mag = dv * mass;
+              b.applyImpulse({ x: nx * mag, y: ny * mag, z: 0 }, true);
+            }
+          }
+        } else {
+          wake.x = 0;
+          wake.y = 0;
+        }
+
         const swayX = Math.sin(omegaX * t + it.seed) * ampX;
         const swayY = Math.cos(omegaY * t + it.seed * 1.37) * ampY;
-        const targetX = THREE.MathUtils.clamp(anc[0] + swayX, hudLeft + hw, hudRight - hw);
-        const targetY = THREE.MathUtils.clamp(anc[1] + swayY, hudBottom + hh, hudTop - hh);
+        const targetX = THREE.MathUtils.clamp(anc[0] + swayX + wake.x, hudLeft + hw, hudRight - hw);
+        const targetY = THREE.MathUtils.clamp(anc[1] + swayY + wake.y, hudBottom + hh, hudTop - hh);
 
         if (drag && drag.idx === i) {
           const dtx = THREE.MathUtils.clamp(
@@ -764,36 +833,6 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
             const iz = mass * ((it.width * it.width + it.height * it.height) / 12);
             const tz = (-errRot * spring.uprightK - av * spring.uprightC) * iz * dt;
             b.applyTorqueImpulse({ x: 0, y: 0, z: tz }, true);
-          }
-
-          // S3 Speed-gated pointer influence (Stack only, zero below 180px/s, capped at 32px)
-          if (
-            chapterIdx === 2 &&
-            isFinePointer &&
-            !drag &&
-            ptr.inside &&
-            speedGate > 0
-          ) {
-            const rx = pos.x - ptr.hudX;
-            const ry = pos.y - ptr.hudY;
-            const dist = Math.hypot(rx, ry);
-            const radius = Math.max(ptrCfg.radiusPx, it.width * 0.65);
-            if (dist > 1 && dist < radius) {
-              const offsetFromTarget = Math.hypot(pos.x - targetX, pos.y - targetY);
-              const capFactor = Math.max(0, 1 - offsetFromTarget / ptrCfg.maxDispPx);
-              if (capFactor > 0) {
-                const falloff = 1 - dist / radius;
-                const dv = Math.min(
-                  ptrCfg.maxPushSpeedPxS * speedGate * falloff,
-                  ptrCfg.pushStrength * speedGate * falloff * capFactor * dt
-                );
-                const mag = dv * mass;
-                b.applyImpulse(
-                  { x: (rx / dist) * mag, y: (ry / dist) * mag, z: 0 },
-                  true
-                );
-              }
-            }
           }
 
           // Gentle velocity brake while cursor hovers over a clickable Contact sphere

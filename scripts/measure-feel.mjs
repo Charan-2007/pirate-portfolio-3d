@@ -653,13 +653,23 @@ async function main() {
       { id: dragChip.id }
     );
     await page.mouse.up();
+    const s5Rows = await s5ReturnPromise;
+    await sleep(400);
+
+    // Separate visual contact-sheet pass so page.screenshot() stalls do not skew the rAF tau fit
+    const dragChip2 = await page.evaluate((id) => window.__app.state().items.find((x) => x.id === id), dragChip.id);
+    const dx2 = Math.min(220, Math.max(140, 1220 - dragChip2.screen.x));
+    const s5Pts2 = buildSmoothPath({ x: dragChip2.screen.x, y: dragChip2.screen.y }, { x: dragChip2.screen.x + dx2, y: dragChip2.screen.y - 24 }, 160, 16);
+    await page.mouse.move(dragChip2.screen.x, dragChip2.screen.y);
+    await page.mouse.down();
+    await replayPath(page, s5Pts2);
+    await page.mouse.up();
     const s5T0 = performance.now();
     for (const ms of s5ShotTimes) {
       const wait = s5T0 + ms - performance.now();
       if (wait > 0) await sleep(wait);
       ourS5Pngs.push(PNG.sync.read(await page.screenshot()));
     }
-    const s5Rows = await s5ReturnPromise;
 
     // Fit exponential decay from release peak
     let peakIdx = 0;

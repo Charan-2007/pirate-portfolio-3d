@@ -167,3 +167,16 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
   1. `@react-three/rapier@1.5.0` both statically imports `EventQueue` from `@dimforge/rapier3d-compat` and dynamically runs `await import('@dimforge/rapier3d-compat')` followed by `r.init()`.
   2. Vite's dep optimizer splits that dynamic import into an unversioned content-hashed chunk (`rapier.es-FHXGLNDF.js`, `Cache-Control: max-age=31536000,immutable`), while `@react-three_rapier.js?v=<new>` imports `chunk-JIJQ3IOI.js?v=<new>`.
   3. After deleting `node_modules/.vite` (or any optimizer hash change), the browser serves the cached `rapier.es-FHXGLNDF.js` pointing at `chunk-JIJQ3IOI.js?v=<old>`, so `r.init()` initializes the old module while `new EventQueue(false)` runs on the uninitialized new module.
+
+## Stage 2 — Carousel Gesture Fix & Feel Match Status (WIP)
+- **Step 1 (`474452b`):** Projects carousel gesture model complete (`WHEEL_PX_PER_CARD = 56`, ~72% of prior `40 px` / `0.025 cards/px`, cap 4 cards/gesture, `400 ms` end rest, `900 px / 1000 ms` exit, inertia-tail detection, `500 ms` arrival ignore, `600 ms` cooldown, `±0.25` rubber-band, `"Keep scrolling to sail on"` hint on cards 0 & 6). `humanWheel` updated to dispatch `WheelEvent`s at `16 ms` inside the page (Playwright IPC `mouse.wheel` stalled ~235 ms/event). All carousel tests passed on `1280x720` & `390x844`.
+- **Step 2 (`scripts/measure-feel.mjs`):** **23/23 PASS (0 HARD failures)** after adding clamped per-chip wake-offset physics (`maxDispPx * speedGate`), post-drag wake suppression (`350 ms`), `tauScaleInMs = 49 / tauScaleOutMs = 59`, and separating S5 contact-sheet screenshots from the rAF decay fit.
+  - S1: `871 ms` (ref `983 ±25%`), stagger `47 ms` (`60 ±30%`), `power2Out` RMS `0.0000`.
+  - S2: `xAmp 30.38 px` (`33.6`), `yAmp 27.57 px` (`30.2`), `perX 8.33 s` (`7.7`), `perY 5.0 s` (`5.0`), `maxRot 10.78°` (`<=12°`).
+  - S3: `150 px/s` calm (`maxVel 42.6` vs `preV 33.3`), `600 px/s` bump (`+6.4 px`), `2000 px/s` `23.1 px` (`19.1–38.3 px`).
+  - S4/S6: `1.160x` (`1.16`), scale `96/134 ms` (`110/130`), colour `194/300 ms` (`208/294`), Gold `#F2C14E` / `#0D1117` (`11.28:1`), native cursors (`grab`/`pointer`), MentorPick non-link (`href=null, cursor=grab`).
+  - S5 & Soak: `τ = 480 ms (rms=0.063)` (`530 ±25%`); 60 s soak `nan=0, oob=0, errs=0` (`194` ticks).
+- **Full `npm run verify`:** **36/38 HARD PASS** (`HARD failures: 2`). Remaining to fix and re-run:
+  1. `1280x720` `ch2-stack`: `stack-3-python-basic- rot=13.7deg (>12)` & `stack-9-mongodb rot=14.7deg (>12)` — strengthen `uprightK` (`26 → 55`), `uprightC` (`8 → 14`), and trim `idle.rotAmpDeg` (`6 → 5`) in `src/data/floatConfig.js`.
+  2. `1280x720` `Dev-mode smoke (fresh .vite)`: `page.goto` hit `30000ms` timeout during cold Vite dep-optimization under CPU load (re-verify cleanly after #1).
+- **Viewed (6/6 budget):** `verify/compare-s4-hover.png`, `verify/compare-s5-return.png`, `verify/1280x720-stack-settled.png`, `verify/1280x720-projects-settled.png`, `verify/390x844-projects-settled.png`, `verify/390x844-certs-settled.png`. All visually clean with zero overlap/clipping.
