@@ -1,0 +1,405 @@
+{
+  "opened": null,
+  "items": [
+    {
+      "txt": "mingshendu.com",
+      "aria": "mingshendu.com, open the chart",
+      "href": "#chart",
+      "cx": 0.1069,
+      "cy": 0.0606,
+      "w": 212,
+      "h": 38,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "Night",
+      "href": "",
+      "cx": 0.9643,
+      "cy": 0.0605,
+      "w": 44,
+      "h": 44,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "01 Makerfern",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.3014,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "02 Cuescribe",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.3319,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "03 Forthsay",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.3625,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "04 Firmcounter",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.3931,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "05 OfferVet",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.4236,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "06 Fairsize",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.4542,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "07 Lotmara",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.4847,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "08 Stampwick",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.5153,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "09 Rightsocket",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.5458,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "10 CalPorter",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.5764,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "11 Pencilhop",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.6069,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "12 Examen Studio",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.6375,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "13 Kwelby",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.6681,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "",
+      "aria": "14 Laurelroll",
+      "href": "",
+      "cx": 0.0373,
+      "cy": 0.6986,
+      "w": 34,
+      "h": 22,
+      "vis": true
+    },
+    {
+      "txt": "Makerfern",
+      "aria": "",
+      "href": "#makerfern",
+      "cx": 0.3203,
+      "cy": 0.8435,
+      "w": 100,
+      "h": 51,
+      "vis": true
+    },
+    {
+      "txt": "Cuescribe",
+      "aria": "",
+      "href": "#cuescribe",
+      "cx": 0.7227,
+      "cy": 0.7296,
+      "w": 99,
+      "h": 51,
+      "vis": true
+    },
+    {
+      "txt": "Laurelroll",
+      "aria": "",
+      "href": "#laurelroll",
+      "cx": 0.1023,
+      "cy": 0.649,
+      "w": 92,
+      "h": 51,
+      "vis": true
+    },
+    {
+      "txt": "Scroll for the tour",
+      "aria": "Scroll for the tour",
+      "href": "#makerfern",
+      "cx": 0.0834,
+      "cy": 0.9528,
+      "w": 152,
+      "h": 36,
+      "vis": true
+    },
+    {
+      "txt": "Quests: tasks & rewards",
+      "aria": "Quests and rewards",
+      "href": "",
+      "cx": 0.8965,
+      "cy": 0.8917,
+      "w": 204,
+      "h": 36,
+      "vis": true
+    },
+    {
+      "txt": "See all fourteen in a list",
+      "aria": "See all fourteen in a list",
+      "href": "#credits",
+      "cx": 0.9029,
+      "cy": 0.9528,
+      "w": 187,
+      "h": 36,
+      "vis": true
+    },
+    {
+      "txt": "Makerfern",
+      "aria": "01 Makerfern: a picture to something to make",
+      "href": "",
+      "cx": 0.1208,
+      "cy": 0.3921,
+      "w": 87,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Cuescribe",
+      "aria": "02 Cuescribe: a video to a transcript",
+      "href": "",
+      "cx": 0.1314,
+      "cy": 0.6254,
+      "w": 86,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Forthsay",
+      "aria": "03 Forthsay: a website to what AI says",
+      "href": "",
+      "cx": 0.1265,
+      "cy": 0.8699,
+      "w": 78,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Firmcounter",
+      "aria": "04 Firmcounter: a lien request to a counter",
+      "href": "",
+      "cx": 0.3009,
+      "cy": 0.9338,
+      "w": 98,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "OfferVet",
+      "aria": "05 OfferVet: a brand deal to the questions",
+      "href": "",
+      "cx": 0.5639,
+      "cy": 0.9129,
+      "w": 76,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Fairsize",
+      "aria": "06 Fairsize: a photo to the form size",
+      "href": "",
+      "cx": 0.7745,
+      "cy": 0.9185,
+      "w": 71,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Lotmara",
+      "aria": "07 Lotmara: an address to a site plan",
+      "href": "",
+      "cx": 0.9386,
+      "cy": 0.9143,
+      "w": 75,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Stampwick",
+      "aria": "08 Stampwick: a spreadsheet to labels",
+      "href": "",
+      "cx": 0.9578,
+      "cy": 0.5893,
+      "w": 92,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Rightsocket",
+      "aria": "09 Rightsocket: chatbot code to an install",
+      "href": "",
+      "cx": 0.9557,
+      "cy": 0.324,
+      "w": 97,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "CalPorter",
+      "aria": "10 CalPorter: a broken .ics to a calendar",
+      "href": "",
+      "cx": 0.8679,
+      "cy": 0.2879,
+      "w": 82,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Pencilhop",
+      "aria": "11 Pencilhop: a lesson to practice",
+      "href": "",
+      "cx": 0.7829,
+      "cy": 0.0824,
+      "w": 84,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Examen Studio",
+      "aria": "12 Examen Studio: a practice exam to weak spots",
+      "href": "",
+      "cx": 0.5492,
+      "cy": 0.0476,
+      "w": 116,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Kwelby",
+      "aria": "13 Kwelby: a forecast to paint hours",
+      "href": "",
+      "cx": 0.3601,
+      "cy": 0.1129,
+      "w": 68,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Laurelroll",
+      "aria": "14 Laurelroll: hours to an award",
+      "href": "",
+      "cx": 0.2419,
+      "cy": 0.256,
+      "w": 79,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "The house",
+      "aria": "The house: fourteen tools to one maker",
+      "href": "",
+      "cx": 0.5385,
+      "cy": 0.631,
+      "w": 89,
+      "h": 33,
+      "vis": true
+    },
+    {
+      "txt": "Chart",
+      "aria": "",
+      "href": "",
+      "cx": 0.4274,
+      "cy": 0.9531,
+      "w": 55,
+      "h": 30,
+      "vis": true
+    },
+    {
+      "txt": "Take the helm",
+      "aria": "",
+      "href": "",
+      "cx": 0.4902,
+      "cy": 0.9531,
+      "w": 106,
+      "h": 30,
+      "vis": true
+    },
+    {
+      "txt": "Sound off",
+      "aria": "",
+      "href": "",
+      "cx": 0.5628,
+      "cy": 0.9531,
+      "w": 80,
+      "h": 30,
+      "vis": true
+    }
+  ]
+}

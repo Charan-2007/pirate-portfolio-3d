@@ -1,0 +1,2641 @@
+{
+  "rest": {
+    "url": "https://mingshendu.com/",
+    "hash": "",
+    "dpr": 1.0000000149011612,
+    "canvases": [
+      {
+        "w": 1280,
+        "h": 720,
+        "cssW": 1280,
+        "cssH": 720,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "cx": 0.5,
+          "cy": 0.5
+        }
+      },
+      {
+        "w": 358,
+        "h": 444,
+        "cssW": 358,
+        "cssH": 444,
+        "rect": {
+          "x": 859,
+          "y": 2298,
+          "w": 358,
+          "h": 444,
+          "cx": 0.8114,
+          "cy": 3.5
+        }
+      }
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "mingshendu.com",
+        "aria": "mingshendu.com, open the chart",
+        "href": "#chart",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 31,
+          "y": 25,
+          "w": 212,
+          "h": 38,
+          "cx": 0.1069,
+          "cy": 0.0606
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Night",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1212,
+          "y": 22,
+          "w": 44,
+          "h": 44,
+          "cx": 0.9643,
+          "cy": 0.0605
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Makerfern",
+        "aria": "",
+        "href": "#makerfern",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 360,
+          "y": 582,
+          "w": 100,
+          "h": 51,
+          "cx": 0.3203,
+          "cy": 0.8435
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Cuescribe",
+        "aria": "",
+        "href": "#cuescribe",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 875,
+          "y": 500,
+          "w": 99,
+          "h": 51,
+          "cx": 0.7227,
+          "cy": 0.7296
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Laurelroll",
+        "aria": "",
+        "href": "#laurelroll",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 85,
+          "y": 442,
+          "w": 92,
+          "h": 51,
+          "cx": 0.1023,
+          "cy": 0.649
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Scroll for the tour",
+        "aria": "Scroll for the tour",
+        "href": "#makerfern",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 31,
+          "y": 668,
+          "w": 152,
+          "h": 36,
+          "cx": 0.0834,
+          "cy": 0.9528
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Quests: tasks & rewards",
+        "aria": "Quests and rewards",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1046,
+          "y": 624,
+          "w": 204,
+          "h": 36,
+          "cx": 0.8965,
+          "cy": 0.8917
+        }
+      },
+      {
+        "tag": "a",
+        "text": "See all fourteen in a list",
+        "aria": "See all fourteen in a list",
+        "href": "#credits",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1062,
+          "y": 668,
+          "w": 187,
+          "h": 36,
+          "cx": 0.9029,
+          "cy": 0.9528
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 1227,
+          "w": 112,
+          "h": 44,
+          "cx": 0.734,
+          "cy": 1.7349
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Makerfern",
+        "aria": "",
+        "href": "https://makerfern.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1006,
+          "y": 1227,
+          "w": 134,
+          "h": 44,
+          "cx": 0.8382,
+          "cy": 1.7349
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Cuescribe",
+        "aria": "",
+        "href": "#cuescribe",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 1281,
+          "w": 111,
+          "h": 23,
+          "cx": 0.7336,
+          "cy": 1.7954
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 1919,
+          "w": 114,
+          "h": 44,
+          "cx": 0.1432,
+          "cy": 2.6965
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Cuescribe",
+        "aria": "",
+        "href": "https://cuescribe.app",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 250,
+          "y": 1919,
+          "w": 136,
+          "h": 44,
+          "cx": 0.2485,
+          "cy": 2.6965
+        }
+      },
+      {
+        "tag": "button",
+        "text": "How people found Cuescribe",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 1886,
+          "w": 310,
+          "h": 21,
+          "cx": 0.2199,
+          "cy": 2.6347
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Forthsay",
+        "aria": "",
+        "href": "#forthsay",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 1973,
+          "w": 105,
+          "h": 23,
+          "cx": 0.1395,
+          "cy": 2.7569
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 2649,
+          "w": 116,
+          "h": 44,
+          "cx": 0.7354,
+          "cy": 3.7094
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Forthsay",
+        "aria": "",
+        "href": "https://forthsay.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1009,
+          "y": 2649,
+          "w": 125,
+          "h": 44,
+          "cx": 0.8374,
+          "cy": 3.7094
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Firmcounter",
+        "aria": "",
+        "href": "#firmcounter",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 2703,
+          "w": 127,
+          "h": 23,
+          "cx": 0.7397,
+          "cy": 3.7698
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 3347,
+          "w": 113,
+          "h": 44,
+          "cx": 0.1427,
+          "cy": 4.6798
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Firmcounter",
+        "aria": "",
+        "href": "https://firmcounter.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 249,
+          "y": 3347,
+          "w": 149,
+          "h": 44,
+          "cx": 0.2529,
+          "cy": 4.6798
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: OfferVet",
+        "aria": "",
+        "href": "#offervet",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 3401,
+          "w": 100,
+          "h": 23,
+          "cx": 0.1377,
+          "cy": 4.7402
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 4092,
+          "w": 114,
+          "h": 44,
+          "cx": 0.7347,
+          "cy": 5.7143
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try OfferVet",
+        "aria": "",
+        "href": "https://offervet.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1007,
+          "y": 4092,
+          "w": 123,
+          "h": 44,
+          "cx": 0.835,
+          "cy": 5.7143
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Fairsize",
+        "aria": "",
+        "href": "#fairsize",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 4146,
+          "w": 98,
+          "h": 23,
+          "cx": 0.7282,
+          "cy": 5.7747
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 4798,
+          "w": 112,
+          "h": 44,
+          "cx": 0.1424,
+          "cy": 6.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Fairsize",
+        "aria": "",
+        "href": "https://fairsize.app",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 248,
+          "y": 4798,
+          "w": 112,
+          "h": 44,
+          "cx": 0.2376,
+          "cy": 6.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Lotmara",
+        "aria": "",
+        "href": "#lotmara",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 4852,
+          "w": 99,
+          "h": 23,
+          "cx": 0.1372,
+          "cy": 6.7547
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 5518,
+          "w": 116,
+          "h": 44,
+          "cx": 0.7354,
+          "cy": 7.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Lotmara",
+        "aria": "",
+        "href": "https://lotmara.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1009,
+          "y": 5518,
+          "w": 121,
+          "h": 44,
+          "cx": 0.8359,
+          "cy": 7.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Stampwick",
+        "aria": "",
+        "href": "#stampwick",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 5572,
+          "w": 121,
+          "h": 23,
+          "cx": 0.7372,
+          "cy": 7.7547
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 6238,
+          "w": 112,
+          "h": 44,
+          "cx": 0.1423,
+          "cy": 8.6944
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Stampwick",
+        "aria": "",
+        "href": "https://stampwick.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 248,
+          "y": 6238,
+          "w": 139,
+          "h": 44,
+          "cx": 0.2482,
+          "cy": 8.6944
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Rightsocket",
+        "aria": "",
+        "href": "#rightsocket",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 6292,
+          "w": 116,
+          "h": 23,
+          "cx": 0.1441,
+          "cy": 8.7548
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 6958,
+          "w": 117,
+          "h": 44,
+          "cx": 0.7358,
+          "cy": 9.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Rightsocket",
+        "aria": "",
+        "href": "https://rightsocket.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1010,
+          "y": 6958,
+          "w": 152,
+          "h": 44,
+          "cx": 0.8486,
+          "cy": 9.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: CalPorter",
+        "aria": "",
+        "href": "#calporter",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 7012,
+          "w": 102,
+          "h": 23,
+          "cx": 0.7301,
+          "cy": 9.7547
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 7678,
+          "w": 111,
+          "h": 44,
+          "cx": 0.142,
+          "cy": 10.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try CalPorter",
+        "aria": "",
+        "href": "https://calporter.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 247,
+          "y": 7678,
+          "w": 125,
+          "h": 44,
+          "cx": 0.2421,
+          "cy": 10.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Pencilhop",
+        "aria": "",
+        "href": "#pencilhop",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 7732,
+          "w": 106,
+          "h": 23,
+          "cx": 0.14,
+          "cy": 10.7547
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 8400,
+          "w": 116,
+          "h": 44,
+          "cx": 0.7356,
+          "cy": 11.6965
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Pencilhop",
+        "aria": "",
+        "href": "https://pencilhop.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1010,
+          "y": 8400,
+          "w": 136,
+          "h": 44,
+          "cx": 0.8419,
+          "cy": 11.6965
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Examen Studio",
+        "aria": "",
+        "href": "#examenstudio",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 8454,
+          "w": 155,
+          "h": 23,
+          "cx": 0.7506,
+          "cy": 11.7569
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 9118,
+          "w": 111,
+          "h": 44,
+          "cx": 0.142,
+          "cy": 12.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Examen Studio",
+        "aria": "",
+        "href": "https://examenstudio.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 247,
+          "y": 9118,
+          "w": 164,
+          "h": 44,
+          "cx": 0.2572,
+          "cy": 12.6943
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Kwelby",
+        "aria": "",
+        "href": "#kwelby",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 9172,
+          "w": 89,
+          "h": 23,
+          "cx": 0.1333,
+          "cy": 12.7547
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 9873,
+          "w": 114,
+          "h": 44,
+          "cx": 0.7348,
+          "cy": 13.7435
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Kwelby →",
+        "aria": "",
+        "href": "https://kwelby.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1008,
+          "y": 9873,
+          "w": 128,
+          "h": 44,
+          "cx": 0.8373,
+          "cy": 13.7435
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: Laurelroll →",
+        "aria": "",
+        "href": "#laurelroll",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 9927,
+          "w": 151,
+          "h": 22,
+          "cx": 0.7489,
+          "cy": 13.8032
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 10547,
+          "w": 112,
+          "h": 44,
+          "cx": 0.1425,
+          "cy": 14.6798
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Try Laurelroll",
+        "aria": "",
+        "href": "https://laurelroll.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 249,
+          "y": 10547,
+          "w": 129,
+          "h": 44,
+          "cx": 0.2446,
+          "cy": 14.6798
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: the house",
+        "aria": "",
+        "href": "#house",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 126,
+          "y": 10601,
+          "w": 109,
+          "h": 23,
+          "cx": 0.1414,
+          "cy": 14.7402
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Step inside",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 11304,
+          "w": 112,
+          "h": 44,
+          "cx": 0.7338,
+          "cy": 15.7301
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Say hello on X",
+        "aria": "",
+        "href": "https://x.com/mingshendu",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1005,
+          "y": 11304,
+          "w": 131,
+          "h": 44,
+          "cx": 0.8365,
+          "cy": 15.7301
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Next: the credits",
+        "aria": "",
+        "href": "#credits",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 883,
+          "y": 11358,
+          "w": 108,
+          "h": 23,
+          "cx": 0.7323,
+          "cy": 15.7905
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Makerfern",
+        "aria": "",
+        "href": "#makerfern",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 130,
+          "y": 11782,
+          "w": 77,
+          "h": 19,
+          "cx": 0.1316,
+          "cy": 16.377
+        }
+      },
+      {
+        "tag": "a",
+        "text": "makerfern.com",
+        "aria": "makerfern.com (opens in a new tab)",
+        "href": "https://makerfern.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 244,
+          "y": 11785,
+          "w": 87,
+          "h": 16,
+          "cx": 0.2244,
+          "cy": 16.3789
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Cuescribe",
+        "aria": "",
+        "href": "#cuescribe",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 130,
+          "y": 11827,
+          "w": 76,
+          "h": 19,
+          "cx": 0.1313,
+          "cy": 16.4396
+        }
+      },
+      {
+        "tag": "a",
+        "text": "cuescribe.app",
+        "aria": "cuescribe.app (opens in a new tab)",
+        "href": "https://cuescribe.app",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 250,
+          "y": 11830,
+          "w": 81,
+          "h": 16,
+          "cx": 0.2268,
+          "cy": 16.4416
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Forthsay",
+        "aria": "",
+        "href": "#forthsay",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 359,
+          "y": 11782,
+          "w": 65,
+          "h": 19,
+          "cx": 0.3057,
+          "cy": 16.377
+        }
+      },
+      {
+        "tag": "a",
+        "text": "forthsay.com",
+        "aria": "forthsay.com (opens in a new tab)",
+        "href": "https://forthsay.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 501,
+          "y": 11785,
+          "w": 76,
+          "h": 16,
+          "cx": 0.4212,
+          "cy": 16.3789
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Firmcounter",
+        "aria": "",
+        "href": "#firmcounter",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 359,
+          "y": 11827,
+          "w": 90,
+          "h": 19,
+          "cx": 0.3156,
+          "cy": 16.4396
+        }
+      },
+      {
+        "tag": "a",
+        "text": "firmcounter.com",
+        "aria": "firmcounter.com (opens in a new tab)",
+        "href": "https://firmcounter.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 483,
+          "y": 11830,
+          "w": 94,
+          "h": 16,
+          "cx": 0.4139,
+          "cy": 16.4416
+        }
+      },
+      {
+        "tag": "a",
+        "text": "OfferVet",
+        "aria": "",
+        "href": "#offervet",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 359,
+          "y": 11872,
+          "w": 63,
+          "h": 19,
+          "cx": 0.305,
+          "cy": 16.5023
+        }
+      },
+      {
+        "tag": "a",
+        "text": "offervet.com",
+        "aria": "offervet.com (opens in a new tab)",
+        "href": "https://offervet.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 503,
+          "y": 11875,
+          "w": 74,
+          "h": 16,
+          "cx": 0.4219,
+          "cy": 16.5042
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Fairsize",
+        "aria": "",
+        "href": "#fairsize",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 359,
+          "y": 11917,
+          "w": 57,
+          "h": 19,
+          "cx": 0.3026,
+          "cy": 16.5649
+        }
+      },
+      {
+        "tag": "a",
+        "text": "fairsize.app",
+        "aria": "fairsize.app (opens in a new tab)",
+        "href": "https://fairsize.app",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 511,
+          "y": 11920,
+          "w": 66,
+          "h": 16,
+          "cx": 0.425,
+          "cy": 16.5669
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Lotmara",
+        "aria": "",
+        "href": "#lotmara",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 605,
+          "y": 11782,
+          "w": 61,
+          "h": 19,
+          "cx": 0.4963,
+          "cy": 16.377
+        }
+      },
+      {
+        "tag": "a",
+        "text": "lotmara.com",
+        "aria": "lotmara.com (opens in a new tab)",
+        "href": "https://lotmara.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 751,
+          "y": 11785,
+          "w": 72,
+          "h": 16,
+          "cx": 0.6149,
+          "cy": 16.3789
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Stampwick",
+        "aria": "",
+        "href": "#stampwick",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 605,
+          "y": 11827,
+          "w": 82,
+          "h": 19,
+          "cx": 0.5048,
+          "cy": 16.4396
+        }
+      },
+      {
+        "tag": "a",
+        "text": "stampwick.com",
+        "aria": "stampwick.com (opens in a new tab)",
+        "href": "https://stampwick.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 732,
+          "y": 11830,
+          "w": 91,
+          "h": 16,
+          "cx": 0.6075,
+          "cy": 16.4416
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Rightsocket",
+        "aria": "",
+        "href": "#rightsocket",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 605,
+          "y": 11872,
+          "w": 88,
+          "h": 19,
+          "cx": 0.507,
+          "cy": 16.5023
+        }
+      },
+      {
+        "tag": "a",
+        "text": "rightsocket.com",
+        "aria": "rightsocket.com (opens in a new tab)",
+        "href": "https://rightsocket.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 730,
+          "y": 11875,
+          "w": 93,
+          "h": 16,
+          "cx": 0.6067,
+          "cy": 16.5042
+        }
+      },
+      {
+        "tag": "a",
+        "text": "CalPorter",
+        "aria": "",
+        "href": "#calporter",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 605,
+          "y": 11917,
+          "w": 70,
+          "h": 19,
+          "cx": 0.4999,
+          "cy": 16.5649
+        }
+      },
+      {
+        "tag": "a",
+        "text": "calporter.com",
+        "aria": "calporter.com (opens in a new tab)",
+        "href": "https://calporter.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 744,
+          "y": 11920,
+          "w": 79,
+          "h": 16,
+          "cx": 0.6119,
+          "cy": 16.5669
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Pencilhop",
+        "aria": "",
+        "href": "#pencilhop",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 851,
+          "y": 11782,
+          "w": 73,
+          "h": 19,
+          "cx": 0.6933,
+          "cy": 16.377
+        }
+      },
+      {
+        "tag": "a",
+        "text": "pencilhop.com",
+        "aria": "pencilhop.com (opens in a new tab)",
+        "href": "https://pencilhop.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1028,
+          "y": 11785,
+          "w": 85,
+          "h": 16,
+          "cx": 0.8362,
+          "cy": 16.3789
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Examen Studio",
+        "aria": "",
+        "href": "#examenstudio",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 851,
+          "y": 11827,
+          "w": 110,
+          "h": 19,
+          "cx": 0.7076,
+          "cy": 16.4396
+        }
+      },
+      {
+        "tag": "a",
+        "text": "examenstudio.com",
+        "aria": "examenstudio.com (opens in a new tab)",
+        "href": "https://examenstudio.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1003,
+          "y": 11830,
+          "w": 109,
+          "h": 16,
+          "cx": 0.8265,
+          "cy": 16.4416
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Kwelby",
+        "aria": "",
+        "href": "#kwelby",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 851,
+          "y": 11872,
+          "w": 53,
+          "h": 19,
+          "cx": 0.6857,
+          "cy": 16.5023
+        }
+      },
+      {
+        "tag": "a",
+        "text": "kwelby.com",
+        "aria": "kwelby.com (opens in a new tab)",
+        "href": "https://kwelby.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1044,
+          "y": 11875,
+          "w": 68,
+          "h": 16,
+          "cx": 0.8425,
+          "cy": 16.5042
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Laurelroll",
+        "aria": "",
+        "href": "#laurelroll",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 851,
+          "y": 11917,
+          "w": 68,
+          "h": 19,
+          "cx": 0.6912,
+          "cy": 16.5649
+        }
+      },
+      {
+        "tag": "a",
+        "text": "laurelroll.com",
+        "aria": "laurelroll.com (opens in a new tab)",
+        "href": "https://laurelroll.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1037,
+          "y": 11920,
+          "w": 76,
+          "h": 16,
+          "cx": 0.8395,
+          "cy": 16.5669
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Ming Shen Du",
+        "aria": "",
+        "href": "#house",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 192,
+          "y": 11985,
+          "w": 126,
+          "h": 24,
+          "cx": 0.1989,
+          "cy": 16.6626
+        }
+      },
+      {
+        "tag": "a",
+        "text": "mingshdu@gmail.com",
+        "aria": "",
+        "href": "mailto:mingshdu@gmail.com",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 834,
+          "y": 11991,
+          "w": 143,
+          "h": 17,
+          "cx": 0.7069,
+          "cy": 16.6657
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Copy",
+        "aria": "Copy the email address",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 983,
+          "y": 11993,
+          "w": 29,
+          "h": 15,
+          "cx": 0.7795,
+          "cy": 16.6674
+        }
+      },
+      {
+        "tag": "a",
+        "text": "LinkedIn",
+        "aria": "LinkedIn (opens in a new tab)",
+        "href": "https://www.linkedin.com/in/ming-d-3365b1451/",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1034,
+          "y": 11991,
+          "w": 53,
+          "h": 17,
+          "cx": 0.8289,
+          "cy": 16.6657
+        }
+      },
+      {
+        "tag": "a",
+        "text": "X",
+        "aria": "X (opens in a new tab)",
+        "href": "https://x.com/mingshendu",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1104,
+          "y": 11991,
+          "w": 9,
+          "h": 17,
+          "cx": 0.8657,
+          "cy": 16.6657
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Sail again",
+        "aria": "",
+        "href": "#start",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 130,
+          "y": 12023,
+          "w": 97,
+          "h": 40,
+          "cx": 0.1395,
+          "cy": 16.7264
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Open the chart",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 237,
+          "y": 12023,
+          "w": 133,
+          "h": 40,
+          "cx": 0.2372,
+          "cy": 16.7264
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Take the helm",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 380,
+          "y": 12023,
+          "w": 126,
+          "h": 40,
+          "cx": 0.3464,
+          "cy": 16.7264
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Quests",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 517,
+          "y": 12023,
+          "w": 81,
+          "h": 40,
+          "cx": 0.4352,
+          "cy": 16.7264
+        }
+      },
+      {
+        "tag": "a",
+        "text": "Unbox’d, my first school kiosk",
+        "aria": "",
+        "href": "./unboxd/index.html",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 926,
+          "y": 12028,
+          "w": 187,
+          "h": 30,
+          "cx": 0.7963,
+          "cy": 16.7264
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Makerfern",
+        "aria": "01 Makerfern: a picture to something to make",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 111,
+          "y": 266,
+          "w": 87,
+          "h": 33,
+          "cx": 0.1208,
+          "cy": 0.3921
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Cuescribe",
+        "aria": "02 Cuescribe: a video to a transcript",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 125,
+          "y": 434,
+          "w": 86,
+          "h": 33,
+          "cx": 0.1314,
+          "cy": 0.6254
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Forthsay",
+        "aria": "03 Forthsay: a website to what AI says",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 123,
+          "y": 610,
+          "w": 78,
+          "h": 33,
+          "cx": 0.1265,
+          "cy": 0.8699
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Firmcounter",
+        "aria": "04 Firmcounter: a lien request to a counter",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 336,
+          "y": 656,
+          "w": 98,
+          "h": 33,
+          "cx": 0.3009,
+          "cy": 0.9338
+        }
+      },
+      {
+        "tag": "button",
+        "text": "OfferVet",
+        "aria": "05 OfferVet: a brand deal to the questions",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 684,
+          "y": 641,
+          "w": 76,
+          "h": 33,
+          "cx": 0.5639,
+          "cy": 0.9129
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Fairsize",
+        "aria": "06 Fairsize: a photo to the form size",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 956,
+          "y": 645,
+          "w": 71,
+          "h": 33,
+          "cx": 0.7745,
+          "cy": 0.9185
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Lotmara",
+        "aria": "07 Lotmara: an address to a site plan",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1164,
+          "y": 642,
+          "w": 75,
+          "h": 33,
+          "cx": 0.9386,
+          "cy": 0.9143
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Stampwick",
+        "aria": "08 Stampwick: a spreadsheet to labels",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1180,
+          "y": 408,
+          "w": 92,
+          "h": 33,
+          "cx": 0.9578,
+          "cy": 0.5893
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Rightsocket",
+        "aria": "09 Rightsocket: chatbot code to an install",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1175,
+          "y": 217,
+          "w": 97,
+          "h": 33,
+          "cx": 0.9557,
+          "cy": 0.324
+        }
+      },
+      {
+        "tag": "button",
+        "text": "CalPorter",
+        "aria": "10 CalPorter: a broken .ics to a calendar",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 1070,
+          "y": 191,
+          "w": 82,
+          "h": 33,
+          "cx": 0.8679,
+          "cy": 0.2879
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Pencilhop",
+        "aria": "11 Pencilhop: a lesson to practice",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 960,
+          "y": 43,
+          "w": 84,
+          "h": 33,
+          "cx": 0.7829,
+          "cy": 0.0824
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Examen Studio",
+        "aria": "12 Examen Studio: a practice exam to weak spots",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 645,
+          "y": 18,
+          "w": 116,
+          "h": 33,
+          "cx": 0.5492,
+          "cy": 0.0476
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Kwelby",
+        "aria": "13 Kwelby: a forecast to paint hours",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 427,
+          "y": 65,
+          "w": 68,
+          "h": 33,
+          "cx": 0.3601,
+          "cy": 0.1129
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Laurelroll",
+        "aria": "14 Laurelroll: hours to an award",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 270,
+          "y": 168,
+          "w": 79,
+          "h": 33,
+          "cx": 0.2419,
+          "cy": 0.256
+        }
+      },
+      {
+        "tag": "button",
+        "text": "The house",
+        "aria": "The house: fourteen tools to one maker",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 645,
+          "y": 438,
+          "w": 89,
+          "h": 33,
+          "cx": 0.5385,
+          "cy": 0.631
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Chart",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 520,
+          "y": 671,
+          "w": 55,
+          "h": 30,
+          "cx": 0.4274,
+          "cy": 0.9531
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Take the helm",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 574,
+          "y": 671,
+          "w": 106,
+          "h": 30,
+          "cx": 0.4902,
+          "cy": 0.9531
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Sound off",
+        "aria": "",
+        "href": "",
+        "opacity": 1,
+        "visible": true,
+        "rect": {
+          "x": 680,
+          "y": 671,
+          "w": 80,
+          "h": 30,
+          "cx": 0.5628,
+          "cy": 0.9531
+        }
+      }
+    ],
+    "headings": [
+      {
+        "tag": "p",
+        "text": "Visited 0 of 14",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 31,
+          "y": 25,
+          "w": 1,
+          "h": 22,
+          "cx": 0.0244,
+          "cy": 0.0492
+        }
+      },
+      {
+        "tag": "h1",
+        "text": "This is Ming’s portfolio. Fourteen small web tools, each on an island of its own.",
+        "fontSize": "26px",
+        "opacity": 1,
+        "rect": {
+          "x": 812,
+          "y": 92,
+          "w": 437,
+          "h": 61,
+          "cx": 0.8051,
+          "cy": 0.1704
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Makerfern",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 862,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 1.2219
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a picture→something to make",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 904,
+          "w": 310,
+          "h": 57,
+          "cx": 0.8114,
+          "cy": 1.2945
+        }
+      },
+      {
+        "tag": "p",
+        "text": "68 free tools that turn a picture into something you can cut, print, stitch or paint.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 1114,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 1.5776
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Step inside: six of them have a machine in the workroom.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 1166,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 1.6492
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Cuescribe",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 1610,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 2.2604
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a video→a transcript",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 1651,
+          "w": 310,
+          "h": 28,
+          "cx": 0.2199,
+          "cy": 2.313
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a video into a transcript you can edit.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 1853,
+          "w": 310,
+          "h": 22,
+          "cx": 0.2199,
+          "cy": 2.5883
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Forthsay",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 2320,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 3.2474
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a website→what AI says",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 2362,
+          "w": 310,
+          "h": 28,
+          "cx": 0.8114,
+          "cy": 3.3001
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a website into a record of how ChatGPT, Claude, Gemini and Perplexity name, recommend and cite",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 2566,
+          "w": 310,
+          "h": 65,
+          "cx": 0.8114,
+          "cy": 3.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Firmcounter",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 3062,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 4.2771
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a lien request→a counter",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 3103,
+          "w": 310,
+          "h": 29,
+          "cx": 0.2199,
+          "cy": 4.3303
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a lien-reduction request into a reply an injury clinic can send.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 3286,
+          "w": 310,
+          "h": 44,
+          "cx": 0.2199,
+          "cy": 4.594
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "OfferVet",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 3757,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 5.2426
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a brand deal→the questions",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 3799,
+          "w": 310,
+          "h": 57,
+          "cx": 0.8114,
+          "cy": 5.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a brand-deal offer into the questions to ask before you say yes.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 4031,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 5.6285
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Fairsize",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 4491,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 6.2625
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a photo→the form size",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 4533,
+          "w": 310,
+          "h": 28,
+          "cx": 0.2199,
+          "cy": 6.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a photo into the exact size and file weight a form asks for.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 4736,
+          "w": 310,
+          "h": 44,
+          "cx": 0.2199,
+          "cy": 6.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Lotmara",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 5211,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 7.2625
+        }
+      },
+      {
+        "tag": "p",
+        "text": "an address→a site plan",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 5253,
+          "w": 310,
+          "h": 28,
+          "cx": 0.8114,
+          "cy": 7.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns an address into a to-scale site plan for a permit.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 5456,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 7.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Stampwick",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 5931,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 8.2624
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a spreadsheet→labels",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 5973,
+          "w": 310,
+          "h": 28,
+          "cx": 0.2199,
+          "cy": 8.3151
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a spreadsheet into print-ready address labels.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 6176,
+          "w": 310,
+          "h": 44,
+          "cx": 0.2199,
+          "cy": 8.6086
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "RIGHTSOCKET",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 6651,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 9.2625
+        }
+      },
+      {
+        "tag": "p",
+        "text": "chatbot code→an install",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 6693,
+          "w": 310,
+          "h": 28,
+          "cx": 0.8114,
+          "cy": 9.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns code a chatbot wrote into a package with install steps.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 6896,
+          "w": 309,
+          "h": 44,
+          "cx": 0.811,
+          "cy": 9.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "CalPorter",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 7371,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 10.2625
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a broken .ics→a calendar",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 7413,
+          "w": 310,
+          "h": 28,
+          "cx": 0.2199,
+          "cy": 10.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a broken calendar file into one that imports.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 7616,
+          "w": 310,
+          "h": 44,
+          "cx": 0.2199,
+          "cy": 10.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Pencilhop",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 8090,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 11.2603
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a lesson→practice",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 8131,
+          "w": 310,
+          "h": 31,
+          "cx": 0.8114,
+          "cy": 11.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a lesson into free practice a child can do, with no account.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 8338,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 11.6108
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Examen Studio",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 8811,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 12.2625
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a practice exam→weak spots",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 8853,
+          "w": 310,
+          "h": 28,
+          "cx": 0.2199,
+          "cy": 12.3152
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a practice exam into the weak spots to study next.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 9056,
+          "w": 310,
+          "h": 44,
+          "cx": 0.2199,
+          "cy": 12.6085
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Kwelby",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 9497,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 13.2147
+        }
+      },
+      {
+        "tag": "p",
+        "text": "a forecast→paint hours",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 9539,
+          "w": 310,
+          "h": 29,
+          "cx": 0.8114,
+          "cy": 13.2679
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns a forecast into the hours you can paint outside.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 9760,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 13.5862
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Because paint has opinions about the weather.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 9812,
+          "w": 310,
+          "h": 44,
+          "cx": 0.8114,
+          "cy": 13.6577
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Laurelroll",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 10262,
+          "w": 310,
+          "h": 36,
+          "cx": 0.2199,
+          "cy": 14.2771
+        }
+      },
+      {
+        "tag": "p",
+        "text": "hours→an award",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 10303,
+          "w": 310,
+          "h": 29,
+          "cx": 0.2199,
+          "cy": 14.3303
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Turns volunteer hours into a verified record.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 126,
+          "y": 10508,
+          "w": 310,
+          "h": 22,
+          "cx": 0.2199,
+          "cy": 14.6091
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "The house",
+        "fontSize": "35.84px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 10945,
+          "w": 310,
+          "h": 36,
+          "cx": 0.8114,
+          "cy": 15.2268
+        }
+      },
+      {
+        "tag": "p",
+        "text": "fourteen tools→one maker",
+        "fontSize": "24.32px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 10987,
+          "w": 310,
+          "h": 28,
+          "cx": 0.8114,
+          "cy": 15.2794
+        }
+      },
+      {
+        "tag": "p",
+        "text": "The house in the middle of the sea: three paintings that lead to the socials, and the prizes on the ",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 11191,
+          "w": 310,
+          "h": 65,
+          "cx": 0.8114,
+          "cy": 15.5879
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Step inside: tap a painting to follow it.",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 883,
+          "y": 11264,
+          "w": 310,
+          "h": 22,
+          "cx": 0.8114,
+          "cy": 15.6594
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Credits",
+        "fontSize": "14px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 11634,
+          "w": 824,
+          "h": 14,
+          "cx": 0.4236,
+          "cy": 16.1678
+        }
+      },
+      {
+        "tag": "h2",
+        "text": "Fourteen tools, one maker.",
+        "fontSize": "42px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 11654,
+          "w": 824,
+          "h": 42,
+          "cx": 0.4236,
+          "cy": 16.2151
+        }
+      },
+      {
+        "tag": "p",
+        "text": "0 of 14 islands visited",
+        "fontSize": "14px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 11706,
+          "w": 824,
+          "h": 18,
+          "cx": 0.4236,
+          "cy": 16.2707
+        }
+      },
+      {
+        "tag": "h3",
+        "text": "The long builds",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 11755,
+          "w": 201,
+          "h": 18,
+          "cx": 0.1801,
+          "cy": 16.3387
+        }
+      },
+      {
+        "tag": "h3",
+        "text": "The paperwork coast",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 359,
+          "y": 11755,
+          "w": 218,
+          "h": 18,
+          "cx": 0.3655,
+          "cy": 16.3387
+        }
+      },
+      {
+        "tag": "h3",
+        "text": "Built in a few days",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 605,
+          "y": 11755,
+          "w": 218,
+          "h": 18,
+          "cx": 0.5578,
+          "cy": 16.3387
+        }
+      },
+      {
+        "tag": "h3",
+        "text": "Lessons & trades",
+        "fontSize": "15px",
+        "opacity": 1,
+        "rect": {
+          "x": 851,
+          "y": 11755,
+          "w": 262,
+          "h": 18,
+          "cx": 0.767,
+          "cy": 16.3387
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Made by Ming Shen Du",
+        "fontSize": "14px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 11985,
+          "w": 187,
+          "h": 24,
+          "cx": 0.175,
+          "cy": 16.6626
+        }
+      },
+      {
+        "tag": "p",
+        "text": "LinkedIn X",
+        "fontSize": "14.5px",
+        "opacity": 1,
+        "rect": {
+          "x": 1034,
+          "y": 11991,
+          "w": 78,
+          "h": 17,
+          "cx": 0.8386,
+          "cy": 16.6657
+        }
+      },
+      {
+        "tag": "p",
+        "text": "Drawn live in your browser with three.js and hand-written shaders: no photos and no 3D models. The t",
+        "fontSize": "13px",
+        "opacity": 1,
+        "rect": {
+          "x": 130,
+          "y": 12075,
+          "w": 722,
+          "h": 38,
+          "cx": 0.3839,
+          "cy": 16.7971
+        }
+      }
+    ]
+  }
+}

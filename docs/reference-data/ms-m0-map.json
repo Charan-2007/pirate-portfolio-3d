@@ -1,0 +1,432 @@
+{
+  "anchors": [
+    {
+      "text": "mingshendu.com",
+      "href": "#chart"
+    },
+    {
+      "text": "",
+      "href": "#makerfern"
+    },
+    {
+      "text": "",
+      "href": "#cuescribe"
+    },
+    {
+      "text": "",
+      "href": "#laurelroll"
+    },
+    {
+      "text": "",
+      "href": "#makerfern"
+    },
+    {
+      "text": "",
+      "href": "#credits"
+    },
+    {
+      "text": "",
+      "href": "#cuescribe"
+    },
+    {
+      "text": "",
+      "href": "#forthsay"
+    },
+    {
+      "text": "",
+      "href": "#firmcounter"
+    },
+    {
+      "text": "",
+      "href": "#offervet"
+    },
+    {
+      "text": "",
+      "href": "#fairsize"
+    },
+    {
+      "text": "",
+      "href": "#lotmara"
+    },
+    {
+      "text": "",
+      "href": "#stampwick"
+    },
+    {
+      "text": "",
+      "href": "#rightsocket"
+    },
+    {
+      "text": "",
+      "href": "#calporter"
+    },
+    {
+      "text": "",
+      "href": "#pencilhop"
+    },
+    {
+      "text": "",
+      "href": "#examenstudio"
+    },
+    {
+      "text": "",
+      "href": "#kwelby"
+    },
+    {
+      "text": "",
+      "href": "#laurelroll"
+    },
+    {
+      "text": "",
+      "href": "#house"
+    },
+    {
+      "text": "",
+      "href": "#credits"
+    },
+    {
+      "text": "",
+      "href": "#makerfern"
+    },
+    {
+      "text": "",
+      "href": "#cuescribe"
+    },
+    {
+      "text": "",
+      "href": "#forthsay"
+    },
+    {
+      "text": "",
+      "href": "#firmcounter"
+    },
+    {
+      "text": "",
+      "href": "#offervet"
+    },
+    {
+      "text": "",
+      "href": "#fairsize"
+    },
+    {
+      "text": "",
+      "href": "#lotmara"
+    },
+    {
+      "text": "",
+      "href": "#stampwick"
+    },
+    {
+      "text": "",
+      "href": "#rightsocket"
+    },
+    {
+      "text": "",
+      "href": "#calporter"
+    },
+    {
+      "text": "",
+      "href": "#pencilhop"
+    },
+    {
+      "text": "",
+      "href": "#examenstudio"
+    },
+    {
+      "text": "",
+      "href": "#kwelby"
+    },
+    {
+      "text": "",
+      "href": "#laurelroll"
+    },
+    {
+      "text": "",
+      "href": "#house"
+    },
+    {
+      "text": "",
+      "href": "#start"
+    }
+  ],
+  "tickButtons": [
+    {
+      "text": "",
+      "aria": "Night",
+      "rect": {
+        "x": 1212,
+        "y": 22,
+        "w": 44,
+        "h": 44
+      }
+    },
+    {
+      "text": "",
+      "aria": "01 Makerfern",
+      "rect": {
+        "x": 31,
+        "y": 206,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "02 Cuescribe",
+      "rect": {
+        "x": 31,
+        "y": 228,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "03 Forthsay",
+      "rect": {
+        "x": 31,
+        "y": 250,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "04 Firmcounter",
+      "rect": {
+        "x": 31,
+        "y": 272,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "05 OfferVet",
+      "rect": {
+        "x": 31,
+        "y": 294,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "06 Fairsize",
+      "rect": {
+        "x": 31,
+        "y": 316,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "07 Lotmara",
+      "rect": {
+        "x": 31,
+        "y": 338,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "08 Stampwick",
+      "rect": {
+        "x": 31,
+        "y": 360,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "09 Rightsocket",
+      "rect": {
+        "x": 31,
+        "y": 382,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "10 CalPorter",
+      "rect": {
+        "x": 31,
+        "y": 404,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "11 Pencilhop",
+      "rect": {
+        "x": 31,
+        "y": 426,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "12 Examen Studio",
+      "rect": {
+        "x": 31,
+        "y": 448,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "13 Kwelby",
+      "rect": {
+        "x": 31,
+        "y": 470,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "14 Laurelroll",
+      "rect": {
+        "x": 31,
+        "y": 492,
+        "w": 34,
+        "h": 22
+      }
+    },
+    {
+      "text": "",
+      "aria": "Quests and rewards",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "text": "Firmcounter",
+      "aria": "04 Firmcounter: a lien request to a counter",
+      "rect": {
+        "x": 340,
+        "y": 601,
+        "w": 98,
+        "h": 33
+      }
+    },
+    {
+      "text": "OfferVet",
+      "aria": "05 OfferVet: a brand deal to the questions",
+      "rect": {
+        "x": 632,
+        "y": 641,
+        "w": 76,
+        "h": 33
+      }
+    },
+    {
+      "text": "The house",
+      "aria": "The house: fourteen tools to one maker",
+      "rect": {
+        "x": 605,
+        "y": 420,
+        "w": 89,
+        "h": 33
+      }
+    },
+    {
+      "text": "Goodtally",
+      "aria": "Wreck: Goodtally. Launched under this name. Renamed Laurelroll the next day: someone else already had it.",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "text": "Signal",
+      "aria": "Wreck: Signal. A desktop app that reads the internet and reports each night. Six phases, finished, never released.",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "text": "AgentFax",
+      "aria": "Wreck: AgentFax. A way for an AI assistant to send a fax. Built and shelved the same day: seven others had the idea first.",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "text": "Chart",
+      "aria": "",
+      "rect": {
+        "x": 520,
+        "y": 683,
+        "w": 55,
+        "h": 30
+      }
+    },
+    {
+      "text": "Take the helm",
+      "aria": "",
+      "rect": {
+        "x": 574,
+        "y": 683,
+        "w": 106,
+        "h": 30
+      }
+    },
+    {
+      "text": "Sound off",
+      "aria": "",
+      "rect": {
+        "x": 680,
+        "y": 683,
+        "w": 80,
+        "h": 30
+      }
+    },
+    {
+      "text": "Close",
+      "aria": "Close quests",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      }
+    }
+  ],
+  "canvases": [
+    {
+      "w": 1280,
+      "h": 720,
+      "cssW": 1280,
+      "cssH": 720,
+      "parentCls": ""
+    },
+    {
+      "w": 358,
+      "h": 444,
+      "cssW": 358,
+      "cssH": 444,
+      "parentCls": "card framed"
+    }
+  ],
+  "hash": "",
+  "url": "https://mingshendu.com/"
+}

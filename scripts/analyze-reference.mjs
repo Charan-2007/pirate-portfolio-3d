@@ -1,9 +1,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 
-const DATA_DIR = path.resolve('docs/reference-data');
-const FRAMES_DIR = path.resolve('docs/reference-frames');
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 2; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const k = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith('--')) {
+        out[k] = next;
+        i += 1;
+      } else {
+        out[k] = true;
+      }
+    }
+  }
+  return out;
+}
+
+const CLI = parseArgs(process.argv);
+const DATA_DIR = path.resolve(typeof CLI['data-dir'] === 'string' ? CLI['data-dir'] : 'docs/reference-data');
+const FRAMES_DIR = path.resolve(typeof CLI['frames-dir'] === 'string' ? CLI['frames-dir'] : 'docs/reference-frames');
 
 function readJson(name) {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf8'));
@@ -753,7 +773,28 @@ function analyzeS5(s5List) {
   return { results, sheets };
 }
 
-function main() {
+async function main() {
+  if (typeof CLI.scenario === 'string') {
+    const mod = await import(pathToFileURL(path.resolve(CLI.scenario)).href);
+    await mod.analyze({
+      PNG,
+      args: CLI,
+      dataDir: DATA_DIR,
+      framesDir: FRAMES_DIR,
+      readJson,
+      saveJson,
+      loadPng,
+      rgbToHex,
+      median,
+      meanStd,
+      dominantPeriod,
+      fitEasing,
+      buildContactSheet,
+      evenlySpacedIndices,
+      sampleRectMedianHex,
+    });
+    return;
+  }
   const s1 = analyzeS1(readJson('s1-entrance-exit.json'));
   const s2 = analyzeS2(readJson('s2-idle.json'));
   const s3 = analyzeS3(readJson('s3-pointer-influence.json'));

@@ -1,13 +1,33 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
 
-const OUT_DATA = path.resolve('docs/reference-data');
-const OUT_FRAMES = path.resolve('docs/reference-frames');
-const URL = 'https://www.andreysol.in';
-const VW = 1280;
-const VH = 720;
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 2; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const k = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith('--')) {
+        out[k] = next;
+        i += 1;
+      } else {
+        out[k] = true;
+      }
+    }
+  }
+  return out;
+}
+
+const CLI = parseArgs(process.argv);
+const OUT_DATA = path.resolve(typeof CLI['data-dir'] === 'string' ? CLI['data-dir'] : 'docs/reference-data');
+const OUT_FRAMES = path.resolve(typeof CLI['frames-dir'] === 'string' ? CLI['frames-dir'] : 'docs/reference-frames');
+const URL = typeof CLI.url === 'string' ? CLI.url : 'https://www.andreysol.in';
+const VW = Number(CLI.width) || 1280;
+const VH = Number(CLI.height) || 720;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT_DATA, { recursive: true });
@@ -271,6 +291,29 @@ function summarizeDeltas(deltas) {
 }
 
 async function main() {
+  if (typeof CLI.scenario === 'string') {
+    const mod = await import(pathToFileURL(path.resolve(CLI.scenario)).href);
+    const targetUrl = typeof CLI.url === 'string' ? CLI.url : (mod.defaultUrl || URL);
+    await mod.run({
+      chromium,
+      PNG,
+      url: targetUrl,
+      args: CLI,
+      outData: OUT_DATA,
+      outFrames: OUT_FRAMES,
+      VW,
+      VH,
+      sleep,
+      saveJson,
+      makeDir,
+      buildSmoothPath,
+      replayPath,
+      recordScreencast,
+      sampleRafDeltas,
+      summarizeDeltas,
+    });
+    return;
+  }
   const browser = await chromium.launch({
     channel: 'chrome',
     headless: false,
