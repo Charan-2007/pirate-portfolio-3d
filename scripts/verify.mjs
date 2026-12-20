@@ -907,6 +907,48 @@ async function runPhysicsChecks(page, vp, ctx) {
   return issues;
 }
 
+async function humanWheel(page, dir, deltas, vp) {
+  const x = vp ? Math.round(vp.width * 0.52) : 640;
+  const y = vp ? Math.round(vp.height * 0.36) : 260;
+  await page.evaluate(
+    async ({ dir: d, deltas: list, x: px, y: py }) => {
+      const target = document.elementFromPoint(px, py) || document.querySelector('[data-stage]') || document.body;
+      for (const mag of list) {
+        target.dispatchEvent(
+          new WheelEvent('wheel', {
+            deltaY: d * mag,
+            deltaX: 0,
+            deltaMode: 0,
+            clientX: px,
+            clientY: py,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+        await new Promise((r) => setTimeout(r, 16));
+      }
+    },
+    { dir, deltas, x, y }
+  );
+}
+
+async function resetToProjectCard(page, cardIdx, vp) {
+  const st = await page.evaluate(() => window.__app.state());
+  if (st.chapter !== 3) {
+    await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
+    await waitForSettled(page, 3);
+  }
+  const cur = await page.evaluate(() => window.__app.state().carousel?.index ?? 0);
+  const diff = cardIdx - cur;
+  const key = diff > 0 ? 'ArrowRight' : 'ArrowLeft';
+  for (let i = 0; i < Math.abs(diff); i += 1) {
+    await page.keyboard.press(key);
+    await sleep(30);
+  }
+  await sleep(120);
+  await page.mouse.move(Math.round(vp.width * 0.52), Math.round(vp.height * 0.36));
+}
+
 async function runProjectsChecks(page, vp) {
   const issues = [];
 
@@ -1009,7 +1051,6 @@ async function runProjectsChecks(page, vp) {
       if (stillVis) issues.push('ch3 Escape did not close project detail');
     }
 
-    // Ensure carousel resets to index 0, test single wheel step inside carousel, then 500px overscroll back to ch 2
     await rows.nth(0).hover().catch(() => {});
     await page.locator('[data-testid="timeline"] button[data-stop]').nth(2).click();
     await waitForSettled(page, 2);
@@ -1017,51 +1058,82 @@ async function runProjectsChecks(page, vp) {
     await waitForSettled(page, 3);
     await sleep(240);
 
-    await page.mouse.move(Math.round(vp.width * 0.52), Math.round(vp.height * 0.36));
-    await page.mouse.wheel(0, 90);
-    await sleep(240);
-    const afterWheel = await page.evaluate(() => window.__app.state());
-    if (afterWheel.chapter !== 3 || (afterWheel.carousel?.index ?? 0) < 1) {
-      issues.push(`ch3 wheel advance failed ch=${afterWheel.chapter} idx=${afterWheel.carousel?.index}`);
+    // End-stop hint visible at card 0 (index 0)
+    const hintStart = page.locator('[data-testid="carousel-end-hint"]');
+    if (!(await hintStart.isVisible().catch(() => false))) {
+      issues.push('ch3 end-stop hint missing at card 0');
     }
 
-    // Return to card 0, verify mild wheel up does NOT exit immediately, then 500px+ exits to chapter 2
-    await page.mouse.wheel(0, -90);
+    // 1. Slow gesture from card 4 (index 3) toward card 1 (index 0): never exits, lands in [1, 2]
+    await resetToProjectCard(page, 3, vp);
+    await sleep(260);
+    await humanWheel(page, -1, [35, 30, 22, 14, 8], vp);
     await sleep(220);
-    await page.mouse.wheel(0, -140);
-    await sleep(180);
-    const stayCh = await page.evaluate(() => window.__app.state().target);
-    if (stayCh !== 3) {
-      issues.push(`ch3 mild overscroll jumped prematurely to ${stayCh}`);
+    const afterSlow = await page.evaluate(() => window.__app.state());
+    if (afterSlow.target !== 3 || afterSlow.chapter !== 3) {
+      issues.push(`ch3 slow gesture exited ch=${afterSlow.chapter} target=${afterSlow.target}`);
+    } else if ((afterSlow.carousel?.index ?? -1) < 1 || (afterSlow.carousel?.index ?? -1) > 2) {
+      issues.push(`ch3 slow gesture from card 4 ended idx=${afterSlow.carousel?.index} (expected 1-2)`);
     }
 
-    for (let k = 0; k < 6; k += 1) {
-      await page.mouse.wheel(0, -120);
-      await sleep(30);
+    // Hint hidden on middle cards
+    if (await hintStart.isVisible().catch(() => false)) {
+      issues.push(`ch3 end-stop hint visible on middle card idx=${afterSlow.carousel?.index}`);
     }
+
+    // 2. Medium gesture from card 4 toward card 1: crosses ~3 cards, overshoots safely, never exits
+    await resetToProjectCard(page, 3, vp);
+    await sleep(260);
+    await humanWheel(page, -1, [70, 62, 50, 38, 28, 20, 12, 8], vp);
+    await sleep(80);
+    const afterMed = await page.evaluate(() => window.__app.state());
+    if (afterMed.target !== 3 || afterMed.chapter !== 3) {
+      issues.push(`ch3 medium gesture exited ch=${afterMed.chapter} target=${afterMed.target}`);
+    } else if ((afterMed.carousel?.index ?? -1) > 1) {
+      issues.push(`ch3 medium gesture crossed too few cards idx=${afterMed.carousel?.index} (expected 0-1)`);
+    }
+
+    // 3. Momentum tail immediately after arriving at card 0 never exits
+    await humanWheel(page, -1, [120, 90, 60, 35, 20, 10], vp);
+    await sleep(260);
+    const afterTail = await page.evaluate(() => window.__app.state());
+    if (afterTail.target !== 3 || afterTail.chapter !== 3) {
+      issues.push(`ch3 arrival momentum tail exited ch=${afterTail.chapter} target=${afterTail.target}`);
+    }
+
+    // 4. Fast gesture from card 4 overshooting card 1 (>1000px total): never exits
+    await sleep(650);
+    await resetToProjectCard(page, 3, vp);
+    await sleep(260);
+    await humanWheel(page, -1, [160, 150, 140, 130, 120, 95, 70, 50, 35, 22, 14, 9], vp);
+    await sleep(260);
+    const afterFast = await page.evaluate(() => window.__app.state());
+    if (afterFast.target !== 3 || afterFast.chapter !== 3) {
+      issues.push(`ch3 fast overshoot exited ch=${afterFast.chapter} target=${afterFast.target}`);
+    } else if ((afterFast.carousel?.index ?? -1) !== 0) {
+      issues.push(`ch3 fast overshoot stopped at idx=${afterFast.carousel?.index} (expected 0)`);
+    }
+
+    // 5. Deliberate >=1200px gesture started at rest on card 0 (>500ms) exits backward to ch 2
+    await sleep(650);
+    await humanWheel(page, -1, Array(12).fill(110), vp);
     await waitForSettled(page, 2);
     const backed = await page.evaluate(() => window.__app.state().chapter);
     if (backed !== 2) {
-      issues.push(`ch3 500px backward overscroll ended at ch=${backed}`);
+      issues.push(`ch3 deliberate backward exit ended at ch=${backed}`);
     }
 
-    // Return to ch3, go to last project (index 6), overscroll forward >= 500px -> sails to ch 4
-    await page.locator('[data-testid="timeline"] button[data-stop]').nth(3).click();
-    await waitForSettled(page, 3);
-    for (let k = 0; k < 6; k += 1) {
-      await page.keyboard.press('ArrowRight');
-      await sleep(40);
+    // 6. On card 7 (index 6), end-stop hint shows & deliberate >=1200px gesture exits forward to ch 4
+    await resetToProjectCard(page, 6, vp);
+    if (!(await hintStart.isVisible().catch(() => false))) {
+      issues.push('ch3 end-stop hint missing at card 6');
     }
-    await sleep(220);
-    await page.mouse.move(Math.round(vp.width * 0.52), Math.round(vp.height * 0.36));
-    for (let k = 0; k < 6; k += 1) {
-      await page.mouse.wheel(0, 120);
-      await sleep(30);
-    }
+    await sleep(650);
+    await humanWheel(page, 1, Array(12).fill(110), vp);
     await waitForSettled(page, 4);
     const fwd = await page.evaluate(() => window.__app.state().chapter);
     if (fwd !== 4) {
-      issues.push(`ch3 500px forward overscroll ended at ch=${fwd}`);
+      issues.push(`ch3 deliberate forward exit ended at ch=${fwd}`);
     }
   }
 
@@ -1410,7 +1482,7 @@ async function main() {
         addResult(vp.name, 'Rapier Stack/Certificates/Contact physics, bounds, throw & click', physIssues.length === 0, physIssues.join(' | ') || 'clean');
 
         const projIssues = await runProjectsChecks(page, vp);
-        addResult(vp.name, 'Projects 3D carousel, hover list, detail panel & 500px overscroll', projIssues.length === 0, projIssues.join(' | ') || 'clean');
+        addResult(vp.name, 'Projects 3D carousel, hover list, detail panel & wheel gesture exit', projIssues.length === 0, projIssues.join(' | ') || 'clean');
 
         if (!vp.mobile) {
           await captureFilmstrip(page, 4, 3, '4to3');

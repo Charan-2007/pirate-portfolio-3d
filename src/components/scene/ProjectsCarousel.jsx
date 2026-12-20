@@ -192,14 +192,24 @@ export default function ProjectsCarousel() {
     grp.visible = nearProjects;
     if (!nearProjects) return;
 
+    const dt = Math.min(delta, 0.05);
+    if (performance.now() - (worldMotion.carousel.lastWheelAt || 0) > 120) {
+      const rbDecay = Math.exp(-dt * 12);
+      worldMotion.carousel.rubberBand = (worldMotion.carousel.rubberBand || 0) * rbDecay;
+      if (Math.abs(worldMotion.carousel.rubberBand) < 0.002) {
+        worldMotion.carousel.rubberBand = 0;
+      }
+    }
+    const rb = THREE.MathUtils.clamp(worldMotion.carousel.rubberBand || 0, -0.25, 0.25);
+
     const targetFloat = dragRef.current
       ? worldMotion.carousel.offset
-      : carouselIndex;
+      : carouselIndex + rb;
 
     if (reducedMotion || worldMotion.reducedMotion) {
       smoothOffsetRef.current = carouselIndex;
     } else {
-      const k = 1 - Math.exp(-Math.min(delta, 0.05) * 10);
+      const k = 1 - Math.exp(-dt * 10);
       smoothOffsetRef.current = THREE.MathUtils.lerp(
         smoothOffsetRef.current,
         targetFloat,

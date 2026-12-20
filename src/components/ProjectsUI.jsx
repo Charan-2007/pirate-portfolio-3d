@@ -160,6 +160,17 @@ export default function ProjectsUI() {
         })}
       </nav>
 
+      {/* Quiet end-stop hint shown only at first or last card */}
+      {(carouselIndex === 0 || carouselIndex === projects.length - 1) && !selectedProject && (
+        <p
+          data-testid="carousel-end-hint"
+          aria-live="polite"
+          className="pointer-events-none fixed bottom-[126px] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-[#111111]/[0.88] px-3 py-1 font-mono text-[10px] tracking-[0.08em] text-white/75 sm:bottom-[76px]"
+        >
+          Keep scrolling to sail on
+        </p>
+      )}
+
       {/* Project Detail Dialog */}
       <AnimatePresence>
         {selectedProject && (

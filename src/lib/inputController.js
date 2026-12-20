@@ -1,19 +1,58 @@
 import { CHAPTER_META, getIndexFromHash } from '../data/chapters';
 import { useWorldStore, worldMotion } from './worldStore';
 
+const WHEEL_GESTURE_GAP_MS = 180;
+const WHEEL_END_REST_MS = 400;
+const WHEEL_EXIT_PX = 900;
+const WHEEL_EXIT_WINDOW_MS = 1000;
+const WHEEL_ARRIVAL_IGNORE_MS = 500;
+const WHEEL_COOLDOWN_MS = 600;
+// Previous speed: 1 card / 40px = 0.025 cards/px. New (~72%): 1 card / 56px ≈ 0.0179 cards/px.
+const WHEEL_PX_PER_CARD = 56;
+const WHEEL_MAX_CARDS_PER_GESTURE = 4;
+
 export function attachInputController(stageEl) {
   let wheelAcc = 0;
   let wheelCooldownUntil = 0;
+  let arrivalIgnoreUntil = 0;
   let lastWheelEventAt = 0;
-  let carouselWheelAcc = 0;
-  let carouselCooldownUntil = 0;
-  let overscrollAcc = 0;
-  let overscrollStart = 0;
-  let overscrollDir = 0;
+
+  let gestureStartTime = 0;
+  let gestureStartIdx = 0;
+  let gestureCanExit = false;
+  let gestureExitDir = 0;
+  let gestureExitAcc = 0;
+  let gestureStepAcc = 0;
+  let gesturePrevAbs = 0;
+  let gesturePeakAbs = 0;
+  let gestureTailCount = 0;
+  let gestureInTail = false;
+  let endRestSince = performance.now();
+  let lastObservedIdx = -1;
+  let failedExitTimer = null;
 
   let touchStartX = 0;
   let touchStartY = 0;
   let touchTracking = false;
+
+  const clearFailedExitTimer = () => {
+    if (failedExitTimer !== null) {
+      clearTimeout(failedExitTimer);
+      failedExitTimer = null;
+    }
+  };
+
+  const resetGesture = () => {
+    gestureCanExit = false;
+    gestureExitDir = 0;
+    gestureExitAcc = 0;
+    gestureStepAcc = 0;
+    gesturePrevAbs = 0;
+    gesturePeakAbs = 0;
+    gestureTailCount = 0;
+    gestureInTail = false;
+    clearFailedExitTimer();
+  };
 
   const isIgnoredTarget = (target) => {
     if (!(target instanceof Element)) return false;
@@ -30,9 +69,8 @@ export function attachInputController(stageEl) {
     if (store.locked || store.selectedProjectId || store.aiPopoverOpen) return;
 
     const now = performance.now();
-    if (now < wheelCooldownUntil) return;
 
-    // Chapter 3 (Projects): scrub 01-07 carousel, require 500px or 800ms overscroll to sail out
+    // Chapter 3 (Projects): strict gesture-gated wheel scrub & deliberate end-stop exit
     if (store.chapter === 3 && store.target === 3) {
       const rawDelta =
         Math.abs(event.deltaX) > Math.abs(event.deltaY)
@@ -40,51 +78,116 @@ export function attachInputController(stageEl) {
           : event.deltaY;
       if (Math.abs(rawDelta) < 1) return;
 
-      const dir = rawDelta > 0 ? 1 : -1;
       const curIdx = store.carouselIndex ?? 0;
+      if (curIdx !== lastObservedIdx) {
+        lastObservedIdx = curIdx;
+        endRestSince = curIdx === 0 || curIdx === 6 ? (worldMotion.carousel.lastIndexChangeAt || now) : null;
+      }
 
-      if ((dir > 0 && curIdx < 6) || (dir < 0 && curIdx > 0)) {
-        overscrollAcc = 0;
-        overscrollStart = 0;
-        overscrollDir = 0;
-        if (now - lastWheelEventAt > 240) carouselWheelAcc = 0;
+      if (now < wheelCooldownUntil || now < arrivalIgnoreUntil) {
         lastWheelEventAt = now;
-        carouselWheelAcc += rawDelta;
+        return;
+      }
 
-        if (now >= carouselCooldownUntil && Math.abs(carouselWheelAcc) >= 40) {
-          carouselWheelAcc = 0;
-          carouselCooldownUntil = now + 110;
-          store.setCarouselIndex(curIdx + dir);
+      const dir = rawDelta > 0 ? 1 : -1;
+      const absDelta = Math.abs(rawDelta);
+
+      // Start a fresh gesture after >= 180ms gap
+      const isNewGesture = lastWheelEventAt === 0 || now - lastWheelEventAt >= WHEEL_GESTURE_GAP_MS;
+      if (isNewGesture) {
+        resetGesture();
+        gestureStartTime = now;
+        gestureStartIdx = curIdx;
+        const atEnd = curIdx === 0 || curIdx === 6;
+        const restBase = endRestSince !== null ? endRestSince : worldMotion.carousel.lastIndexChangeAt;
+        gestureCanExit = atEnd && restBase !== null && now - restBase >= WHEEL_END_REST_MS;
+        gestureExitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
+      }
+      lastWheelEventAt = now;
+      worldMotion.carousel.lastWheelAt = now;
+
+      // Track monotonic inertia tail (3+ strictly decreasing deltas after a larger one)
+      if (gesturePeakAbs > 0 && absDelta < gesturePrevAbs - 0.1) {
+        gestureTailCount += 1;
+        if (gestureTailCount >= 3) gestureInTail = true;
+      } else if (absDelta > gesturePrevAbs + 0.1) {
+        gestureTailCount = 0;
+      }
+      gesturePeakAbs = Math.max(gesturePeakAbs, absDelta);
+      gesturePrevAbs = absDelta;
+
+      // Moving inward between cards (never exits)
+      if ((dir > 0 && curIdx < 6) || (dir < 0 && curIdx > 0)) {
+        gestureExitAcc = 0;
+        worldMotion.carousel.rubberBand = 0;
+        gestureStepAcc += rawDelta;
+
+        while (Math.abs(gestureStepAcc) >= WHEEL_PX_PER_CARD) {
+          const stepDir = gestureStepAcc > 0 ? 1 : -1;
+          const liveIdx = useWorldStore.getState().carouselIndex ?? 0;
+          const nextIdx = Math.max(0, Math.min(6, liveIdx + stepDir));
+          if (Math.abs(nextIdx - gestureStartIdx) > WHEEL_MAX_CARDS_PER_GESTURE) {
+            gestureStepAcc = 0;
+            break;
+          }
+          if (nextIdx === liveIdx) {
+            gestureStepAcc = 0;
+            break;
+          }
+          gestureStepAcc -= stepDir * WHEEL_PX_PER_CARD;
+          store.setCarouselIndex(nextIdx);
+          lastObservedIdx = nextIdx;
+          if (nextIdx === 0 || nextIdx === 6) {
+            // Reached end card by wheel/momentum -> block further wheel for 500ms & disallow exit
+            endRestSince = now;
+            arrivalIgnoreUntil = now + WHEEL_ARRIVAL_IGNORE_MS;
+            gestureCanExit = false;
+            gestureStepAcc = 0;
+            break;
+          }
         }
         return;
       }
 
-      // Boundary overscroll toward adjacent chapter
-      if (overscrollDir !== dir || now - lastWheelEventAt > 750) {
-        overscrollAcc = 0;
-        overscrollStart = now;
-        overscrollDir = dir;
-      }
-      lastWheelEventAt = now;
-      overscrollAcc += Math.abs(rawDelta);
+      // At end card pushing outward (rubber-band feedback, max 0.25 card)
+      const rbTarget = dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, absDelta / 380 * 0.25));
+      worldMotion.carousel.rubberBand = rbTarget;
 
-      const sustained =
-        overscrollStart > 0 &&
-        now - overscrollStart >= 800 &&
-        overscrollAcc >= 160;
-      if (overscrollAcc >= 500 || sustained) {
-        overscrollAcc = 0;
-        overscrollStart = 0;
-        overscrollDir = 0;
-        wheelCooldownUntil = now + 650;
+      if (!gestureCanExit || gestureInTail || dir !== gestureExitDir) {
+        return;
+      }
+
+      if (now - gestureStartTime > WHEEL_EXIT_WINDOW_MS) {
+        resetGesture();
+        wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
+        return;
+      }
+
+      gestureExitAcc += absDelta;
+      worldMotion.carousel.rubberBand = dir * Math.min(0.25, (gestureExitAcc / WHEEL_EXIT_PX) * 0.25);
+
+      clearFailedExitTimer();
+      if (gestureExitAcc >= WHEEL_EXIT_PX) {
+        resetGesture();
+        worldMotion.carousel.rubberBand = 0;
+        wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
         if (dir > 0) store.next();
         else store.prev();
+      } else {
+        failedExitTimer = setTimeout(() => {
+          failedExitTimer = null;
+          if (gestureExitAcc > 0 && gestureExitAcc < WHEEL_EXIT_PX) {
+            resetGesture();
+            wheelCooldownUntil = performance.now() + WHEEL_COOLDOWN_MS;
+          }
+        }, WHEEL_GESTURE_GAP_MS + 30);
       }
       return;
     }
 
-    overscrollAcc = 0;
-    overscrollStart = 0;
+    lastObservedIdx = -1;
+    resetGesture();
+    if (now < wheelCooldownUntil) return;
     if (now - lastWheelEventAt > 240) {
       wheelAcc = 0;
     }
@@ -94,7 +197,7 @@ export function attachInputController(stageEl) {
     if (Math.abs(wheelAcc) >= 24) {
       const dir = wheelAcc > 0 ? 1 : -1;
       wheelAcc = 0;
-      wheelCooldownUntil = now + 600;
+      wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
       if (dir > 0) store.next();
       else store.prev();
     }
@@ -228,6 +331,7 @@ export function attachInputController(stageEl) {
   window.addEventListener('hashchange', handleHashChange);
 
   return () => {
+    clearFailedExitTimer();
     stageEl.removeEventListener('wheel', handleWheel);
     stageEl.removeEventListener('touchstart', handleTouchStart);
     stageEl.removeEventListener('touchmove', handleTouchMove);

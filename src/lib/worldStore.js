@@ -86,7 +86,14 @@ export const worldMotion = {
   items: [],
   playArea: null,
   activeDragId: null,
-  carousel: { index: 0, offset: 0, hoveredProjectId: null },
+  carousel: {
+    index: 0,
+    offset: 0,
+    rubberBand: 0,
+    lastWheelAt: 0,
+    lastIndexChangeAt: 0,
+    hoveredProjectId: null,
+  },
   islands: [],
   stopPos: { x: 0, y: 0, z: 0 },
   reducedMotion: false,
@@ -175,8 +182,13 @@ export const useWorldStore = create((set, get) => ({
 
   setCarouselIndex: (idx) => {
     const clamped = Math.max(0, Math.min(6, idx));
+    const prev = worldMotion.carousel.index;
     worldMotion.carousel.index = clamped;
     worldMotion.carousel.offset = clamped;
+    worldMotion.carousel.rubberBand = 0;
+    if (clamped !== prev) {
+      worldMotion.carousel.lastIndexChangeAt = performance.now();
+    }
     set({ carouselIndex: clamped });
   },
 
@@ -198,6 +210,8 @@ export const useWorldStore = create((set, get) => ({
         if (index === 3) {
           worldMotion.carousel.index = 0;
           worldMotion.carousel.offset = 0;
+          worldMotion.carousel.rubberBand = 0;
+          worldMotion.carousel.lastIndexChangeAt = performance.now();
           worldMotion.carousel.hoveredProjectId = null;
         }
         set({
