@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import ASSETS from '../data/assets.json';
 import { STACK_CHIP_LIST } from '../data/content';
+import { FLOAT_CONFIG } from '../data/floatConfig';
 import { PROFILE } from '../data/profile';
 import { useWorldStore } from '../lib/worldStore';
 
@@ -114,7 +115,7 @@ export default function StaticFloatFallback() {
             const isPop = cert.id === 'infosys-foundations';
             const file = ASSETS.certificates?.[cert.id] || null;
             const cardClass =
-              'flex h-full flex-col justify-between gap-2.5 rounded-xl border border-white/15 bg-[#13151E] p-3.5 text-left transition-colors hover:border-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+              'flex h-full flex-col justify-between gap-2.5 rounded-xl border border-white/15 bg-[#13151E] p-3.5 text-left transition-colors hover:border-[var(--hover-accent)] hover:bg-[var(--hover-accent)] hover:text-[#0D1117] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
             return (
               <li key={cert.id}>
@@ -123,7 +124,10 @@ export default function StaticFloatFallback() {
                     type="button"
                     onClick={() => setAiPopoverOpen(true)}
                     className={`${cardClass} w-full`}
-                    style={{ borderTop: `3px solid ${meta.accent}` }}
+                    style={{
+                  borderTop: `3px solid ${meta.accent}`,
+                  '--hover-accent': FLOAT_CONFIG.hover.accentColor,
+                }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono text-[10px] text-[#9EA4B4]">
@@ -141,7 +145,10 @@ export default function StaticFloatFallback() {
                     href={file}
                     download
                     className={cardClass}
-                    style={{ borderTop: `3px solid ${meta.accent}` }}
+                    style={{
+                  borderTop: `3px solid ${meta.accent}`,
+                  '--hover-accent': FLOAT_CONFIG.hover.accentColor,
+                }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono text-[10px] text-[#9EA4B4]">
@@ -158,7 +165,10 @@ export default function StaticFloatFallback() {
                 ) : (
                   <div
                     className={cardClass}
-                    style={{ borderTop: `3px solid ${meta.accent}` }}
+                    style={{
+                  borderTop: `3px solid ${meta.accent}`,
+                  '--hover-accent': FLOAT_CONFIG.hover.accentColor,
+                }}
                   >
                     <span className="font-mono text-[10px] text-[#9EA4B4]">
                       {cert.issuer} · {cert.date}

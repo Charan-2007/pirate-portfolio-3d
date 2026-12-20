@@ -53,5 +53,15 @@ All phases (`0`–`6`) on branch `world-3d` are `done` and verified (`36/36 HARD
    - Zero `setState` inside animation loops; native OS cursor visible; same-origin only (zero external runtime assets/fonts/CDNs); zero `backdrop-filter`; no new runtime libraries; `prefers-reduced-motion` static wrapped layout.
    - Draw call & triangle budgets: Low `<=80 / <=120k`, Medium `<=140 / <=250k`, High `<=220 / <=400k`.
 
-## Stage 2 Hover Colour Decision (Pending Stage 1 Completion)
-Will evaluate `#3FC7C0` (aqua), `#5BA8FF` (sky blue), `#FF8A5B` (coral), and a fourth candidate rendered over Chapters 2, 4, and 5 sea backgrounds with WCAG label-to-chip contrast `>= 4.5:1` and chip-to-sea contrast recorded here after user replies `"go"`.
+## Stage 2 Hover Colour Decision (Verified Over Real Sea Screenshots)
+Evaluated all four candidates rendered in hover state over `verify/1280x720-high-{2-stack,4-certificates,5-contact}.png` (`verify/hover-colour-candidates.png`). Rest chip body `#16171F` with `#EDEDED` label = **`15.25:1`** WCAG contrast. On every hover candidate, white `#FFFFFF` ink failed `4.5:1` (`1.68–2.47:1`), so dark ink `#0D1117` is used on hover fill:
+
+| Candidate | Hex | Label vs Hover (`#0D1117` / `#FFFFFF`) | Ch2 Sea `#898295` | Ch4 Sea `#5E7593` | Ch5 Sea `#846A85` | Ch5 Horizon `#BB9298` | Avg Sea |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Aqua | `#3FC7C0` | `9.14:1` / `2.07:1` | `1.78:1` | `2.28:1` | `2.31:1` | `1.32:1` | `1.92:1` |
+| Sky Blue | `#5BA8FF` | `7.65:1` / `2.47:1` | `1.49:1` | `1.91:1` | `1.94:1` | `1.11:1` | `1.61:1` |
+| Coral | `#FF8A5B` | `8.15:1` / `2.32:1` | `1.59:1` | `2.03:1` | `2.06:1` | `1.18:1` | `1.71:1` |
+| **Sunlit Gold (selected)** | **`#F2C14E`** | **`11.28:1` / `1.68:1`** | **`2.20:1`** | **`2.82:1`** | **`2.86:1`** | **`1.63:1`** | **`2.38:1`** |
+
+- **Decision:** **`#F2C14E` (Sunlit Gold)** with **`#0D1117`** label ink — stored as a single token in `src/data/floatConfig.js`.
+- **Reasoning:** Highest label contrast (`11.28:1` vs `>= 4.5:1` requirement), highest contrast against the sea in every sea chapter (especially rosy-lavender twilight in Chapter 5), visually distinct from the reference orange `#FF7512` (Coral feels too close), avoids blending into blue water (Sky Blue) or island shoreline foam (Aqua), and harmonizes naturally with the golden-hour sun and sand beaches. Rest chips remain dark graphite (`#1B1C25 -> #121218`) with group indicator dots preserved.
