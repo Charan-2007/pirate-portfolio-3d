@@ -779,12 +779,18 @@ function ActiveChapterBodies({ chapterIdx, items, playArea, exiting = false }) {
                 wake.x *= s;
                 wake.y *= s;
               }
-              const dv = Math.min(
-                ptrCfg.maxPushSpeedPxS * speedGate * falloff,
-                ptrCfg.pushStrength * speedGate * falloff * dt
-              );
-              const mag = dv * mass;
-              b.applyImpulse({ x: nx * mag, y: ny * mag, z: 0 }, true);
+              const curOffX = pos.x - (anc[0] + Math.sin(omegaX * t + it.seed) * ampX);
+              const curOffY = pos.y - (anc[1] + Math.cos(omegaY * t + it.seed * 1.37) * ampY);
+              const pushAlong = curOffX * nx + curOffY * ny;
+              const impulseGate = Math.max(0, 1 - Math.max(0, pushAlong) / Math.max(1, wakeCap));
+              if (impulseGate > 0) {
+                const dv = Math.min(
+                  ptrCfg.maxPushSpeedPxS * speedGate * falloff * impulseGate,
+                  ptrCfg.pushStrength * speedGate * falloff * impulseGate * dt
+                );
+                const mag = dv * mass;
+                b.applyImpulse({ x: nx * mag, y: ny * mag, z: 0 }, true);
+              }
             }
           }
         } else {

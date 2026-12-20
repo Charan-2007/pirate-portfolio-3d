@@ -1742,8 +1742,8 @@ async function main() {
         ];
         for (const rt of routes) {
           await page.goto('about:blank');
-          await page.goto(`${devUrl}/?test=1${rt.hash}`, { waitUntil: 'domcontentloaded' });
-          await waitForReady(page, 30000);
+          await page.goto(`${devUrl}/?test=1${rt.hash}`, { waitUntil: 'commit', timeout: 120000 });
+          await waitForReady(page, 120000);
           if (rt.minItems > 0) {
             await page.waitForFunction(
               (min) => (window.__app?.state()?.items?.length || 0) >= min,

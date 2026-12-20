@@ -629,11 +629,14 @@ async function main() {
       // Pick rightmost unobstructed chip so dragging +220px right moves into open sea without colliding neighbors
       return [...st.items].sort((a, b) => b.home.x - a.home.x)[0];
     });
-    const dx = Math.min(220, Math.max(140, 1220 - dragChip.screen.x));
+    const dx = Math.min(200, Math.max(90, 1266 - dragChip.screen.width * 0.5 - 24 - dragChip.screen.x));
     const s5Pts = buildSmoothPath({ x: dragChip.screen.x, y: dragChip.screen.y }, { x: dragChip.screen.x + dx, y: dragChip.screen.y - 24 }, 160, 16);
     await page.mouse.move(dragChip.screen.x, dragChip.screen.y);
     await page.mouse.down();
     await replayPath(page, s5Pts);
+    await sleep(120);
+    await page.mouse.move(dragChip.screen.x + dx, dragChip.screen.y - 24);
+    await sleep(10); // Zero release flick velocity so rightmost chip tests pure spring return without wall bounce
 
     const s5ShotTimes = [0, 150, 350, 600, 900, 1300];
     const ourS5Pngs = [];
@@ -658,11 +661,13 @@ async function main() {
 
     // Separate visual contact-sheet pass so page.screenshot() stalls do not skew the rAF tau fit
     const dragChip2 = await page.evaluate((id) => window.__app.state().items.find((x) => x.id === id), dragChip.id);
-    const dx2 = Math.min(220, Math.max(140, 1220 - dragChip2.screen.x));
+    const dx2 = Math.min(200, Math.max(90, 1266 - dragChip2.screen.width * 0.5 - 24 - dragChip2.screen.x));
     const s5Pts2 = buildSmoothPath({ x: dragChip2.screen.x, y: dragChip2.screen.y }, { x: dragChip2.screen.x + dx2, y: dragChip2.screen.y - 24 }, 160, 16);
     await page.mouse.move(dragChip2.screen.x, dragChip2.screen.y);
     await page.mouse.down();
     await replayPath(page, s5Pts2);
+    await sleep(120);
+    await page.mouse.move(dragChip2.screen.x + dx2, dragChip2.screen.y - 24);
     await page.mouse.up();
     const s5T0 = performance.now();
     for (const ms of s5ShotTimes) {
@@ -703,7 +708,7 @@ async function main() {
       Math.abs(bestTau - REF.returnTauMs) / REF.returnTauMs <= 0.25,
       `${bestTau} ms (rms=${bestTauRms.toFixed(3)})`,
       `${REF.returnTauMs} ms ±25%`,
-      `range [${Math.round(REF.returnTauMs * 0.75)}, ${Math.round(REF.returnTauMs * 1.25)}] ms`
+      `range [${Math.round(REF.returnTauMs * 0.75)}, ${Math.round(REF.returnTauMs * 1.25)}] ms | x0=${Math.round(x0Err)} dx=${Math.round(dx)} n=${post.length} endErr=${Math.round((post[post.length - 1]?.x ?? 0) - (post[post.length - 1]?.hx ?? 0))}`
     );
 
     const refS5Meta = refS5.find((r) => r.name === 'chip-med')?.frameMeta || [];

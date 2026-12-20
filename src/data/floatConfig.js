@@ -15,7 +15,7 @@ export const FLOAT_CONFIG = {
     contactAmpY: 15,
     periodX: 7.7,
     periodY: 5.0,
-    rotAmpDeg: 6, // Ref 18.1°; capped well below 12° HARD upright check
+    rotAmpDeg: 5, // Ref 18.1°; capped well below 12° HARD upright check
     certRotAmpDeg: 4,
     rotPeriodS: 6.2,
   },
@@ -30,8 +30,8 @@ export const FLOAT_CONFIG = {
     maxDampStep: 0.85,
     rapierLinearDamping: 0.02,
     rapierAngularDamping: 3.6,
-    uprightK: 26,
-    uprightC: 8,
+    uprightK: 55,
+    uprightC: 14,
   },
 
   // S3 Speed-gated pointer influence (ref: 150px/s no effect, 600px/s +32%, 2000px/s clear push ~32px)
@@ -41,11 +41,11 @@ export const FLOAT_CONFIG = {
     speedMidPxS: 600,
     speedFullPxS: 2000,
     speedMidGain: 0.14,
-    pushStrength: 28000,
-    wakeGain: 6500,
-    wakeDecayRate: 0.72,
+    pushStrength: 30000,
+    wakeGain: 8000,
+    wakeDecayRate: 0.78,
     postDragSuppressMs: 350,
-    maxPushSpeedPxS: 620,
+    maxPushSpeedPxS: 520,
     maxDispPx: 32,
     velSmoothMs: 28,
     velDecayMs: 110,
