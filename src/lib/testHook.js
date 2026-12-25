@@ -50,6 +50,7 @@ export function installTestHookIfEnabled() {
           playArea: worldMotion.playArea ? { ...worldMotion.playArea } : null,
           carousel: { ...worldMotion.carousel },
           islands: worldMotion.islands,
+          activeLetters: worldMotion.activeLetters ? { ...worldMotion.activeLetters } : null,
         };
       },
       timeScale: (scale) => {

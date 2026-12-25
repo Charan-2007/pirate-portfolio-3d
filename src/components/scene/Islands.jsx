@@ -10,12 +10,11 @@ import {
 } from '../../lib/makeIsland';
 import { mulberry32 } from '../../lib/seeded';
 import { createInkMaterial, getOutlineMaterial } from '../../lib/inkMaterial';
-import { createBlockWord, createPlaceholderEmblem } from '../../lib/placeholderEmblems';
+import { createPlaceholderEmblem } from '../../lib/placeholderEmblems';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import { getOrFallbackParts, useModelCache } from './ModelCache';
 
 const TMP_PROJ = new THREE.Vector3();
-const TMP_BOX = new THREE.Box3();
 const TMP_CORNER = new THREE.Vector3();
 const DUMMY = new THREE.Object3D();
 
@@ -78,7 +77,6 @@ export default function Islands() {
   const { partsMap } = useModelCache();
   const foamRefs = useRef([]);
   const emblemRefs = useRef({});
-  const wordRefs = useRef({});
   const islandGroupRefs = useRef({});
   const [tuneTick, setTuneTick] = useState(0);
   useEffect(() => subscribeTune(() => setTuneTick((v) => v + 1)), []);
@@ -86,9 +84,8 @@ export default function Islands() {
   const useHalftone = effectiveQuality !== 'low';
   const outlineMat = useMemo(() => (useHalftone ? getOutlineMaterial(0.035) : null), [useHalftone]);
 
-  const { emblemObjects, wordObjects } = useMemo(() => {
+  const emblemObjects = useMemo(() => {
     const emblems = {};
-    const words = {};
     ISLAND_DEFS.forEach((isl) => {
       if (isl.emblem) {
         emblems[isl.id] = createPlaceholderEmblem(isl.emblem, {
@@ -96,15 +93,8 @@ export default function Islands() {
           outlines: useHalftone,
         });
       }
-      if (isl.word) {
-        words[isl.id] = createBlockWord(isl.word, {
-          color: '#FFFFFF',
-          halftone: useHalftone,
-          outlines: useHalftone,
-        });
-      }
     });
-    return { emblemObjects: emblems, wordObjects: words };
+    return emblems;
   }, [useHalftone]);
 
   const { terrainEntries, stackRockGeo, stackRockMatrices, allPropsByModel, lighthouseBeaconPos } =
@@ -413,7 +403,6 @@ export default function Islands() {
     void tuneTick;
     const tune = getTune();
     const emblemScale = tune.emblem?.scale ?? 1;
-    const lettersScale = tune.letters?.scale ?? 1;
     const t = state.clock.getElapsedTime();
 
     worldMotion.islands = ISLAND_DEFS.map((isl) => {
@@ -435,34 +424,9 @@ export default function Islands() {
         }
       }
 
-      const wordGrp = wordRefs.current[isl.id];
-      let lettersBox = null;
-      if (wordGrp) {
-        wordGrp.scale.setScalar((isl.wordScale ?? 1) * lettersScale);
-        // Face the camera horizontally so letters always read cleanly
-        const dx = camera.position.x - (isl.center[0] + (isl.wordOffset?.[0] ?? 0));
-        const dz = camera.position.z - (isl.center[2] + (isl.wordOffset?.[2] ?? 0));
-        wordGrp.rotation.y = Math.atan2(dx, dz);
-        wordGrp.updateWorldMatrix(true, true);
-        TMP_BOX.setFromObject(wordGrp);
-        if (!TMP_BOX.isEmpty()) {
-          let lMinX = Infinity, lMaxX = -Infinity, lMinY = Infinity, lMaxY = -Infinity;
-          for (const xs of [TMP_BOX.min.x, TMP_BOX.max.x]) {
-            for (const ys of [TMP_BOX.min.y, TMP_BOX.max.y]) {
-              for (const zs of [TMP_BOX.min.z, TMP_BOX.max.z]) {
-                TMP_CORNER.set(xs, ys, zs).project(camera);
-                const sx = (TMP_CORNER.x + 1) * 0.5 * size.width;
-                const sy = (-TMP_CORNER.y + 1) * 0.5 * size.height;
-                if (sx < lMinX) lMinX = sx;
-                if (sx > lMaxX) lMaxX = sx;
-                if (sy < lMinY) lMinY = sy;
-                if (sy > lMaxY) lMaxY = sy;
-              }
-            }
-          }
-          lettersBox = { left: lMinX, right: lMaxX, top: lMinY, bottom: lMaxY };
-        }
-      }
+      const lettersBox = worldMotion.activeLetters?.chapterIndex === isl.chapterIndex
+        ? worldMotion.activeLetters.box
+        : null;
 
       TMP_PROJ.set(isl.center[0], 1.2, isl.center[2]).project(camera);
       // Project 8 rim points for accurate island screen box
@@ -542,16 +506,6 @@ export default function Islands() {
               position={[0, t.id === 'projects' ? 0 : t.topY - 0.1, 0]}
             >
               <primitive object={emblemObjects[t.id]} />
-            </group>
-          )}
-          {wordObjects[t.id] && (
-            <group
-              ref={(el) => {
-                wordRefs.current[t.id] = el;
-              }}
-              position={t.wordOffset}
-            >
-              <primitive object={wordObjects[t.id]} />
             </group>
           )}
         </group>

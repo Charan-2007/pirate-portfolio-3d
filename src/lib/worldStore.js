@@ -96,6 +96,7 @@ export const worldMotion = {
     hoveredProjectId: null,
   },
   islands: [],
+  activeLetters: null,
   stopPos: { x: 0, y: 0, z: 0 },
   reducedMotion: false,
   debugWheelLog: [],

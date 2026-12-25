@@ -1224,7 +1224,7 @@ export default function FloatPhysics() {
   }, [isPhysicsChapter, chapterIdx, size.width, size.height]);
 
   return (
-    <Hud renderPriority={2}>
+    <Hud renderPriority={3}>
       <OrthoHudCamera />
       <Physics
         gravity={[0, 0, 0]}

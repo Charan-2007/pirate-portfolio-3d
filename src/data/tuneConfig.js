@@ -40,6 +40,7 @@ export const DEFAULT_TUNE = {
   },
   letters: {
     scale: 1.0,
+    offsetY: 0,
   },
   emblem: {
     scale: 1.0,
@@ -72,6 +73,7 @@ export const TUNE_FIELDS = [
   { path: 'island.scale4', label: 'Island 4 (Certs) Scale', min: 0.6, max: 1.6, step: 0.05 },
   { path: 'island.scale5', label: 'Island 5 (Cont) Scale', min: 0.6, max: 1.6, step: 0.05 },
   { path: 'letters.scale', label: '3D Letters Scale', min: 0.5, max: 1.8, step: 0.05 },
+  { path: 'letters.offsetY', label: '3D Letters Offset Y (%)', min: -20, max: 20, step: 0.5 },
   { path: 'emblem.scale', label: 'Emblem Scale', min: 0.5, max: 1.8, step: 0.05 },
   { path: 'ring.rx', label: 'Ring Radius X', min: 0.16, max: 0.44, step: 0.01 },
   { path: 'ring.ry', label: 'Ring Radius Y', min: 0.16, max: 0.40, step: 0.01 },
