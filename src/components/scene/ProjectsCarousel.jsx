@@ -82,7 +82,7 @@ export default function ProjectsCarousel() {
     () =>
       isPortrait
         ? { w: 10.6, h: 6.625, arcR: 26, angleStep: 0.49 }
-        : { w: 14.2, h: 8.875, arcR: 36, angleStep: 0.48 },
+        : { w: 11.2, h: 7.0, arcR: 32, angleStep: 0.46 },
     [isPortrait]
   );
 
@@ -108,8 +108,9 @@ export default function ProjectsCarousel() {
     TMP_UP.crossVectors(TMP_RIGHT, TMP_FWD).normalize();
 
     const dist = 38;
-    const rightShift = isPortrait ? 0 : 1.0;
-    const upShift = isPortrait ? 3.2 : 1.6;
+    // Shift carousel right on desktop (centre x ~64%, max width ~56%) so Projects island sits clearly on left
+    const rightShift = isPortrait ? 0 : 7.8;
+    const upShift = isPortrait ? 3.2 : 3.8;
 
     const anchor = new THREE.Vector3()
       .copy(camPos)

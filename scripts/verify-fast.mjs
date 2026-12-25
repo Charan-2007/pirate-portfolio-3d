@@ -216,8 +216,62 @@ async function runViewportChecks(browser, vp, results) {
           break;
         }
       }
+
+      // Phase 2 HARD layout checks (desktop)
+      if (!vp.mobile) {
+        const isl = (snap.state.islands || []).find((i) => i.chapterIndex === ch);
+        if (!isl || !isl.box) {
+          overlapIssues.push(`ch${ch}: missing island box`);
+        } else {
+          const icx = ((isl.box.left + isl.box.right) * 0.5) / vp.width;
+          const icy = ((isl.box.top + isl.box.bottom) * 0.5) / vp.height;
+          if (ch === 2 || ch === 4 || ch === 5) {
+            if (Math.abs(icx - 0.5) > 0.05 || Math.abs(icy - 0.5) > 0.05) {
+              overlapIssues.push(`ch${ch}: island center ${(icx * 100).toFixed(1)}%,${(icy * 100).toFixed(1)}% off 50%/50% (>5%)`);
+            }
+          }
+          if (ch === 3) {
+            if (isl.box.right > vp.width * 0.365) {
+              overlapIssues.push(`ch3: island right ${(isl.box.right / vp.width * 100).toFixed(1)}% > 36%`);
+            }
+            if (isl.box.bottom > vp.height * 0.565) {
+              overlapIssues.push(`ch3: island bottom ${(isl.box.bottom / vp.height * 100).toFixed(1)}% > 56%`);
+            }
+          }
+          if ((ch === 0 || ch === 1) && snap.card && rectsOverlap(isl.box, snap.card, 0)) {
+            overlapIssues.push(`ch${ch}: island overlaps card`);
+          }
+          if (isl.lettersBox) {
+            const lb = isl.lettersBox;
+            if (lb.left < 0 || lb.right > vp.width || lb.top < 0 || lb.bottom > vp.height) {
+              overlapIssues.push(`ch${ch}: 3D letters out of viewport`);
+            }
+            if (snap.card && rectsOverlap(lb, snap.card, 0)) overlapIssues.push(`ch${ch}: 3D letters covered by card`);
+            if (snap.timeline && rectsOverlap(lb, snap.timeline, 0)) overlapIssues.push(`ch${ch}: 3D letters covered by timeline`);
+            if (snap.topbar && rectsOverlap(lb, snap.topbar, 0)) overlapIssues.push(`ch${ch}: 3D letters covered by topbar`);
+          }
+        }
+        // Floating items clear of topbar, seaHeader/hint, timeline
+        if (ch === 2 || ch === 4 || ch === 5) {
+          for (const it of snap.state.items || []) {
+            const ir = itemRect(it);
+            if (snap.topbar && rectsOverlap(ir, snap.topbar, 0)) {
+              overlapIssues.push(`ch${ch}: item ${it.id} overlaps topbar`);
+              break;
+            }
+            if (snap.seaHeader && rectsOverlap(ir, snap.seaHeader, 0)) {
+              overlapIssues.push(`ch${ch}: item ${it.id} overlaps hint/header`);
+              break;
+            }
+            if (snap.timeline && rectsOverlap(ir, snap.timeline, 0)) {
+              overlapIssues.push(`ch${ch}: item ${it.id} overlaps timeline`);
+              break;
+            }
+          }
+        }
+      }
     }
-    add('Boat/UI overlap (12px margin, all 6 stops)', overlapIssues.length === 0, overlapIssues.join(' | ') || 'clean');
+    add('Boat/UI/Island/Letters layout (all 6 stops)', overlapIssues.length === 0, overlapIssues.join(' | ') || 'clean');
 
     // 2. Single notch +1 / -1 on every non-Projects chapter (0,1,2,4,5)
     const notchIssues = [];

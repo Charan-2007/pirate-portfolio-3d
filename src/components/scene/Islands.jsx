@@ -1,7 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ISLAND_DEFS, SCENIC_DEFS } from '../../data/world';
+import { getTune, subscribeTune } from '../../data/tuneConfig';
 import {
   createFoamCollarGeometry,
   createIslandAsset,
@@ -9,10 +10,13 @@ import {
 } from '../../lib/makeIsland';
 import { mulberry32 } from '../../lib/seeded';
 import { createInkMaterial, getOutlineMaterial } from '../../lib/inkMaterial';
+import { createBlockWord, createPlaceholderEmblem } from '../../lib/placeholderEmblems';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import { getOrFallbackParts, useModelCache } from './ModelCache';
 
 const TMP_PROJ = new THREE.Vector3();
+const TMP_BOX = new THREE.Box3();
+const TMP_CORNER = new THREE.Vector3();
 const DUMMY = new THREE.Object3D();
 
 const TIER_RANK = { low: 0, medium: 1, high: 2 };
@@ -73,6 +77,35 @@ export default function Islands() {
   const currentRank = TIER_RANK[effectiveQuality] ?? 1;
   const { partsMap } = useModelCache();
   const foamRefs = useRef([]);
+  const emblemRefs = useRef({});
+  const wordRefs = useRef({});
+  const islandGroupRefs = useRef({});
+  const [tuneTick, setTuneTick] = useState(0);
+  useEffect(() => subscribeTune(() => setTuneTick((v) => v + 1)), []);
+
+  const useHalftone = effectiveQuality !== 'low';
+  const outlineMat = useMemo(() => (useHalftone ? getOutlineMaterial(0.035) : null), [useHalftone]);
+
+  const { emblemObjects, wordObjects } = useMemo(() => {
+    const emblems = {};
+    const words = {};
+    ISLAND_DEFS.forEach((isl) => {
+      if (isl.emblem) {
+        emblems[isl.id] = createPlaceholderEmblem(isl.emblem, {
+          halftone: useHalftone,
+          outlines: useHalftone,
+        });
+      }
+      if (isl.word) {
+        words[isl.id] = createBlockWord(isl.word, {
+          color: '#FFFFFF',
+          halftone: useHalftone,
+          outlines: useHalftone,
+        });
+      }
+    });
+    return { emblemObjects: emblems, wordObjects: words };
+  }, [useHalftone]);
 
   const { terrainEntries, stackRockGeo, stackRockMatrices, allPropsByModel, lighthouseBeaconPos } =
     useMemo(() => {
@@ -80,20 +113,27 @@ export default function Islands() {
       const props = [];
       let beacon = null;
 
-      // 1. Hero & About islands
+      // 1. All 6 chapter islands (Hi, About, Tech, Projects, Certificates, Contact)
       ISLAND_DEFS.forEach((isl) => {
         const asset = createIslandAsset({
           radius: isl.radius,
           seed: isl.seed,
-          kind: 'hero',
+          kind: isl.id === 'projects' ? 'lighthouse-island' : 'hero',
         });
         const foamGeo = createFoamCollarGeometry({
           radius: isl.radius,
           seed: isl.seed,
         });
+        const topY = asset.terrainHeight(0, 0);
         terrains.push({
           id: isl.id,
+          chapterIndex: isl.chapterIndex,
           center: isl.center,
+          radius: isl.radius,
+          topY,
+          wordOffset: isl.wordOffset || [0, 1.3, isl.radius * 0.65],
+          wordScale: isl.wordScale ?? 1,
+          hasEmblem: Boolean(isl.emblem),
           geometry: asset.geometry,
           foamGeo,
         });
@@ -121,30 +161,32 @@ export default function Islands() {
         const shoreR = asset.getShoreRadius(dockTheta);
         const dockYaw = Math.atan2(dx, dz);
         const pierAnchorR = shoreR + 1.1;
-        props.push({
-          modelKey: 'structure-platform-dock',
-          minTier: 'low',
-          pos: [
-            cx + Math.cos(dockTheta) * pierAnchorR,
-            0.05,
-            cz + Math.sin(dockTheta) * pierAnchorR,
-          ],
-          rot: [0, dockYaw, 0],
-          scale: 1.0,
-        });
-        props.push({
-          modelKey: 'structure-platform-dock-small',
-          minTier: 'medium',
-          pos: [
-            cx + Math.cos(dockTheta) * (pierAnchorR + 3.2),
-            0.05,
-            cz + Math.sin(dockTheta) * (pierAnchorR + 3.2),
-          ],
-          rot: [0, dockYaw, 0],
-          scale: 0.9,
-        });
+        if (isl.id === 'hi' || isl.id === 'about') {
+          props.push({
+            modelKey: 'structure-platform-dock',
+            minTier: 'low',
+            pos: [
+              cx + Math.cos(dockTheta) * pierAnchorR,
+              0.05,
+              cz + Math.sin(dockTheta) * pierAnchorR,
+            ],
+            rot: [0, dockYaw, 0],
+            scale: 1.0,
+          });
+          props.push({
+            modelKey: 'structure-platform-dock-small',
+            minTier: 'medium',
+            pos: [
+              cx + Math.cos(dockTheta) * (pierAnchorR + 3.2),
+              0.05,
+              cz + Math.sin(dockTheta) * (pierAnchorR + 3.2),
+            ],
+            rot: [0, dockYaw, 0],
+            scale: 0.9,
+          });
+        }
 
-        // Core Hero landmarks & supplies (always keep front camera sightline clear)
+        // Core landmarks per island (keep front camera sightline & emblem clear)
         if (isl.id === 'hi') {
           addProp('structure-roof', -2.5, -2.0, 1.05, 0.42, 'low', 0.08);
           addProp('campfire_stones', 4.4, 2.2, 1.1, 0.3, 'medium', 0.04);
@@ -152,45 +194,51 @@ export default function Islands() {
           addProp('flag-high-pennant', -6.8, -5.8, 1.0, 0.7, 'low', 0.06);
           addProp('barrel', 1.2, 6.2, 0.85, 0.5, 'medium', 0.03);
           addProp('crate', -0.4, 7.2, 0.85, 0.25, 'high', 0.03);
+        } else if (isl.id === 'about') {
+          addProp('structure', -4.8, -4.6, 0.95, 0.35, 'low', 0.08);
+          addProp('tent_detailedClosed', 6.4, -3.2, 0.95, -0.8, 'medium', 0.06);
+          addProp('barrel', -5.4, 5.2, 0.9, 1.1, 'low', 0.03);
+          addProp('chest', 5.2, 5.0, 0.9, 0.8, 'high', 0.03);
+        } else if (isl.id === 'projects') {
+          addProp('tower-complete-large', 0, 0, 1.25, 0.35, 'low', 0.12);
+          beacon = [cx - 0.25, topY + 5.1, cz + 0.45];
         } else {
-          addProp('structure', -1.8, -2.6, 1.05, 0.35, 'low', 0.08);
-          addProp('tent_detailedClosed', 5.2, -1.2, 1.05, -0.8, 'medium', 0.06);
-          addProp('campfire_stones', 2.5, 4.2, 1.05, 0.2, 'medium', 0.04);
-          addProp('barrel', -4.2, 5.8, 0.9, 1.1, 'low', 0.03);
-          addProp('crate', -5.4, 4.9, 0.85, 0.6, 'high', 0.03);
-          addProp('chest', 4.4, 5.0, 0.9, 0.8, 'high', 0.03);
+          // Tech, Certificates, Contact: keep center flat for emblem, ring trees around outer rim
+          addProp('flag-high-pennant', -7.8, -6.8, 0.9, 0.6, 'medium', 0.06);
+          addProp('barrel', 7.4, -5.2, 0.85, 0.8, 'high', 0.03);
         }
 
-        // Palms & Oaks ring keeping pier cone open (|angle - dockTheta| > 0.42)
+        // Palms & Oaks ring keeping pier cone & emblem front sightline open
         const palmModels = ['palm-bend', 'palm-detailed-bend', 'palm-detailed-straight'];
-        const treeCount = 12;
+        const treeCount = isl.id === 'projects' ? 6 : 10;
         for (let t = 0; t < treeCount; t += 1) {
           const theta = (t / treeCount) * Math.PI * 2 + (rand() - 0.5) * 0.28;
           const angDiff = Math.abs(Math.atan2(Math.sin(theta - dockTheta), Math.cos(theta - dockTheta)));
-          if (angDiff < 0.48) continue;
+          if (angDiff < 0.62) continue;
 
-          const rFrac = 0.44 + rand() * 0.28;
+          const rFrac = isl.id === 'hi' || isl.id === 'about' ? 0.48 + rand() * 0.26 : 0.66 + rand() * 0.16;
           const dist = asset.getShoreRadius(theta) * rFrac;
           const lx = Math.cos(theta) * dist;
           const lz = Math.sin(theta) * dist;
           const tier = t % 3 === 0 ? 'low' : t % 3 === 1 ? 'medium' : 'high';
           const modelKey =
             t % 4 === 0 ? 'tree_oak' : palmModels[(t + Math.floor(rand() * 3)) % palmModels.length];
-          addProp(modelKey, lx, lz, 0.88 + rand() * 0.34, rand() * Math.PI * 2, tier, 0.08);
+          addProp(modelKey, lx, lz, 0.88 + rand() * 0.32, rand() * Math.PI * 2, tier, 0.08);
         }
 
         // Grass tufts & coastal shore boulders
         const rockModels = ['rocks-a', 'rocks-b', 'rocks-c', 'rocks-sand-a'];
-        for (let r = 0; r < 10; r += 1) {
-          const theta = (r / 10) * Math.PI * 2 + 0.35 + (rand() - 0.5) * 0.25;
+        const rockCount = isl.id === 'projects' ? 5 : 8;
+        for (let r = 0; r < rockCount; r += 1) {
+          const theta = (r / rockCount) * Math.PI * 2 + 0.35 + (rand() - 0.5) * 0.25;
           const angDiff = Math.abs(Math.atan2(Math.sin(theta - dockTheta), Math.cos(theta - dockTheta)));
-          if (angDiff < 0.42) continue;
+          if (angDiff < 0.52) continue;
 
           const isSand = r % 2 === 0;
-          const dist = asset.getShoreRadius(theta) * (isSand ? 0.84 + rand() * 0.14 : 0.62 + rand() * 0.16);
+          const dist = asset.getShoreRadius(theta) * (isSand ? 0.84 + rand() * 0.12 : 0.7 + rand() * 0.12);
           const lx = Math.cos(theta) * dist;
           const lz = Math.sin(theta) * dist;
-          const tier = r < 3 ? 'low' : r < 7 ? 'medium' : 'high';
+          const tier = r < 2 ? 'low' : r < 5 ? 'medium' : 'high';
           if (r % 3 === 0 && !isSand) {
             addProp('patch-grass-foliage', lx, lz, 0.9 + rand() * 0.35, rand() * Math.PI * 2, tier, 0.05);
           } else {
@@ -198,7 +246,7 @@ export default function Islands() {
               rockModels[r % rockModels.length],
               lx,
               lz,
-              0.85 + rand() * 0.55,
+              0.85 + rand() * 0.5,
               rand() * Math.PI * 2,
               tier,
               0.12
@@ -325,8 +373,6 @@ export default function Islands() {
   }, [allPropsByModel, currentRank, partsMap]);
 
   const stackRockRef = useRef(null);
-  const useHalftone = effectiveQuality !== 'low';
-  const outlineMat = useMemo(() => (useHalftone ? getOutlineMaterial(0.035) : null), [useHalftone]);
 
   const stackRockMat = useMemo(
     () => createInkMaterial({ vertexColors: true, halftone: useHalftone }),
@@ -364,19 +410,92 @@ export default function Islands() {
   }, [stackRockMatrices]);
 
   useFrame((state) => {
+    void tuneTick;
+    const tune = getTune();
+    const emblemScale = tune.emblem?.scale ?? 1;
+    const lettersScale = tune.letters?.scale ?? 1;
+    const t = state.clock.getElapsedTime();
+
     worldMotion.islands = ISLAND_DEFS.map((isl) => {
+      const islScale = tune.island?.[`scale${isl.chapterIndex}`] ?? 1;
+      const g = islandGroupRefs.current[isl.id];
+      if (g) g.scale.setScalar(islScale);
+
+      const emb = emblemRefs.current[isl.id];
+      if (emb) {
+        emb.scale.setScalar(emblemScale);
+        // Animate Contact paper plane bobbing gently
+        if (isl.id === 'contact' && !worldMotion.reducedMotion) {
+          const plane = emb.getObjectByName('plane');
+          if (plane) {
+            plane.position.y = 5.9 + Math.sin(t * 1.8) * 0.55;
+            plane.position.x = 1.85 + Math.cos(t * 1.1) * 0.45;
+            plane.rotation.z = -0.22 + Math.sin(t * 1.4) * 0.14;
+          }
+        }
+      }
+
+      const wordGrp = wordRefs.current[isl.id];
+      let lettersBox = null;
+      if (wordGrp) {
+        wordGrp.scale.setScalar((isl.wordScale ?? 1) * lettersScale);
+        // Face the camera horizontally so letters always read cleanly
+        const dx = camera.position.x - (isl.center[0] + (isl.wordOffset?.[0] ?? 0));
+        const dz = camera.position.z - (isl.center[2] + (isl.wordOffset?.[2] ?? 0));
+        wordGrp.rotation.y = Math.atan2(dx, dz);
+        wordGrp.updateWorldMatrix(true, true);
+        TMP_BOX.setFromObject(wordGrp);
+        if (!TMP_BOX.isEmpty()) {
+          let lMinX = Infinity, lMaxX = -Infinity, lMinY = Infinity, lMaxY = -Infinity;
+          for (const xs of [TMP_BOX.min.x, TMP_BOX.max.x]) {
+            for (const ys of [TMP_BOX.min.y, TMP_BOX.max.y]) {
+              for (const zs of [TMP_BOX.min.z, TMP_BOX.max.z]) {
+                TMP_CORNER.set(xs, ys, zs).project(camera);
+                const sx = (TMP_CORNER.x + 1) * 0.5 * size.width;
+                const sy = (-TMP_CORNER.y + 1) * 0.5 * size.height;
+                if (sx < lMinX) lMinX = sx;
+                if (sx > lMaxX) lMaxX = sx;
+                if (sy < lMinY) lMinY = sy;
+                if (sy > lMaxY) lMaxY = sy;
+              }
+            }
+          }
+          lettersBox = { left: lMinX, right: lMaxX, top: lMinY, bottom: lMaxY };
+        }
+      }
+
       TMP_PROJ.set(isl.center[0], 1.2, isl.center[2]).project(camera);
+      // Project 8 rim points for accurate island screen box
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const rScaled = isl.radius * islScale;
+      for (let a = 0; a < 8; a += 1) {
+        const th = (a / 8) * Math.PI * 2;
+        TMP_CORNER.set(
+          isl.center[0] + Math.cos(th) * rScaled,
+          0.2,
+          isl.center[2] + Math.sin(th) * rScaled
+        ).project(camera);
+        const sx = (TMP_CORNER.x + 1) * 0.5 * size.width;
+        const sy = (-TMP_CORNER.y + 1) * 0.5 * size.height;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+      }
+
       return {
         id: isl.id,
+        chapterIndex: isl.chapterIndex,
         screen: {
           x: (TMP_PROJ.x + 1) * 0.5 * size.width,
           y: (-TMP_PROJ.y + 1) * 0.5 * size.height,
         },
+        box: { left: minX, right: maxX, top: minY, bottom: maxY },
+        lettersBox,
       };
     });
 
     if (!worldMotion.reducedMotion && !worldMotion.moving) {
-      const t = state.clock.getElapsedTime();
       foamRefs.current.forEach((el, idx) => {
         if (!el) return;
         const pulse = 1.02 + Math.sin(t * 1.45 + idx * 1.6) * 0.02;
@@ -387,9 +506,15 @@ export default function Islands() {
 
   return (
     <group name="world-islands">
-      {/* Procedural Low-Poly Island Terrains */}
+      {/* Procedural Low-Poly Island Terrains + Emblems + 3D Letters */}
       {terrainEntries.map((t, idx) => (
-        <group key={t.id} position={[t.center[0], 0, t.center[2]]}>
+        <group
+          key={t.id}
+          ref={(el) => {
+            islandGroupRefs.current[t.id] = el;
+          }}
+          position={[t.center[0], 0, t.center[2]]}
+        >
           <mesh
             geometry={t.geometry}
             material={terrainMat}
@@ -408,6 +533,26 @@ export default function Islands() {
               material={foamMat}
               renderOrder={1}
             />
+          )}
+          {emblemObjects[t.id] && (
+            <group
+              ref={(el) => {
+                emblemRefs.current[t.id] = el;
+              }}
+              position={[0, t.id === 'projects' ? 0 : t.topY - 0.1, 0]}
+            >
+              <primitive object={emblemObjects[t.id]} />
+            </group>
+          )}
+          {wordObjects[t.id] && (
+            <group
+              ref={(el) => {
+                wordRefs.current[t.id] = el;
+              }}
+              position={t.wordOffset}
+            >
+              <primitive object={wordObjects[t.id]} />
+            </group>
           )}
         </group>
       ))}

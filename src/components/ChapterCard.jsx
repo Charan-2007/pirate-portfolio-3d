@@ -30,34 +30,6 @@ export default function ChapterCard() {
 
   return (
     <>
-      {/* Editorial bottom-left title on desktop island stops */}
-      <AnimatePresence mode="wait" initial={false}>
-        {showCard && (
-          <motion.div
-            key={`title-${chapter.id}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            aria-hidden="true"
-            className="pointer-events-none fixed bottom-[76px] left-6 z-10 hidden select-none md:block lg:left-10"
-          >
-            <p
-              className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80"
-              style={{ textShadow: '0 1px 8px rgba(8, 22, 42, 0.55)' }}
-            >
-              0{chapterIdx + 1} / Chapter
-            </p>
-            <p
-              className="text-3xl font-semibold tracking-tight text-white lg:text-4xl"
-              style={{ textShadow: '0 2px 16px rgba(8, 22, 42, 0.5)' }}
-            >
-              {chapter.label}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <aside
         aria-live="polite"
         aria-label={`Chapter: ${chapter.label}`}

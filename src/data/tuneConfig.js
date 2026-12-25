@@ -30,6 +30,24 @@ export const DEFAULT_TUNE = {
     pitchDeg: 40,
     pullback: 5,
   },
+  island: {
+    scale0: 1.0,
+    scale1: 1.0,
+    scale2: 1.0,
+    scale3: 1.0,
+    scale4: 1.0,
+    scale5: 1.0,
+  },
+  letters: {
+    scale: 1.0,
+  },
+  emblem: {
+    scale: 1.0,
+  },
+  ring: {
+    rx: 0.30,
+    ry: 0.26,
+  },
 };
 
 export const TUNE_FIELDS = [
@@ -47,6 +65,16 @@ export const TUNE_FIELDS = [
   { path: 'exit.pxToExit', label: 'Exit px Threshold', min: 80, max: 600, step: 10 },
   { path: 'cam.pitchDeg', label: 'Sea Cam Pitch (deg)', min: 15, max: 60, step: 0.5 },
   { path: 'cam.pullback', label: 'Trip Pullback (u)', min: 0, max: 14, step: 0.5 },
+  { path: 'island.scale0', label: 'Island 0 (Hi) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'island.scale1', label: 'Island 1 (About) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'island.scale2', label: 'Island 2 (Tech) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'island.scale3', label: 'Island 3 (Proj) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'island.scale4', label: 'Island 4 (Certs) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'island.scale5', label: 'Island 5 (Cont) Scale', min: 0.6, max: 1.6, step: 0.05 },
+  { path: 'letters.scale', label: '3D Letters Scale', min: 0.5, max: 1.8, step: 0.05 },
+  { path: 'emblem.scale', label: 'Emblem Scale', min: 0.5, max: 1.8, step: 0.05 },
+  { path: 'ring.rx', label: 'Ring Radius X', min: 0.16, max: 0.44, step: 0.01 },
+  { path: 'ring.ry', label: 'Ring Radius Y', min: 0.16, max: 0.40, step: 0.01 },
 ];
 
 function cloneDefaults() {

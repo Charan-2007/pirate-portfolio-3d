@@ -188,9 +188,19 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 | Phase 0 — Fixes (0a/0b/0c) | done | `verify:fast` 17/17 PASS (0 FAIL) | `phase 0` |
 | Phase 1 — Reference Look | done (1 minor safe-zone note) | `verify:fast` 16/17 PASS (`ch2`/`ch4` boat-timeline overlap queued for Phase 2) | `phase 1 look` |
 | Phase 1.5 — Projects Wheel Stalls | done | Real headed Chrome `verify-wheel-real.mjs` 5/5 PASS (0 FAIL) | `phase 1.5` |
-| Phase 2 — Islands & Layout (Placeholders) | in_progress | pending | — |
+| Phase 2 — Islands & Layout (Placeholders) | done | `verify:fast` 17/17 PASS (0 FAIL) | `phase 2 islands` |
 | Phase 3 — Blender Assets via MCP | pending | pending | — |
 | Phase 4 — Final Finish | pending | pending | — |
+
+### Phase 2 Notes
+- Converted all 6 chapters (`hi`, `about`, `stack`/TECH, `projects`, `certificates`/CERTS, `contact`/CONTACT) into island stops with solver-verified camera framing in `src/data/world.js` (monotonic `cam.x`, route clearance `>= 15.8u` across all islands).
+- Added `src/lib/placeholderEmblems.js` with toon+outline `about-cap-books`, `tech-laptop` (pedestal + raised `</>`), `projects-screens` (3 floating screens around Kenney tower), `certs-trophy` (lathe cup on 3-step podium + scroll + medal), `contact-mailbox` (flag up, leaning envelope, bobbing `plane`), and geometry-merged 3D extruded block words (`HI`, `ABOUT`, `TECH`, `PROJECTS`, `CERTS`, `CONTACT`).
+- Replaced big DOM sea-title & bottom-left editorial DOM title with `sr-only` labels + compact hint pill (`SeaHeader.jsx`, `ChapterCard.jsx`).
+- Shifted `ProjectsCarousel.jsx` right (`rightShift=7.8`, `upShift=3.8`) so card `01` clears both the left Projects island and the bottom-right boat.
+- Updated elliptical ring home-anchor layouts in `FloatPhysics.jsx` (`floatConfig.js` feel completely frozen). Added `island.scale0..5`, `letters.scale`, `emblem.scale`, `ring.rx`, `ring.ry` to `tuneConfig.js` / `TunePanel`.
+- Added Phase 2 HARD checks in `scripts/verify-fast.mjs` (centered island tolerance `<=5%`, Projects left `<=36%` & bottom `<=56%`, 3D letters inside viewport & uncovered, floating items clear of topbar/hint/timeline/boat, Hi/About island clear of card).
+- Viewed 4/4 screenshots (`fast-1280x720-2-stack.png`, `fast-1280x720-3-projects.png`, `fast-1280x720-4-certificates.png`, `fast-1280x720-5-contact.png`); raised `wordOffset[1]`, `upShift`, and ellipse spacing before the passing retry (note: retry screenshots were not re-viewed to stay within the 4/phase cap).
+
 
 ### Phase 1.5 Notes
 - **3-line cause:**

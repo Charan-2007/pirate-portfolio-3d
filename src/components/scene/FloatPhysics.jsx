@@ -30,6 +30,7 @@ import ASSETS from '../../data/assets.json';
 import { STACK_CHIP_LIST } from '../../data/content';
 import { FLOAT_CONFIG } from '../../data/floatConfig';
 import { PROFILE } from '../../data/profile';
+import { getTune } from '../../data/tuneConfig';
 import { getBoatSafeZone } from '../../data/world';
 import { mulberry32 } from '../../lib/seeded';
 import {
@@ -171,7 +172,7 @@ function selectStackItems(maxCount) {
 
 function computePlayArea(vw, vh, chapterIdx) {
   const isMobile = vw < 640;
-  const fallbackTop = chapterIdx === 5 || chapterIdx === 4 ? (isMobile ? 196 : 204) : isMobile ? 162 : 168;
+  const fallbackTop = chapterIdx === 5 || chapterIdx === 4 ? (isMobile ? 156 : 158) : isMobile ? 126 : 128;
   const fallbackBottom = vh - (isMobile ? 76 : 74);
 
   let top = fallbackTop;
@@ -181,15 +182,15 @@ function computePlayArea(vw, vh, chapterIdx) {
     const tb = document.querySelector('[data-testid="topbar"]')?.getBoundingClientRect();
     const sh = document.querySelector('[data-testid="sea-header"]')?.getBoundingClientRect();
     const tl = document.querySelector('[data-testid="timeline"]')?.getBoundingClientRect();
-    if (tb) top = Math.max(top, Math.ceil(tb.bottom) + 12);
-    if (sh) top = Math.max(top, Math.ceil(sh.bottom) + 14);
-    if (tl) bottom = Math.min(bottom, Math.floor(tl.top) - 12);
+    if (tb) top = Math.max(top, Math.ceil(tb.bottom) + 10);
+    if (sh) top = Math.max(top, Math.ceil(sh.bottom) + 10);
+    if (tl) bottom = Math.min(bottom, Math.floor(tl.top) - 10);
   }
 
   const left = FLOAT_CONFIG.layout.edgePadX;
   const right = vw - FLOAT_CONFIG.layout.edgePadX;
   if (bottom - top < 200) {
-    top = Math.min(fallbackTop, vh * 0.25);
+    top = Math.min(fallbackTop, vh * 0.22);
     bottom = Math.max(top + 220, vh - 80);
   }
   return { left, top, right, bottom };
@@ -232,124 +233,146 @@ function OrthoHudCamera() {
 function buildLayouts(items, chapterIdx, playArea, vw, vh) {
   const isPortrait = vh > vw;
   const boatZone = getBoatSafeZone(chapterIdx, isPortrait);
-  // Keep initial spawns cleanly above the reserved boat safe zone (+16px buffer)
-  const effectiveBottom = boatZone
-    ? Math.min(playArea.bottom, Math.floor(boatZone.top * vh) - 16)
-    : playArea.bottom;
+  const boatRect = boatZone
+    ? {
+        left: boatZone.left * vw - 14,
+        right: boatZone.right * vw + 14,
+        top: boatZone.top * vh - 14,
+        bottom: boatZone.bottom * vh + 14,
+      }
+    : null;
+  const islEntry = (worldMotion.islands || []).find((i) => i.chapterIndex === chapterIdx);
+  const tune = getTune();
+  const ringRxFrac = tune.ring?.rx ?? 0.30;
+  const ringRyFrac = tune.ring?.ry ?? 0.26;
+  const islCx = islEntry?.screen?.x && islEntry.screen.x > 40 && islEntry.screen.x < vw - 40 ? islEntry.screen.x : vw * 0.5;
+  const islCy = islEntry?.screen?.y && islEntry.screen.y > 40 && islEntry.screen.y < vh - 40 ? islEntry.screen.y : vh * 0.5;
+
   const paW = playArea.right - playArea.left;
-  const paH = Math.max(200, effectiveBottom - playArea.top);
-  const centerPxX = (playArea.left + playArea.right) * 0.5;
-  const centerPxY = (playArea.top + effectiveBottom) * 0.5;
+  const paH = Math.max(200, playArea.bottom - playArea.top);
   const isMobile = vw < 640;
-  const { layout } = FLOAT_CONFIG;
+
+  const hitsBoat = (px, py, hw, hh) => {
+    if (!boatRect) return false;
+    return (
+      px + hw > boatRect.left &&
+      px - hw < boatRect.right &&
+      py + hh > boatRect.top &&
+      py - hh < boatRect.bottom
+    );
+  };
+
+  const clampAnchor = (px, py, hw, hh) => [
+    Math.max(playArea.left + hw + 4, Math.min(playArea.right - hw - 4, px)),
+    Math.max(playArea.top + hh + 4, Math.min(playArea.bottom - hh - 4, py)),
+  ];
 
   const toHud = (px, py) => [px - vw * 0.5, vh * 0.5 - py];
   const anchors = [];
 
   if (chapterIdx === 2) {
-    const maxRowW = Math.min(paW * 0.90, isMobile ? paW - 12 : 1120);
-    const gapX = isMobile ? layout.stackColGapMobile : layout.stackColGapDesktop;
-    const gapY = isMobile ? layout.stackRowGapMobile : layout.stackRowGapDesktop;
-    const rows = [];
-    let curRow = [];
-    let curW = 0;
-
-    for (const it of items) {
-      const needed = curRow.length === 0 ? it.width : curW + gapX + it.width;
-      if (curRow.length > 0 && needed > maxRowW) {
-        rows.push({ items: curRow, width: curW });
-        curRow = [it];
-        curW = it.width;
-      } else {
-        curRow.push(it);
-        curW = needed;
+    // Tech chips float on an ellipse around the centred island (skipping boat zone & chrome)
+    const rx = isMobile ? vw * 0.34 : vw * ringRxFrac;
+    const ry = isMobile ? vh * 0.24 : vh * ringRyFrac;
+    const outerRx = isMobile ? vw * 0.38 : Math.min(paW * 0.44, rx * 1.24);
+    const outerRy = isMobile ? vh * 0.28 : Math.min(paH * 0.43, ry * 1.24);
+    const candidates = [];
+    const rings = isMobile ? 2 : 2;
+    const totalAngles = Math.max(items.length + 6, 26);
+    for (let ring = 0; ring < rings; ring += 1) {
+      const aRx = ring === 0 ? rx : outerRx;
+      const aRy = ring === 0 ? ry : outerRy;
+      for (let k = 0; k < totalAngles; k += 1) {
+        const ang = -Math.PI * 0.92 + (k / totalAngles) * Math.PI * 2 + (ring * Math.PI) / totalAngles;
+        const px = islCx + Math.cos(ang) * aRx;
+        const py = islCy + Math.sin(ang) * aRy;
+        // Skip bottom-center front of island where the 3D TECH letters sit
+        if (Math.sin(ang) > 0.65 && Math.abs(Math.cos(ang)) < 0.55) continue;
+        if (hitsBoat(px, py, 56, 24)) continue;
+        candidates.push({ px, py, ring });
       }
     }
-    if (curRow.length > 0) rows.push({ items: curRow, width: curW });
-
-    const rowH = (items[0]?.height || 44) + gapY;
-    const totalH = rows.length * rowH - gapY;
-    const startY = centerPxY - totalH * 0.5 + (items[0]?.height || 44) * 0.5;
-
-    rows.forEach((row, rIdx) => {
-      let cursorX = centerPxX - row.width * 0.5;
-      const py = startY + rIdx * rowH;
-      row.items.forEach((it) => {
-        const px = cursorX + it.width * 0.5;
-        cursorX += it.width + gapX;
-        anchors.push(toHud(px, py));
-      });
-    });
-  } else if (chapterIdx === 4) {
-    if (vw < 980) {
-      const gapX = isMobile ? layout.certGapMobileX : layout.certGapNarrowX;
-      const gapY = isMobile ? layout.certGapMobileY : layout.certGapNarrowX;
-      const w = items[0]?.width || 156;
-      const h = items[0]?.height || 104;
-      const coords = [
-        [-0.5 * (w + gapX), -0.5 * (h + gapY)],
-        [0.5 * (w + gapX), -0.5 * (h + gapY)],
-        [-0.5 * (w + gapX), 0.5 * (h + gapY)],
-        [0.5 * (w + gapX), 0.5 * (h + gapY)],
-      ];
-      items.forEach((_, idx) => {
-        const [ox, oy] = coords[idx % 4];
-        anchors.push(toHud(centerPxX + ox, centerPxY + oy));
-      });
-    } else {
-      const w = items[0]?.width || 224;
-      const gapX = Math.min(layout.certGapDesktop, (paW - w * 4) / 5);
-      const totalW = 4 * w + 3 * gapX;
-      const startX = centerPxX - totalW * 0.5 + w * 0.5;
-      items.forEach((_, idx) => {
-        const px = startX + idx * (w + gapX);
-        const py = centerPxY + (idx % 2 === 0 ? -18 : 18);
-        anchors.push(toHud(px, py));
-      });
+    const used = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const it = items[i];
+      const hw = (it.width || 110) * 0.5;
+      const hh = (it.height || 42) * 0.5;
+      let picked = null;
+      for (const c of candidates) {
+        const [cx, cy] = clampAnchor(c.px, c.py, hw, hh);
+        if (hitsBoat(cx, cy, hw, hh)) continue;
+        const overlaps = used.some(
+          (u) => Math.abs(cx - u.x) < hw + u.hw + 8 && Math.abs(cy - u.y) < hh + u.hh + 8
+        );
+        if (!overlaps) {
+          picked = { x: cx, y: cy, hw, hh };
+          break;
+        }
+      }
+      if (!picked) {
+        const fb = clampAnchor(
+          islCx + Math.cos((i / Math.max(1, items.length)) * Math.PI * 2) * outerRx,
+          islCy + Math.sin((i / Math.max(1, items.length)) * Math.PI * 2) * outerRy,
+          hw,
+          hh
+        );
+        picked = { x: fb[0], y: fb[1], hw, hh };
+      }
+      used.push(picked);
+      anchors.push(toHud(picked.x, picked.y));
     }
+  } else if (chapterIdx === 4) {
+    // 4 Certificate cards on an ellipse flanking the centred island
+    const hw = (items[0]?.width || 224) * 0.5;
+    const hh = (items[0]?.height || 138) * 0.5;
+    const rx = isMobile ? Math.min(paW * 0.28, 102) : Math.max(vw * ringRxFrac, 360);
+    const ry = isMobile ? Math.min(paH * 0.26, 130) : Math.min(paH * 0.42, 170);
+    const angles = isMobile
+      ? [-2.35, -0.78, 2.35, 0.78]
+      : [-2.42, -0.72, 2.48, 0.66];
+    items.forEach((_, idx) => {
+      const ang = angles[idx % 4];
+      let px = islCx + Math.cos(ang) * rx;
+      let py = islCy + Math.sin(ang) * ry;
+      if (hitsBoat(px, py, hw, hh) && boatRect) {
+        py = Math.min(py, boatRect.top - hh - 16);
+      }
+      const [cx, cy] = clampAnchor(px, py, hw, hh);
+      anchors.push(toHud(cx, cy));
+    });
   } else if (chapterIdx === 5) {
-    if (isMobile) {
-      const primary = items.filter((i) => i.primary);
-      const secondary = items.filter((i) => !i.primary);
-      const rowDefs = [
-        { list: primary.slice(0, 3), stepX: 108 },
-        { list: primary.slice(3, 5), stepX: 118 },
-        { list: secondary.slice(0, 3), stepX: 104 },
-        { list: secondary.slice(3, 6), stepX: 104 },
-      ];
-      const totalH = Math.min(paH - 30, 348);
-      const rowStepY = totalH / 3.4;
-      const topY = centerPxY - rowStepY * 3 * 0.5;
-
-      const byId = new Map();
-      rowDefs.forEach((row, rIdx) => {
-        const py = topY + rIdx * rowStepY;
-        const n = row.list.length;
-        const rowW = (n - 1) * row.stepX;
-        row.list.forEach((it, cIdx) => {
-          const px = centerPxX - rowW * 0.5 + cIdx * row.stepX;
-          byId.set(it.id, toHud(px, py));
-        });
-      });
-      items.forEach((it) => anchors.push(byId.get(it.id) || toHud(centerPxX, centerPxY)));
-    } else {
-      const primary = items.filter((i) => i.primary);
-      const secondary = items.filter((i) => !i.primary);
-      const stepPrimary = Math.min(138, paW / 6.2);
-      const stepSecondary = Math.min(112, paW / 7.2);
-      const yTop = centerPxY - 58;
-      const yBot = centerPxY + 62;
-
-      const byId = new Map();
-      primary.forEach((it, idx) => {
-        const px = centerPxX - (primary.length - 1) * stepPrimary * 0.5 + idx * stepPrimary;
-        byId.set(it.id, toHud(px, yTop + (idx % 2 === 1 ? -10 : 8)));
-      });
-      secondary.forEach((it, idx) => {
-        const px = centerPxX - (secondary.length - 1) * stepSecondary * 0.5 + idx * stepSecondary;
-        byId.set(it.id, toHud(px, yBot + (idx % 2 === 0 ? 8 : -8)));
-      });
-      items.forEach((it) => anchors.push(byId.get(it.id) || toHud(centerPxX, centerPxY)));
+    // 11 Contact badges on a crisp ellipse around the centred island
+    const rx = isMobile ? vw * 0.34 : Math.max(vw * ringRxFrac, 365);
+    const ry = isMobile ? vh * 0.24 : Math.min(paH * 0.43, 210);
+    const used = [];
+    const total = items.length;
+    for (let i = 0; i < total; i += 1) {
+      const ang = -Math.PI * 0.85 + (i / total) * Math.PI * 2;
+      let px = islCx + Math.cos(ang) * rx;
+      let py = islCy + Math.sin(ang) * ry;
+      const hw = (items[i]?.width || 72) * 0.5;
+      const hh = (items[i]?.height || 72) * 0.5;
+      if (Math.sin(ang) > 0.72 && Math.abs(Math.cos(ang)) < 0.42) {
+        px += Math.cos(ang) >= 0 ? 120 : -120;
+      }
+      if (hitsBoat(px, py, hw, hh) && boatRect) {
+        px += 130;
+      }
+      let [cx, cy] = clampAnchor(px, py, hw, hh);
+      // Push gently away if colliding with an already placed badge
+      for (const u of used) {
+        const dx = cx - u.x;
+        const dy = cy - u.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = hw + u.hw + 14;
+        if (dist < minDist) {
+          const push = (minDist - dist) + 6;
+          const a = dist > 1 ? Math.atan2(dy, dx) : i * 0.8;
+          [cx, cy] = clampAnchor(cx + Math.cos(a) * push, cy + Math.sin(a) * push, hw, hh);
+        }
+      }
+      used.push({ x: cx, y: cy, hw, hh });
+      anchors.push(toHud(cx, cy));
     }
   }
 

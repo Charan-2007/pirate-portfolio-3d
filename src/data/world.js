@@ -34,7 +34,11 @@ export const ISLAND_DEFS = [
     seed: 101,
     building: 'structure-roof',
     dockStop: [0, 0, 0],
-    color: '#5BAF7A',
+    color: '#7FCB5A',
+    word: 'HI',
+    emblem: null,
+    wordScale: 1.0,
+    wordOffset: [0, 2.6, 13.5],
   },
   {
     id: 'about',
@@ -45,32 +49,88 @@ export const ISLAND_DEFS = [
     seed: 202,
     building: 'structure',
     dockStop: [110, 0, -18],
-    color: '#5BAF7A',
+    color: '#7FCB5A',
+    word: 'ABOUT',
+    emblem: 'about-cap-books',
+    wordScale: 0.9,
+    wordOffset: [0, 2.6, 14.8],
+  },
+  {
+    id: 'stack',
+    chapterIndex: 2,
+    interactive: true,
+    center: [220, 0, -36],
+    radius: 23,
+    seed: 303,
+    building: null,
+    dockStop: [220, 0, 12],
+    color: '#7FCB5A',
+    word: 'TECH',
+    emblem: 'tech-laptop',
+    wordScale: 1.1,
+    wordOffset: [4.2, 2.85, 13.2],
+  },
+  {
+    id: 'projects',
+    chapterIndex: 3,
+    interactive: true,
+    center: [306, 0, -58],
+    radius: 13,
+    seed: 404,
+    building: 'tower-complete-large',
+    dockStop: [330, 0, -14],
+    color: '#7FCB5A',
+    word: 'PROJECTS',
+    emblem: 'projects-screens',
+    wordScale: 0.62,
+    wordOffset: [0, 2.5, 9.2],
+  },
+  {
+    id: 'certificates',
+    chapterIndex: 4,
+    interactive: true,
+    center: [440, 0, -38],
+    radius: 23,
+    seed: 505,
+    building: null,
+    dockStop: [440, 0, 10],
+    color: '#7FCB5A',
+    word: 'CERTS',
+    emblem: 'certs-trophy',
+    wordScale: 1.0,
+    wordOffset: [4.2, 2.85, 13.2],
+  },
+  {
+    id: 'contact',
+    chapterIndex: 5,
+    interactive: true,
+    center: [550, 0, -56],
+    radius: 23,
+    seed: 606,
+    building: null,
+    dockStop: [550, 0, -8],
+    color: '#7FCB5A',
+    word: 'CONTACT',
+    emblem: 'contact-mailbox',
+    wordScale: 0.85,
+    wordOffset: [4.2, 2.85, 13.2],
   },
 ];
 
 export const SCENIC_DEFS = [
   {
-    id: 'projects-lighthouse',
-    chapterIndex: 3,
-    kind: 'lighthouse-island',
-    center: [344, 0, -76],
-    radius: 12,
-    seed: 404,
-  },
-  {
     id: 'certs-arch-1',
     chapterIndex: 4,
     kind: 'islet',
-    center: [420, 0, -68],
-    radius: 8,
+    center: [392, 0, -90],
+    radius: 7,
     seed: 501,
   },
   {
     id: 'certs-arch-2',
     chapterIndex: 4,
     kind: 'islet',
-    center: [462, 0, -62],
+    center: [488, 0, -84],
     radius: 7,
     seed: 502,
   },
@@ -78,12 +138,12 @@ export const SCENIC_DEFS = [
     id: 'certs-arch-3',
     chapterIndex: 4,
     kind: 'islet',
-    center: [446, 0, 68],
-    radius: 9,
+    center: [446, 0, 74],
+    radius: 8,
     seed: 503,
   },
   ...[-2.15, -1.55, -0.95, 0.95, 1.55, 2.15].map((angle, i) => {
-    const dist = i % 2 === 0 ? 48 : 56;
+    const dist = i % 2 === 0 ? 58 : 66;
     return {
       id: `stack-rock-${i}`,
       chapterIndex: 2,
@@ -134,46 +194,38 @@ export function getBoatPoseAtU(u) {
 export function getBoatSafeZone(chapterIdx, isPortrait) {
   if (chapterIdx === 3) {
     return isPortrait
-      ? { left: 0.72, right: 0.96, top: 0.62, bottom: 0.80 }
-      : { left: 0.72, right: 0.94, top: 0.58, bottom: 0.76 };
+      ? { left: 0.68, right: 0.96, top: 0.64, bottom: 0.80 }
+      : { left: 0.62, right: 0.84, top: 0.56, bottom: 0.78 };
   }
   if (chapterIdx === 2 || chapterIdx === 4 || chapterIdx === 5) {
     return isPortrait
-      ? { left: 0.04, right: 0.30, top: 0.64, bottom: 0.80 }
-      : { left: 0.04, right: 0.24, top: 0.58, bottom: 0.76 };
+      ? { left: 0.04, right: 0.34, top: 0.62, bottom: 0.80 }
+      : { left: 0.06, right: 0.28, top: 0.62, bottom: 0.84 };
   }
   return null;
 }
 
-const WORLD_UP = new THREE.Vector3(0, 1, 0);
-
-function getSeaLookTarget(boatPos, camPos, targetXNorm, targetYNorm, fovDeg, aspect) {
-  const baseFwd = new THREE.Vector3().subVectors(boatPos, camPos).normalize();
-  const baseRight = new THREE.Vector3().crossVectors(baseFwd, WORLD_UP).normalize();
-  const baseUp = new THREE.Vector3().crossVectors(baseRight, baseFwd).normalize();
-  const dist = camPos.distanceTo(boatPos);
-  const halfH = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5)) * dist;
-  const halfW = halfH * aspect;
-  const ndcX = targetXNorm * 2 - 1;
-  const ndcY = 1 - targetYNorm * 2;
-  // Offset lookTarget opposite the desired boat NDC so the boat lands directly in the safe zone
-  return new THREE.Vector3()
-    .copy(boatPos)
-    .addScaledVector(baseRight, -ndcX * halfW)
-    .addScaledVector(baseUp, -ndcY * halfH);
-}
-
-function getStopLookTarget(stopIdx, boatPos, camPos, isPortrait, aspect) {
-  if (stopIdx === 0 || stopIdx === 1) {
+function getStopLookTarget(stopIdx, boatPos, _camPos, isPortrait) {
+  if (stopIdx === 0) {
     return isPortrait
-      ? new THREE.Vector3(boatPos.x - 1.5, boatPos.y - 21, boatPos.z - 20)
-      : new THREE.Vector3(boatPos.x + 12, boatPos.y + 1.0, boatPos.z - 5);
+      ? new THREE.Vector3(boatPos.x - 1.5, boatPos.y - 21, boatPos.z - 22)
+      : new THREE.Vector3(boatPos.x + 18, boatPos.y + 0, boatPos.z - 12);
   }
-  const fovDeg = isPortrait ? 55 : 45;
-  const zone = getBoatSafeZone(stopIdx, isPortrait);
-  const tx = zone ? (zone.left + zone.right) * 0.5 : 0.14;
-  const ty = zone ? (zone.top + zone.bottom) * 0.5 : 0.77;
-  return getSeaLookTarget(boatPos, camPos, tx, ty, fovDeg, aspect);
+  if (stopIdx === 1) {
+    return isPortrait
+      ? new THREE.Vector3(boatPos.x - 1.5, boatPos.y - 21, boatPos.z - 22)
+      : new THREE.Vector3(boatPos.x + 18, boatPos.y + 0, boatPos.z - 14);
+  }
+  if (stopIdx === 3) {
+    // Projects: island left (X<=36%, bottom<=56%), boat bottom-right, carousel shifted right
+    return isPortrait
+      ? new THREE.Vector3(boatPos.x - 10, boatPos.y + 0, boatPos.z - 28)
+      : new THREE.Vector3(boatPos.x - 5, boatPos.y + 0, boatPos.z - 20);
+  }
+  // Chapters 2, 4, 5: centred island at (50%, 50%), boat bottom-left
+  return isPortrait
+    ? new THREE.Vector3(boatPos.x + 0, boatPos.y + 0, boatPos.z - 48)
+    : new THREE.Vector3(boatPos.x + 0, boatPos.y + 0, boatPos.z - 48);
 }
 
 export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 : 1280 / 720) {
@@ -181,8 +233,7 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
   const boatPos = ROUTE_CURVE.getPointAt(clamped);
 
   const pitchDeg = getTune().cam.pitchDeg ?? 40;
-  const seaHoriz = 52.15;
-  const seaCamY = seaHoriz * Math.tan(THREE.MathUtils.degToRad(pitchDeg));
+  const pitchFactor = Math.max(0.55, Math.min(1.45, Math.tan(THREE.MathUtils.degToRad(pitchDeg)) / Math.tan(THREE.MathUtils.degToRad(40))));
 
   // Smoothly blend between exact per-stop camera poses along the route (keeps camPos.x monotonic!)
   let s0 = 0;
@@ -195,10 +246,17 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
   const t = rawT * rawT * (3 - 2 * rawT);
 
   const camOffsetAt = (idx) => {
-    if (idx === 0 || idx === 1) {
-      return isPortrait ? [-48, Math.max(38, seaCamY * 0.96), 44] : [-50, Math.max(34, seaCamY * 0.92), 40];
+    if (idx === 0) {
+      return isPortrait ? [-46, 38 * pitchFactor, 44] : [-44, 36 * pitchFactor, 34];
     }
-    return isPortrait ? [-32, seaCamY + 12, 48] : [-36, seaCamY, 38];
+    if (idx === 1) {
+      return isPortrait ? [-48, 40 * pitchFactor, 44] : [-46, 38 * pitchFactor, 36];
+    }
+    if (idx === 3) {
+      return isPortrait ? [-26, 48 * pitchFactor, 52] : [-35, 34 * pitchFactor, 25];
+    }
+    // Centered island stops (2=Tech, 4=Certs, 5=Contact)
+    return isPortrait ? [32, 62 * pitchFactor, 64] : [58, 36 * pitchFactor, 22];
   };
 
   const o0 = camOffsetAt(s0);
@@ -209,7 +267,6 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
     boatPos.z + o0[2] + (o1[2] - o0[2]) * t
   );
 
-  // Compute each stop's look offset relative to its boatPos, then blend smoothly
   const c0 = new THREE.Vector3(boatPos.x + o0[0], boatPos.y + o0[1], boatPos.z + o0[2]);
   const c1 = new THREE.Vector3(boatPos.x + o1[0], boatPos.y + o1[1], boatPos.z + o1[2]);
   const l0 = getStopLookTarget(s0, boatPos, c0, isPortrait, aspect);
