@@ -46,8 +46,9 @@ export default function SeaHeader() {
                 href={PROFILE.certificatesFolder}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-wheel-allow="true"
                 aria-label="Open all certificates Drive folder"
-                className="no-nav pointer-events-auto mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="pointer-events-auto mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <FolderOpen className="h-3 w-3 text-accent" aria-hidden="true" />
                 <span>All certificates</span>
@@ -57,8 +58,9 @@ export default function SeaHeader() {
             {chapter.id === 'contact' && (
               <a
                 href={LINKS.email}
+                data-wheel-allow="true"
                 aria-label={`Email ${emailDisplay}`}
-                className="no-nav pointer-events-auto mt-1.5 inline-flex items-center rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="pointer-events-auto mt-1.5 inline-flex items-center rounded-full border border-white/15 bg-[#111111]/[0.9] px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {emailDisplay}
               </a>

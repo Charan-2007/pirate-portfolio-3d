@@ -139,14 +139,14 @@ export function attachInputController(stageEl) {
     if (log.length > 8) log.splice(0, log.length - 8);
   };
 
-  const isWheelIgnoredTarget = (target, onProjects) => {
+  const isWheelIgnoredTarget = (target) => {
     if (!(target instanceof Element)) return false;
     const tag = target.tagName.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return 'form-control';
     if (target.closest('[role="dialog"], [data-testid="project-detail"], [data-testid="ai-popover"], [data-testid="tune-panel"]')) {
       return 'modal-overlay';
     }
-    if (onProjects && target.closest('[data-wheel-allow="true"]')) {
+    if (target.closest('[data-wheel-allow="true"]')) {
       return false;
     }
     if (target.closest('.no-nav')) return 'no-nav';
@@ -163,7 +163,7 @@ export function attachInputController(stageEl) {
   const handleWheel = (event) => {
     const store = useWorldStore.getState();
     const onProjects = store.chapter === 3 && store.target === 3 && !store.locked;
-    const ignoreReason = isWheelIgnoredTarget(event.target, onProjects);
+    const ignoreReason = isWheelIgnoredTarget(event.target);
     if (ignoreReason) {
       logWheel(event, false, ignoreReason);
       return;
@@ -304,8 +304,8 @@ export function attachInputController(stageEl) {
         return;
       }
 
-      // Rolling 900ms exit accumulation window (works even inside the same continuous gesture)
-      projExitEvents = projExitEvents.filter((ev) => now - ev.t <= 900 && ev.dir === dir);
+      // Rolling 1400ms exit accumulation window (handles 900ms-spaced notches & continuous gestures)
+      projExitEvents = projExitEvents.filter((ev) => now - ev.t <= 1400 && ev.dir === dir);
       projExitEvents.push({ t: now, delta: absDelta, dir });
       const exitSum = projExitEvents.reduce((sum, ev) => sum + ev.delta, 0);
 
@@ -333,9 +333,10 @@ export function attachInputController(stageEl) {
     clearProjQueue();
     projExitEvents = [];
 
-    // Track fresh gap (>=150ms silence) after a chapter wheel step (non-Projects only)
-    if (waitingFreshAfterStep && gapSinceLast >= FRESH_GAP_MS) {
+    // Track fresh gap (>=150ms silence OR past cooldown + 250ms so continuous wheeling never permanently stalls)
+    if (waitingFreshAfterStep && (gapSinceLast >= FRESH_GAP_MS || now >= wheelCooldownUntil + 250)) {
       waitingFreshAfterStep = false;
+      chapterInTail = false;
     }
 
     projLastObservedIdx = -1;
