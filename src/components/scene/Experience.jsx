@@ -3,8 +3,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import BoatRig from './BoatRig';
 import CameraRig from './CameraRig';
-import Clouds from './Clouds';
 import FloatPhysics from './FloatPhysics';
+import Gulls from './Gulls';
 import Islands from './Islands';
 import Lighting from './Lighting';
 import { ModelCacheProvider } from './ModelCache';
@@ -95,12 +95,12 @@ export default function Experience() {
       }}
       className="h-full w-full"
     >
-      <color attach="background" args={['#FFD9A8']} />
-      <fog attach="fog" args={['#FFD9A8', 140, 620]} />
+      <color attach="background" args={['#CDEBFA']} />
+      <fog attach="fog" args={['#CDEBFA', 180, 680]} />
       <Lighting />
       <SkyDome />
       <WaterPlane />
-      <Clouds />
+      <Gulls />
       <Suspense fallback={null}>
         <ModelCacheProvider>
           <Islands />

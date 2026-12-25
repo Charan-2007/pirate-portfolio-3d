@@ -186,10 +186,18 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 | Phase | Status | Verify Result | Commit |
 | --- | --- | --- | --- |
 | Phase 0 — Fixes (0a/0b/0c) | done | `verify:fast` 17/17 PASS (0 FAIL) | `phase 0` |
-| Phase 1 — Reference Look | in_progress | pending | — |
+| Phase 1 — Reference Look | done (1 minor safe-zone note) | `verify:fast` 16/17 PASS (`ch2`/`ch4` boat-timeline overlap queued for Phase 3) | `phase 1 look` |
 | Phase 2 — Blender Assets | pending | pending | — |
 | Phase 3 — Islands & Layout | pending | pending | — |
 | Phase 4 — Final Finish | pending | pending | — |
+
+### Phase 1 Notes
+- Added shared ink-material factory (`src/lib/inkMaterial.js`): 3-step toon ramp (`NearestFilter`), screen-space shadow halftone on Medium/High (`cellPx=5.5`, `#1B2B3A`, alpha `0.35`), plain toon on Low, and inverted-hull outlines (`0.035u`, `#0E1116`) for islands, boat, and the 3 largest prop types (`structure-roof`, `structure`, `tower-complete-large`).
+- Restyled sea (`#2E94D9` base, `#1F78C0` deep, `#5CC3EE` shallow, white noise-warped contour lines at alpha `0.55`), pale horizon/fog (`#CDEBFA`), lighting, and `makeIsland.js` (sand `#F0DCA0`, grass `#7FCB5A` / `#5DB04A`, foam scale `1.0–1.04`).
+- Removed clouds, added 8 distant islets (`world.js`), added 6 drifting white gulls on High (`Gulls.jsx`), set `cam.pitchDeg` default `40` (range `15–60`), updated HARD tier budgets in `scripts/verify.mjs` (`260/450k`, `170/280k`, `90/120k`).
+- Screenshots viewed (4/4 budget): `fast-1280x720-0-hi.png`, `fast-1280x720-1-about.png`, `fast-1280x720-3-projects.png`, `fast-390x844-0-hi.png`.
+- Remaining after retry (`verify:fast` 16/17): desktop `ch2` and `ch4` boat box still slightly touches the timeline top edge — will resolve cleanly in Phase 3 when chapters 2–5 are reframed as island stops.
+
 
 ### Phase 0 Notes
 - **0a (retarget teleport):** Confirmed `CameraRig` ran *after* `BoatRig` (projecting boat against stale previous-frame camera) and applied `camDelay = 0.1s` even on mid-trip retargets (stalling camera while boat jumped onto new eased curve). Moved `<CameraRig />` before `<BoatRig />` in `Experience.jsx` and set `camDelay = 0` when retargeting mid-trip.

@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { SHADER_ISLANDS } from '../../data/world';
 import { useWorldStore, worldMotion } from '../../lib/worldStore';
 
-const WATER_HORIZON_DAY = new THREE.Color('#FFD9A8');
-const WATER_HORIZON_DUSK = new THREE.Color('#FFA26E');
+const WATER_HORIZON_DAY = new THREE.Color('#CDEBFA');
+const WATER_HORIZON_DUSK = new THREE.Color('#BCE2F5');
 
 const VERT = /* glsl */ `
 varying vec3 vWorldPos;
@@ -77,33 +77,36 @@ void main() {
     foam = max(foam, max(pulseFoam, rimFoam));
   }
 
-  vec2 uv = vWorldPos.xz * 0.026 + vec2(uTime * 0.016, -uTime * 0.012);
-  float n = seaNoise(uv, uQuality);
+  vec2 uv = vWorldPos.xz * 0.028 + vec2(uTime * 0.014, -uTime * 0.01);
+  vec2 warp = vec2(
+    seaNoise(uv * 1.15 + vec2(1.7, 9.2), uQuality) - 0.5,
+    seaNoise(uv * 1.15 + vec2(8.3, 2.8), uQuality) - 0.5
+  ) * 0.22;
+  float n = seaNoise(uv + warp, uQuality);
 
-  vec3 waterCol = mix(uDeepColor, uMidColor, smoothstep(0.25, 0.78, n) * 0.55);
-  waterCol = mix(waterCol, uShallowColor, shallow * 0.88);
+  vec3 waterCol = mix(uDeepColor, uMidColor, smoothstep(0.28, 0.75, n));
+  waterCol = mix(waterCol, uShallowColor, shallow * 0.9);
 
-  // Subtle topographic contour lines with distance-adaptive AA fade
-  float contourDistFade = 1.0 - smoothstep(95.0, 310.0, distToCam);
-  float phase = n * 4.5 + uTime * 0.04;
+  // Thin white noise-warped contour lines (alpha 0.55)
+  float contourDistFade = 1.0 - smoothstep(115.0, 340.0, distToCam);
+  float phase = n * 5.2 + uTime * 0.035;
   float f = fract(phase);
   float fw = max(fwidth(phase), 0.002);
   float lineDist = abs(f - 0.5);
-  float halfWidth = 0.01 + fw * 0.88;
-  float contour = (1.0 - smoothstep(0.004, halfWidth, lineDist)) * contourDistFade;
-  waterCol = mix(waterCol, vec3(0.84, 0.95, 1.0), contour * 0.28);
+  float halfWidth = 0.008 + fw * 0.78;
+  float contour = (1.0 - smoothstep(0.003, halfWidth, lineDist)) * contourDistFade;
+  waterCol = mix(waterCol, vec3(1.0, 1.0, 1.0), contour * 0.55);
 
-  // Sun shimmer and grazing Fresnel horizon tint
+  // Subtle brightness shift per chapter
+  waterCol *= (1.0 - 0.08 * uWarmth);
+
+  // Grazing Fresnel tint toward pale horizon
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  float fresnel = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 3.0);
-  waterCol = mix(waterCol, uHorizonColor * 0.9, fresnel * (0.36 + 0.12 * uWarmth));
-
-  vec3 sunRefl = reflect(-normalize(uSunDir), vec3(0.0, 1.0, 0.0));
-  float spec = pow(max(dot(viewDir, sunRefl), 0.0), 40.0) * 0.3;
-  waterCol += uHorizonColor * spec;
+  float fresnel = pow(1.0 - clamp(viewDir.y, 0.0, 1.0), 3.4);
+  waterCol = mix(waterCol, uHorizonColor, fresnel * 0.28);
 
   // Crisp shoreline foam
-  waterCol = mix(waterCol, vec3(0.95, 0.98, 1.0), clamp(foam, 0.0, 0.82));
+  waterCol = mix(waterCol, vec3(0.97, 0.99, 1.0), clamp(foam, 0.0, 0.88));
 
   // Match Three.js linear fog band (140..620)
   float fogFactor = smoothstep(140.0, 620.0, distToCam);
@@ -133,11 +136,11 @@ export default function WaterPlane() {
       uTime: { value: 0 },
       uQuality: { value: 1 },
       uWarmth: { value: 0 },
-      uDeepColor: { value: new THREE.Color('#0E4C7A') },
-      uMidColor: { value: new THREE.Color('#16689A') },
-      uShallowColor: { value: new THREE.Color('#3FC7C0') },
-      uHorizonColor: { value: new THREE.Color('#FFD9A8') },
-      uFogColor: { value: new THREE.Color('#FFD9A8') },
+      uDeepColor: { value: new THREE.Color('#1F78C0') },
+      uMidColor: { value: new THREE.Color('#2E94D9') },
+      uShallowColor: { value: new THREE.Color('#5CC3EE') },
+      uHorizonColor: { value: new THREE.Color('#CDEBFA') },
+      uFogColor: { value: new THREE.Color('#CDEBFA') },
       uSunDir: { value: new THREE.Vector3(0.58, 0.52, -0.62).normalize() },
       uIslands: { value: padded },
       uIslandCount: { value: Math.min(8, SHADER_ISLANDS.length) },

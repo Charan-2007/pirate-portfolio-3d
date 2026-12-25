@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { mulberry32 } from './seeded';
 
-const SAND_WET = new THREE.Color('#CABD88');
-const SAND_DRY = new THREE.Color('#E9D9A6');
-const SAND_WARM = new THREE.Color('#F2E4B7');
-const ROCK_DARK = new THREE.Color('#7D8794');
-const ROCK_LIGHT = new THREE.Color('#A2ACB9');
-const GRASS_RIM = new THREE.Color('#58A85D');
-const GRASS_MID = new THREE.Color('#6DBB6A');
-const GRASS_TOP = new THREE.Color('#74C46B');
+const SAND_WET = new THREE.Color('#E3CC8A');
+const SAND_DRY = new THREE.Color('#F0DCA0');
+const SAND_WARM = new THREE.Color('#F4E4B2');
+const ROCK_DARK = new THREE.Color('#6F8091');
+const ROCK_LIGHT = new THREE.Color('#8FA1B2');
+const GRASS_RIM = new THREE.Color('#5DB04A');
+const GRASS_MID = new THREE.Color('#7FCB5A');
+const GRASS_TOP = new THREE.Color('#88D464');
 
 function createNoiseParams(seed) {
   const rand = mulberry32(seed);
@@ -155,10 +155,12 @@ function buildPolarTerrainGeometry(radius, kind, params) {
       tmpColor.copy(SAND_DRY).lerp(SAND_WARM, smoothstep(0.08, 1.05, avgY));
     } else if (ny < 0.72) {
       tmpColor.copy(ROCK_DARK).lerp(ROCK_LIGHT, smoothstep(0.42, 0.72, ny));
-    } else if (avgY < 2.65) {
-      tmpColor.copy(GRASS_RIM).lerp(GRASS_MID, smoothstep(1.05, 2.45, avgY));
+    } else if (avgY < 1.85) {
+      tmpColor.copy(GRASS_RIM);
+    } else if (avgY < 2.9) {
+      tmpColor.copy(GRASS_MID);
     } else {
-      tmpColor.copy(GRASS_MID).lerp(GRASS_TOP, smoothstep(2.65, 3.8, avgY));
+      tmpColor.copy(GRASS_TOP);
     }
 
     tmpColor.offsetHSL(0, 0, jitter);

@@ -25,7 +25,7 @@ export const DEFAULT_TUNE = {
     pxToExit: 200,
   },
   cam: {
-    pitchDeg: 22,
+    pitchDeg: 40,
     pullback: 5,
   },
 };
@@ -41,7 +41,7 @@ export const TUNE_FIELDS = [
   { path: 'carousel.maxCardsPerGesture', label: 'Carousel Max / Gesture', min: 1, max: 6, step: 1 },
   { path: 'exit.restMs', label: 'Exit Rest (ms)', min: 50, max: 1000, step: 25 },
   { path: 'exit.pxToExit', label: 'Exit px Threshold', min: 80, max: 600, step: 10 },
-  { path: 'cam.pitchDeg', label: 'Sea Cam Pitch (deg)', min: 12, max: 40, step: 0.5 },
+  { path: 'cam.pitchDeg', label: 'Sea Cam Pitch (deg)', min: 15, max: 60, step: 0.5 },
   { path: 'cam.pullback', label: 'Trip Pullback (u)', min: 0, max: 14, step: 0.5 },
 ];
 

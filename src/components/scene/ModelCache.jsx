@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import ASSETS from '../../data/assets.json';
 import { MODEL_SPECS, getNormalizedScale } from '../../data/models';
+import { createInkMaterial, getOutlineMaterial, toInkMaterialFromSource } from '../../lib/inkMaterial';
+import { useWorldStore } from '../../lib/worldStore';
 
 const ModelCacheContext = createContext({
   partsMap: {},
@@ -29,32 +31,36 @@ function buildProceduralFallbackParts(key) {
       : key?.includes('tower')
         ? '#EAE4D8'
         : '#C86D44';
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = createInkMaterial({
     color,
-    roughness: 0.86,
-    metalness: 0.05,
+    halftone: true,
   });
   return [{ geometry: geo, material: mat }];
 }
 
-function normalizeMaterial(srcMat, fallbackMap, hasColorAttr, spec) {
-  const mat = srcMat ? srcMat.clone() : new THREE.MeshStandardMaterial({ color: '#CCCCCC' });
-  if (!mat.map && fallbackMap && spec?.externalTexture) {
-    mat.map = fallbackMap;
+function normalizeMaterial(srcMat, fallbackMap, hasColorAttr, spec, halftone = true) {
+  const baseColor = srcMat?.color ? srcMat.color.clone() : new THREE.Color('#CCCCCC');
+  let map = srcMat?.map || null;
+  if (!map && fallbackMap && spec?.externalTexture) {
+    map = fallbackMap;
   }
-  if (mat.map) {
-    mat.map.colorSpace = THREE.SRGBColorSpace;
-    mat.map.flipY = false;
-    mat.color?.set('#ffffff');
+  if (map) {
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.flipY = false;
+    baseColor.set('#ffffff');
   }
-  mat.vertexColors = Boolean(hasColorAttr);
-  mat.roughness = Math.max(mat.roughness ?? 0.85, 0.72);
-  mat.metalness = Math.min(mat.metalness ?? 0.05, 0.12);
-  mat.needsUpdate = true;
-  return mat;
+  return createInkMaterial({
+    color: baseColor,
+    map,
+    vertexColors: Boolean(hasColorAttr),
+    side: srcMat?.side ?? THREE.FrontSide,
+    halftone,
+    transparent: Boolean(srcMat?.transparent),
+    opacity: srcMat?.opacity ?? 1,
+  });
 }
 
-function extractInstancedParts(gltfScene, spec, fallbackMap) {
+function extractInstancedParts(gltfScene, spec, fallbackMap, halftone = true) {
   if (!gltfScene) return null;
   const normScale = spec ? getNormalizedScale(spec) : 1;
 
@@ -122,7 +128,7 @@ function extractInstancedParts(gltfScene, spec, fallbackMap) {
 
     if (merged) {
       merged.computeBoundingSphere();
-      const mat = normalizeMaterial(srcMat, fallbackMap, allHaveColor, spec);
+      const mat = normalizeMaterial(srcMat, fallbackMap, allHaveColor, spec, halftone);
       parts.push({ geometry: merged, material: mat });
     }
   }
@@ -130,7 +136,7 @@ function extractInstancedParts(gltfScene, spec, fallbackMap) {
   return parts.length > 0 ? parts : null;
 }
 
-function buildBoatTemplate(gltfScene, spec, fallbackMap) {
+function buildBoatTemplate(gltfScene, spec, fallbackMap, { halftone = true, outlines = true } = {}) {
   if (!gltfScene) return null;
   const clone = gltfScene.clone(true);
   const normScale = spec ? getNormalizedScale(spec) : 1;
@@ -144,6 +150,8 @@ function buildBoatTemplate(gltfScene, spec, fallbackMap) {
   clone.updateMatrixWorld(true);
 
   let hasMap = false;
+  const outlineMeshes = [];
+  const outlineMat = outlines ? getOutlineMaterial(0.035) : null;
   clone.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = true;
@@ -154,13 +162,24 @@ function buildBoatTemplate(gltfScene, spec, fallbackMap) {
         m,
         fallbackMap,
         Boolean(obj.geometry?.getAttribute('color')),
-        spec
+        spec,
+        halftone
       );
       if (cloned.map) hasMap = true;
       return cloned;
     });
     obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
+    if (outlineMat && obj.geometry) {
+      outlineMeshes.push({ parent: obj, geometry: obj.geometry });
+    }
   });
+  if (outlineMat) {
+    for (const entry of outlineMeshes) {
+      const o = new THREE.Mesh(entry.geometry, outlineMat);
+      o.name = 'boat-outline';
+      entry.parent.add(o);
+    }
+  }
 
   const wrapper = new THREE.Group();
   wrapper.name = 'ship-medium-template';
@@ -170,6 +189,8 @@ function buildBoatTemplate(gltfScene, spec, fallbackMap) {
 
 function ModelCacheCore({ modelEntries, modelUrls, fallbackMap, children }) {
   const loadedGltfs = useLoader(GLTFLoader, modelUrls);
+  const effectiveQuality = useWorldStore((s) => s.effectiveQuality);
+  const isHighOrMed = effectiveQuality !== 'low';
 
   useEffect(() => {
     if (!fallbackMap) return;
@@ -188,9 +209,12 @@ function ModelCacheCore({ modelEntries, modelUrls, fallbackMap, children }) {
       if (!gltf?.scene) return;
 
       if (key === 'ship-medium') {
-        boatTemplate = buildBoatTemplate(gltf.scene, spec, fallbackMap);
+        boatTemplate = buildBoatTemplate(gltf.scene, spec, fallbackMap, {
+          halftone: isHighOrMed,
+          outlines: isHighOrMed,
+        });
       } else {
-        const parts = extractInstancedParts(gltf.scene, spec, fallbackMap);
+        const parts = extractInstancedParts(gltf.scene, spec, fallbackMap, isHighOrMed);
         if (parts) {
           partsMap[key] = parts;
         }
@@ -198,7 +222,7 @@ function ModelCacheCore({ modelEntries, modelUrls, fallbackMap, children }) {
     });
 
     return { partsMap, boatTemplate };
-  }, [modelEntries, loadedGltfs, fallbackMap]);
+  }, [modelEntries, loadedGltfs, fallbackMap, isHighOrMed]);
 
   return (
     <ModelCacheContext.Provider value={cacheValue}>

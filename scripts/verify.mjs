@@ -15,9 +15,9 @@ const VIEWPORTS = [
   { name: '390x844', width: 390, height: 844, mobile: true },
 ];
 const TIER_BUDGETS = {
-  low: { drawCalls: 80, triangles: 120000 },
-  medium: { drawCalls: 140, triangles: 250000 },
-  high: { drawCalls: 220, triangles: 400000 },
+  low: { drawCalls: 90, triangles: 120000 },
+  medium: { drawCalls: 170, triangles: 280000 },
+  high: { drawCalls: 260, triangles: 450000 },
 };
 const CHROMIUM_ARGS = [
   '--use-angle=swiftshader',

@@ -38,12 +38,12 @@ export default function Lighting() {
   return (
     <>
       <primitive object={targetObj} />
-      <hemisphereLight args={['#CFE3FF', '#3F86BB', 1.05]} />
+      <hemisphereLight args={['#E6F6FF', '#4AA0D6', 1.2]} />
       <directionalLight
         key={effectiveQuality}
         ref={dirRef}
-        color="#FFE2B0"
-        intensity={2.2}
+        color="#FFFFFF"
+        intensity={2.05}
         position={[55, 70, -65]}
         castShadow={tierCfg.shadows}
         shadow-mapSize={[tierCfg.shadowSize, tierCfg.shadowSize]}

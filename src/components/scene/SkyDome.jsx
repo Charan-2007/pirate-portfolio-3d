@@ -3,14 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { worldMotion } from '../../lib/worldStore';
 
-const ZENITH_DAY = new THREE.Color('#5B7FD6');
-const ZENITH_DUSK = new THREE.Color('#3B539B');
-const MID_DAY = new THREE.Color('#8FB3E6');
-const MID_DUSK = new THREE.Color('#C48BA4');
-const HORIZON_DAY = new THREE.Color('#FFD9A8');
-const HORIZON_DUSK = new THREE.Color('#FFA26E');
-const FOG_DAY = new THREE.Color('#FFD9A8');
-const FOG_DUSK = new THREE.Color('#FFA26E');
+const ZENITH_DAY = new THREE.Color('#8CCBF0');
+const ZENITH_DUSK = new THREE.Color('#74B8E4');
+const MID_DAY = new THREE.Color('#B4E0F8');
+const MID_DUSK = new THREE.Color('#A0D4F2');
+const HORIZON_DAY = new THREE.Color('#CDEBFA');
+const HORIZON_DUSK = new THREE.Color('#C1E3F5');
+const FOG_DAY = new THREE.Color('#CDEBFA');
+const FOG_DUSK = new THREE.Color('#C1E3F5');
 
 const VERT = /* glsl */ `
 varying vec3 vLocalPos;
@@ -35,15 +35,9 @@ void main() {
   vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
   col = mix(col, uTopColor, smoothstep(0.22, 0.85, h));
 
-  // Soft solar glow and crisp sun disc
-  float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-  float halo = pow(sunDot, 10.0) * (0.28 + 0.22 * uWarmth);
-  float corona = pow(sunDot, 84.0) * 0.42;
-  float disc = smoothstep(0.9965, 0.9988, sunDot) * 0.85;
-  vec3 sunTint = mix(vec3(1.0, 0.9, 0.72), vec3(1.0, 0.65, 0.36), uWarmth);
-
-  col += sunTint * (halo + corona + disc);
-  gl_FragColor = vec4(col, 1.0);
+  // Subtle brightness shift only — no sunset glow
+  float brightness = 1.0 - 0.06 * uWarmth;
+  gl_FragColor = vec4(col * brightness, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -66,10 +60,10 @@ export default function SkyDome() {
 
   useEffect(() => {
     if (!scene.fog) {
-      scene.fog = new THREE.Fog('#C7D7EA', 140, 620);
+      scene.fog = new THREE.Fog('#CDEBFA', 180, 680);
     }
     if (!scene.background || !scene.background.isColor) {
-      scene.background = new THREE.Color('#C7D7EA');
+      scene.background = new THREE.Color('#CDEBFA');
     }
   }, [scene]);
 

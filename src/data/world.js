@@ -93,6 +93,24 @@ export const SCENIC_DEFS = [
       seed: 310 + i,
     };
   }),
+  // 8 distant small scenic islets framing the bright blue sea
+  ...[
+    [-68, -98, 5.5, 601],
+    [52, -112, 6.0, 602],
+    [168, -108, 5.2, 603],
+    [275, -118, 6.5, 604],
+    [388, -116, 5.8, 605],
+    [508, -106, 6.2, 606],
+    [612, -92, 5.0, 607],
+    [152, 82, 5.6, 608],
+  ].map(([x, z, r, seed], i) => ({
+    id: `distant-islet-${i}`,
+    chapterIndex: -1,
+    kind: 'islet',
+    center: [x, 0, z],
+    radius: r,
+    seed,
+  })),
 ];
 
 export const SHADER_ISLANDS = [
@@ -116,13 +134,13 @@ export function getBoatPoseAtU(u) {
 export function getBoatSafeZone(chapterIdx, isPortrait) {
   if (chapterIdx === 3) {
     return isPortrait
-      ? { left: 0.72, right: 0.96, top: 0.66, bottom: 0.85 }
-      : { left: 0.72, right: 0.94, top: 0.68, bottom: 0.86 };
+      ? { left: 0.72, right: 0.96, top: 0.62, bottom: 0.80 }
+      : { left: 0.72, right: 0.94, top: 0.58, bottom: 0.76 };
   }
   if (chapterIdx === 2 || chapterIdx === 4 || chapterIdx === 5) {
     return isPortrait
-      ? { left: 0.04, right: 0.30, top: 0.70, bottom: 0.86 }
-      : { left: 0.04, right: 0.24, top: 0.68, bottom: 0.86 };
+      ? { left: 0.04, right: 0.30, top: 0.64, bottom: 0.80 }
+      : { left: 0.04, right: 0.24, top: 0.58, bottom: 0.76 };
   }
   return null;
 }
@@ -162,7 +180,7 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
   const clamped = Math.max(0, Math.min(1, u));
   const boatPos = ROUTE_CURVE.getPointAt(clamped);
 
-  const pitchDeg = getTune().cam.pitchDeg ?? 22;
+  const pitchDeg = getTune().cam.pitchDeg ?? 40;
   const seaHoriz = 52.15;
   const seaCamY = seaHoriz * Math.tan(THREE.MathUtils.degToRad(pitchDeg));
 
@@ -178,7 +196,7 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
 
   const camOffsetAt = (idx) => {
     if (idx === 0 || idx === 1) {
-      return isPortrait ? [-50, 37, 46] : [-54, 24, 42];
+      return isPortrait ? [-48, Math.max(38, seaCamY * 0.96), 44] : [-50, Math.max(34, seaCamY * 0.92), 40];
     }
     return isPortrait ? [-32, seaCamY + 12, 48] : [-36, seaCamY, 38];
   };

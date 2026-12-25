@@ -8,6 +8,7 @@ import {
   createRockGeometry,
 } from '../../lib/makeIsland';
 import { mulberry32 } from '../../lib/seeded';
+import { createInkMaterial, getOutlineMaterial } from '../../lib/inkMaterial';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import { getOrFallbackParts, useModelCache } from './ModelCache';
 
@@ -15,12 +16,14 @@ const TMP_PROJ = new THREE.Vector3();
 const DUMMY = new THREE.Object3D();
 
 const TIER_RANK = { low: 0, medium: 1, high: 2 };
+const OUTLINED_PROPS = new Set(['structure-roof', 'structure', 'tower-complete-large']);
 
-function InstancedPropGroup({ parts, items, castShadow = true, receiveShadow = true }) {
+function InstancedPropGroup({ parts, items, castShadow = true, receiveShadow = true, outlineMat = null }) {
   const refs = useRef([]);
+  const outRefs = useRef([]);
 
   useLayoutEffect(() => {
-    refs.current.forEach((mesh) => {
+    const applyMatrices = (mesh) => {
       if (!mesh) return;
       for (let i = 0; i < items.length; i += 1) {
         const it = items[i];
@@ -32,22 +35,34 @@ function InstancedPropGroup({ parts, items, castShadow = true, receiveShadow = t
       }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
-    });
+    };
+    refs.current.forEach(applyMatrices);
+    outRefs.current.forEach(applyMatrices);
   }, [items]);
 
   if (!items || items.length === 0) return null;
 
   return parts.map((part, pIdx) => (
-    <instancedMesh
-      key={`${pIdx}-${items.length}`}
-      ref={(el) => {
-        refs.current[pIdx] = el;
-      }}
-      args={[part.geometry, part.material, items.length]}
-      castShadow={castShadow}
-      receiveShadow={receiveShadow}
-      frustumCulled={false}
-    />
+    <group key={`${pIdx}-${items.length}`}>
+      <instancedMesh
+        ref={(el) => {
+          refs.current[pIdx] = el;
+        }}
+        args={[part.geometry, part.material, items.length]}
+        castShadow={castShadow}
+        receiveShadow={receiveShadow}
+        frustumCulled={false}
+      />
+      {outlineMat && (
+        <instancedMesh
+          ref={(el) => {
+            outRefs.current[pIdx] = el;
+          }}
+          args={[part.geometry, outlineMat, items.length]}
+          frustumCulled={false}
+        />
+      )}
+    </group>
   ));
 }
 
@@ -310,34 +325,25 @@ export default function Islands() {
   }, [allPropsByModel, currentRank, partsMap]);
 
   const stackRockRef = useRef(null);
+  const useHalftone = effectiveQuality !== 'low';
+  const outlineMat = useMemo(() => (useHalftone ? getOutlineMaterial(0.035) : null), [useHalftone]);
+
   const stackRockMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.9,
-        metalness: 0.05,
-        flatShading: true,
-      }),
-    []
+    () => createInkMaterial({ vertexColors: true, halftone: useHalftone }),
+    [useHalftone]
   );
 
   const terrainMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.9,
-        metalness: 0.04,
-        flatShading: true,
-      }),
-    []
+    () => createInkMaterial({ vertexColors: true, halftone: useHalftone }),
+    [useHalftone]
   );
 
   const foamMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: '#F2FAFF',
+        color: '#FFFFFF',
         transparent: true,
-        opacity: 0.42,
+        opacity: 0.72,
         depthWrite: false,
       }),
     []
@@ -373,7 +379,7 @@ export default function Islands() {
       const t = state.clock.getElapsedTime();
       foamRefs.current.forEach((el, idx) => {
         if (!el) return;
-        const pulse = 1 + Math.sin(t * 1.45 + idx * 1.6) * 0.018;
+        const pulse = 1.02 + Math.sin(t * 1.45 + idx * 1.6) * 0.02;
         el.scale.set(pulse, 1, pulse);
       });
     }
@@ -390,6 +396,9 @@ export default function Islands() {
             castShadow={tierCfg.shadows}
             receiveShadow={tierCfg.shadows}
           />
+          {outlineMat && (
+            <mesh geometry={t.geometry} material={outlineMat} />
+          )}
           {t.foamGeo && (
             <mesh
               ref={(el) => {
@@ -434,6 +443,7 @@ export default function Islands() {
           items={items}
           castShadow={tierCfg.shadows}
           receiveShadow={tierCfg.shadows}
+          outlineMat={outlineMat && OUTLINED_PROPS.has(modelKey) ? outlineMat : null}
         />
       ))}
     </group>
