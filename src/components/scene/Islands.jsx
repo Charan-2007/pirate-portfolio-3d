@@ -12,6 +12,7 @@ import { mulberry32 } from '../../lib/seeded';
 import { createInkMaterial, getOutlineMaterial } from '../../lib/inkMaterial';
 import { createPlaceholderEmblem } from '../../lib/placeholderEmblems';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
+import ContactBottle from './ContactBottle';
 import { getOrFallbackParts, useModelCache } from './ModelCache';
 
 const TMP_PROJ = new THREE.Vector3();
@@ -87,7 +88,7 @@ export default function Islands() {
   const emblemObjects = useMemo(() => {
     const emblems = {};
     ISLAND_DEFS.forEach((isl) => {
-      if (isl.emblem) {
+      if (isl.emblem && isl.emblem !== 'contact-bottle') {
         emblems[isl.id] = createPlaceholderEmblem(isl.emblem, {
           halftone: useHalftone,
           outlines: useHalftone,
@@ -413,15 +414,6 @@ export default function Islands() {
       const emb = emblemRefs.current[isl.id];
       if (emb) {
         emb.scale.setScalar(emblemScale);
-        // Animate Contact paper plane bobbing gently
-        if (isl.id === 'contact' && !worldMotion.reducedMotion) {
-          const plane = emb.getObjectByName('plane');
-          if (plane) {
-            plane.position.y = 5.9 + Math.sin(t * 1.8) * 0.55;
-            plane.position.x = 1.85 + Math.cos(t * 1.1) * 0.45;
-            plane.rotation.z = -0.22 + Math.sin(t * 1.4) * 0.14;
-          }
-        }
       }
 
       const lettersBox = worldMotion.activeLetters?.chapterIndex === isl.chapterIndex
@@ -498,15 +490,19 @@ export default function Islands() {
               renderOrder={1}
             />
           )}
-          {emblemObjects[t.id] && (
-            <group
-              ref={(el) => {
-                emblemRefs.current[t.id] = el;
-              }}
-              position={[0, t.id === 'projects' ? 0 : t.topY - 0.1, 0]}
-            >
-              <primitive object={emblemObjects[t.id]} />
-            </group>
+          {t.id === 'contact' ? (
+            <ContactBottle baseY={t.topY} />
+          ) : (
+            emblemObjects[t.id] && (
+              <group
+                ref={(el) => {
+                  emblemRefs.current[t.id] = el;
+                }}
+                position={[0, t.id === 'projects' ? 0 : t.topY - 0.1, 0]}
+              >
+                <primitive object={emblemObjects[t.id]} />
+              </group>
+            )
           )}
         </group>
       ))}

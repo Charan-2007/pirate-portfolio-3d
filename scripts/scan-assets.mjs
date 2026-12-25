@@ -66,6 +66,8 @@ function listFiles(dir) {
 }
 
 const modelFiles = listFiles(MODELS_DIR).filter((f) => /\.glb$/i.test(f));
+const EMBLEMS_DIR = path.join(MODELS_DIR, 'emblems');
+const emblemFiles = listFiles(EMBLEMS_DIR).filter((f) => /\.glb$/i.test(f));
 const hasModelColormap = fs.existsSync(
   path.join(MODELS_DIR, 'Textures', 'colormap.png')
 );
@@ -73,6 +75,11 @@ const modelMap = {};
 for (const file of modelFiles) {
   const key = file.replace(/\.glb$/i, '');
   modelMap[key] = `/models/${file}`;
+}
+const emblemMap = {};
+for (const file of emblemFiles) {
+  const key = file.replace(/\.glb$/i, '');
+  emblemMap[key] = `/models/emblems/${file}`;
 }
 
 const certFiles = listFiles(CERTS_DIR).filter((f) => /\.pdf$/i.test(f));
@@ -104,6 +111,7 @@ const hasResume = fs.existsSync(path.join(PUBLIC_DIR, 'resume.pdf'));
 
 const output = {
   models: modelMap,
+  emblems: emblemMap,
   modelTextures: {
     colormap: hasModelColormap ? '/models/Textures/colormap.png' : null,
   },

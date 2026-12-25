@@ -241,6 +241,17 @@ export const MODEL_SPECS = {
     externalTexture: null,
     fallback: 'prop',
   },
+  'contact-bottle': {
+    file: 'emblems/contact-bottle.glb',
+    url: '/models/emblems/contact-bottle.glb',
+    role: 'emblem',
+    fitAxis: 'y',
+    targetSize: 11.2,
+    rawSize: [1.32, 2.85, 1.32],
+    minY: 0,
+    externalTexture: null,
+    fallback: 'contact-bottle',
+  },
 };
 
 export function getNormalizedScale(spec) {

@@ -23,6 +23,9 @@
     "tower-complete-small": "/models/tower-complete-small.glb",
     "tree_oak": "/models/tree_oak.glb"
   },
+  "emblems": {
+    "contact-bottle": "/models/emblems/contact-bottle.glb"
+  },
   "modelTextures": {
     "colormap": "/models/Textures/colormap.png"
   },

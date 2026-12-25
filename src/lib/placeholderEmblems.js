@@ -130,6 +130,24 @@ export function createPlaceholderEmblem(kind, { halftone = true, outlines = true
     addMesh(grp, new THREE.TorusGeometry(0.3, 0.06, 6, 10), [-1.85, 1.0, 1.2], coral, null, [0, Math.PI * 0.5 + 0.2, 0]);
     addMesh(grp, new THREE.CylinderGeometry(0.45, 0.45, 0.16, 14), [1.95, 1.1, 1.05], gold, outlineMat, [Math.PI * 0.4, 0, 0]);
     grp.scale.setScalar(1.38);
+  } else if (kind === 'contact-bottle') {
+    // Code-built fallback bottle if GLB is missing (no 404)
+    const bodyPts = [
+      new THREE.Vector2(0, 0.14), new THREE.Vector2(0.62, 0.0), new THREE.Vector2(0.65, 1.35),
+      new THREE.Vector2(0.22, 2.02), new THREE.Vector2(0.22, 2.40), new THREE.Vector2(0.27, 2.52),
+      new THREE.Vector2(0.18, 2.58),
+    ];
+    const glassMat = createInkMaterial({ color: '#BFE8F5', halftone: false, transparent: true, opacity: halftone ? 0.35 : 0.45, side: THREE.DoubleSide });
+    glassMat.depthWrite = false;
+    const gMesh = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 18), glassMat);
+    gMesh.renderOrder = 5;
+    grp.add(gMesh);
+    addMesh(grp, new THREE.CylinderGeometry(0.16, 0.21, 0.48, 12), [0, 2.60, 0], makeMat('#5B361C', halftone), outlineMat);
+    addMesh(grp, new THREE.TorusGeometry(0.24, 0.045, 6, 14), [0, 2.28, 0], makeMat('#7F5C33', halftone), outlineMat, [Math.PI * 0.5, 0, 0]);
+    const scr = addMesh(grp, new THREE.CylinderGeometry(0.18, 0.18, 1.2, 12, 1, true), [-0.06, 0.78, 0], makeMat('#D9BC8F', halftone), outlineMat, [0.06, 0, -0.34]);
+    addMesh(grp, new THREE.TorusGeometry(0.19, 0.03, 6, 12), [-0.06, 0.78, 0], makeMat('#AD3D33', halftone), null, [Math.PI * 0.5, -0.34, 0]);
+    void scr;
+    grp.scale.setScalar(3.6);
   } else if (kind === 'contact-mailbox') {
     // Post
     addBox(grp, [0.55, 3.0, 0.55], [0, 1.5, 0], wood, outlineMat);

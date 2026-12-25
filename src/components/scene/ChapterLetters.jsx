@@ -34,9 +34,9 @@ export default function ChapterLetters() {
 
   // Crisp directional + ambient lighting dedicated to the static 3D block letters
   useEffect(() => {
-    const amb = new THREE.AmbientLight('#FFFFFF', 0.92);
-    const key = new THREE.DirectionalLight('#FFFFFF', 1.45);
-    key.position.set(20, 45, 80);
+    const amb = new THREE.AmbientLight('#FFFFFF', 1.15);
+    const key = new THREE.DirectionalLight('#FFFFFF', 1.85);
+    key.position.set(15, 35, 90);
     orthoScene.add(amb, key);
     return () => {
       orthoScene.remove(amb, key);
@@ -150,7 +150,7 @@ export default function ChapterLetters() {
       // Enforce exact size bands: height >= 9% vh desktop (>= 7% vh phone), width 28%-55% vw
       const minH = vh * (isMobile ? 0.075 : 0.095);
       const minW = vw * 0.285;
-      const maxW = vw * 0.54;
+      const maxW = vw * (chapter === 3 && !isMobile ? 0.42 : chapter === 5 && !isMobile ? 0.42 : 0.52);
       let targetH = Math.max(minH, vh * (isMobile ? 0.088 : 0.105)) * lScale;
       let targetW = targetH * (entry.natW / entry.natH);
 
@@ -207,16 +207,14 @@ export default function ChapterLetters() {
         cx = Math.min(cx, cardRect.left - targetW * 0.5 - 16);
       }
       if (!isMobile && chapter === 3) {
-        // Place cleanly above Projects bottom-left list and in left half
+        // Keep PROJECTS cleanly over the left island, completely left of carousel card 01
         const listRect = typeof document !== 'undefined'
           ? document.querySelector('[data-testid="projects-list"]')?.getBoundingClientRect() || null
           : null;
         if (listRect && listRect.height > 0) {
-          cy = Math.min(cy, listRect.top - targetH * 0.5 - 14);
+          cy = Math.min(cy, listRect.top - targetH * 0.5 - 18);
         }
-        cx = Math.min(cx, vw * 0.45 - targetW * 0.5 + targetW * 0.25);
-        // Keep left-half PROJECTS readable inside viewport
-        cx = Math.max(targetW * 0.5 + 14, Math.min(cx, vw * 0.52 - targetW * 0.5));
+        cx = vw * 0.23;
       }
       if (isMobile && cardRect && cardRect.height > 0) {
         cy = Math.min(cy, cardRect.top - targetH * 0.5 - 14);
@@ -235,7 +233,7 @@ export default function ChapterLetters() {
         if (isMobile) {
           cy = Math.min(cy, tlTop - targetH * 0.5 - 18);
         } else {
-          cy = Math.min(tlTop - targetH * 0.5 - 24, Math.max(tbBottom + 80, vh * 0.65 + (offsetYPct / 100) * vh));
+          cy = Math.min(tlTop - targetH * 0.5 - 24, Math.max(tbBottom + 80, vh * (chapter === 5 ? 0.60 : 0.64) + (offsetYPct / 100) * vh));
         }
       }
 

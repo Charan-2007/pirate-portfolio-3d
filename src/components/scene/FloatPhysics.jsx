@@ -352,8 +352,9 @@ function buildLayouts(items, chapterIdx, playArea, vw, vh) {
       let py = islCy + Math.sin(ang) * ry;
       const hw = (items[i]?.width || 72) * 0.5;
       const hh = (items[i]?.height || 72) * 0.5;
-      if (Math.sin(ang) > 0.72 && Math.abs(Math.cos(ang)) < 0.42) {
-        px += Math.cos(ang) >= 0 ? 120 : -120;
+      if (Math.sin(ang) > 0.58 && Math.abs(Math.cos(ang)) < 0.62) {
+        py = Math.max(py, islCy + Math.min(paH * 0.45, 195));
+        px += Math.cos(ang) >= 0 ? 155 : -155;
       }
       if (hitsBoat(px, py, hw, hh) && boatRect) {
         px += 130;

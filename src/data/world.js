@@ -111,7 +111,7 @@ export const ISLAND_DEFS = [
     dockStop: [550, 0, -8],
     color: '#7FCB5A',
     word: 'CONTACT',
-    emblem: 'contact-mailbox',
+    emblem: 'contact-bottle',
     wordScale: 0.85,
     wordOffset: [4.2, 2.85, 13.2],
   },
@@ -253,10 +253,10 @@ export function getCameraPoseAtU(u, isPortrait, aspect = isPortrait ? 390 / 844 
       return isPortrait ? [-48, 40 * pitchFactor, 44] : [-46, 38 * pitchFactor, 36];
     }
     if (idx === 3) {
-      return isPortrait ? [-26, 48 * pitchFactor, 52] : [-35, 34 * pitchFactor, 25];
+      return isPortrait ? [-26, 48 * pitchFactor, 52] : [-30, 34 * pitchFactor, 26];
     }
     // Centered island stops (2=Tech, 4=Certs, 5=Contact)
-    return isPortrait ? [32, 62 * pitchFactor, 64] : [58, 36 * pitchFactor, 22];
+    return isPortrait ? [32, 62 * pitchFactor, 64] : [48, 36 * pitchFactor, 24];
   };
 
   const o0 = camOffsetAt(s0);
