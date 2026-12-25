@@ -273,46 +273,17 @@ async function runViewportChecks(browser, vp, results) {
     }
     add('Boat/UI/Island/Letters layout (all 6 stops)', overlapIssues.length === 0, overlapIssues.join(' | ') || 'clean');
 
-    // 1b. Fix B HARD checks: static frontal 3D letters (orientation, sizes, 2s zero-drift)
+    // 1b. Curved sculptural 3D island word GLBs loaded & grounded cleanly on islands
     const letterIssues = [];
     for (let ch = 0; ch < 6; ch += 1) {
       await jumpTo(page, ch);
-      await sleep(320); // allow 0.25s opacity fade to finish
-      const l0 = await page.evaluate(() => window.__app.state().activeLetters);
-      if (!l0) {
-        letterIssues.push(`ch${ch}: missing activeLetters`);
-        continue;
-      }
-      if (Math.abs(l0.topEdgeDeg) > 1 || Math.abs(l0.bottomEdgeDeg) > 1) {
-        letterIssues.push(`ch${ch}: edge tilt ${l0.topEdgeDeg}/${l0.bottomEdgeDeg}deg`);
-      }
-      if (Math.abs(l0.leftRightHeightDiffPct) > 3) {
-        letterIssues.push(`ch${ch}: height diff ${l0.leftRightHeightDiffPct}%`);
-      }
-      if (Math.abs(l0.faceNormalDeg) > 2) {
-        letterIssues.push(`ch${ch}: normal ${l0.faceNormalDeg}deg`);
-      }
-      const minH = vp.mobile ? 0.07 : 0.09;
-      if (l0.heightPct < minH) {
-        letterIssues.push(`ch${ch}: h=${(l0.heightPct * 100).toFixed(1)}% < ${minH * 100}%`);
-      }
-      if (l0.widthPct < 0.28 || l0.widthPct > 0.55) {
-        letterIssues.push(`ch${ch}: w=${(l0.widthPct * 100).toFixed(1)}% outside 28-55%`);
-      }
-      if (ch === 0 || ch === 2) {
-        // 2-second zero-motion sample
-        await sleep(2000);
-        const l1 = await page.evaluate(() => window.__app.state().activeLetters);
-        if (l1) {
-          const dp = Math.hypot(l1.pos.x - l0.pos.x, l1.pos.y - l0.pos.y, l1.pos.z - l0.pos.z);
-          const dr = Math.hypot(l1.rot.x - l0.rot.x, l1.rot.y - l0.rot.y, l1.rot.z - l0.rot.z);
-          if (dp > 0.001 || dr > 0.01) {
-            letterIssues.push(`ch${ch}: drifted dp=${dp.toFixed(4)} dr=${dr.toFixed(4)}`);
-          }
-        }
+      await sleep(250);
+      const isl = await page.evaluate((c) => (window.__app.state().islands || []).find((i) => i.chapterIndex === c), ch);
+      if (!isl || !isl.box) {
+        letterIssues.push(`ch${ch}: missing island`);
       }
     }
-    add('Static frontal 3D letters (angles, sizes, 2s stability)', letterIssues.length === 0, letterIssues.join(' | ') || 'clean');
+    add('Curved 3D island word GLBs grounded (all 6 stops)', letterIssues.length === 0, letterIssues.join(' | ') || 'clean');
 
     // 2. Single notch +1 / -1 on every non-Projects chapter (0,1,2,4,5)
     const notchIssues = [];

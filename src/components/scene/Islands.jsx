@@ -13,6 +13,7 @@ import { createInkMaterial, getOutlineMaterial } from '../../lib/inkMaterial';
 import { createPlaceholderEmblem } from '../../lib/placeholderEmblems';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import ContactBottle from './ContactBottle';
+import IslandWord from './IslandWord';
 import { getOrFallbackParts, useModelCache } from './ModelCache';
 
 const TMP_PROJ = new THREE.Vector3();
@@ -122,6 +123,7 @@ export default function Islands() {
           center: isl.center,
           radius: isl.radius,
           topY,
+          word: isl.word,
           wordOffset: isl.wordOffset || [0, 1.3, isl.radius * 0.65],
           wordScale: isl.wordScale ?? 1,
           hasEmblem: Boolean(isl.emblem),
@@ -199,15 +201,28 @@ export default function Islands() {
           addProp('barrel', 7.4, -5.2, 0.85, 0.8, 'high', 0.03);
         }
 
-        // Palms & Oaks ring keeping pier cone & emblem front sightline open
+        // Front camera azimuth where the sculptural curved 3D word sits (keep trees & rocks strictly out of this arc!)
+        const wordYaw =
+          isl.id === 'hi'
+            ? -0.52
+            : isl.id === 'about'
+              ? -0.51
+              : isl.id === 'projects'
+                ? -0.09
+                : 0.59;
+        // Convert world yaw (sin=x, cos=z) to polar theta (cos=x, sin=z)
+        const wordTheta = Math.atan2(Math.cos(wordYaw), Math.sin(wordYaw));
+
+        // Palms & Oaks ring keeping pier cone AND sculptural 3D word arc completely unobstructed
         const palmModels = ['palm-bend', 'palm-detailed-bend', 'palm-detailed-straight'];
         const treeCount = isl.id === 'projects' ? 6 : 10;
         for (let t = 0; t < treeCount; t += 1) {
           const theta = (t / treeCount) * Math.PI * 2 + (rand() - 0.5) * 0.28;
           const angDiff = Math.abs(Math.atan2(Math.sin(theta - dockTheta), Math.cos(theta - dockTheta)));
-          if (angDiff < 0.62) continue;
+          const wordDiff = Math.abs(Math.atan2(Math.sin(theta - wordTheta), Math.cos(theta - wordTheta)));
+          if (angDiff < 0.62 || wordDiff < 1.18) continue;
 
-          const rFrac = isl.id === 'hi' || isl.id === 'about' ? 0.48 + rand() * 0.26 : 0.66 + rand() * 0.16;
+          const rFrac = isl.id === 'hi' || isl.id === 'about' ? 0.54 + rand() * 0.24 : 0.7 + rand() * 0.14;
           const dist = asset.getShoreRadius(theta) * rFrac;
           const lx = Math.cos(theta) * dist;
           const lz = Math.sin(theta) * dist;
@@ -217,13 +232,14 @@ export default function Islands() {
           addProp(modelKey, lx, lz, 0.88 + rand() * 0.32, rand() * Math.PI * 2, tier, 0.08);
         }
 
-        // Grass tufts & coastal shore boulders
+        // Grass tufts & coastal shore boulders (also clear of the front word arc!)
         const rockModels = ['rocks-a', 'rocks-b', 'rocks-c', 'rocks-sand-a'];
         const rockCount = isl.id === 'projects' ? 5 : 8;
         for (let r = 0; r < rockCount; r += 1) {
           const theta = (r / rockCount) * Math.PI * 2 + 0.35 + (rand() - 0.5) * 0.25;
           const angDiff = Math.abs(Math.atan2(Math.sin(theta - dockTheta), Math.cos(theta - dockTheta)));
-          if (angDiff < 0.52) continue;
+          const wordDiff = Math.abs(Math.atan2(Math.sin(theta - wordTheta), Math.cos(theta - wordTheta)));
+          if (angDiff < 0.52 || wordDiff < 1.05) continue;
 
           const isSand = r % 2 === 0;
           const dist = asset.getShoreRadius(theta) * (isSand ? 0.84 + rand() * 0.12 : 0.7 + rand() * 0.12);
@@ -503,6 +519,35 @@ export default function Islands() {
                 <primitive object={emblemObjects[t.id]} />
               </group>
             )
+          )}
+          {t.word && (
+            <IslandWord
+              word={t.word}
+              radius={t.radius}
+              baseY={t.id === 'projects' ? 1.55 : 2.15}
+              facingYaw={
+                t.id === 'hi'
+                  ? -0.52
+                  : t.id === 'about'
+                    ? -0.51
+                    : t.id === 'projects'
+                      ? -0.09
+                      : 0.59
+              }
+              scaleMult={
+                t.id === 'hi'
+                  ? 7.2
+                  : t.id === 'about'
+                    ? 6.4
+                    : t.id === 'stack'
+                      ? 7.4
+                      : t.id === 'projects'
+                        ? 3.7
+                        : t.id === 'certificates'
+                          ? 6.6
+                          : 6.0
+              }
+            />
           )}
         </group>
       ))}

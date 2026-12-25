@@ -24,7 +24,13 @@
     "tree_oak": "/models/tree_oak.glb"
   },
   "emblems": {
-    "contact-bottle": "/models/emblems/contact-bottle.glb"
+    "contact-bottle": "/models/emblems/contact-bottle.glb",
+    "letters-about": "/models/emblems/letters-about.glb",
+    "letters-certs": "/models/emblems/letters-certs.glb",
+    "letters-contact": "/models/emblems/letters-contact.glb",
+    "letters-hi": "/models/emblems/letters-hi.glb",
+    "letters-projects": "/models/emblems/letters-projects.glb",
+    "letters-tech": "/models/emblems/letters-tech.glb"
   },
   "modelTextures": {
     "colormap": "/models/Textures/colormap.png"

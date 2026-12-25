@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { getTierConfig, useWorldStore, worldMotion } from '../../lib/worldStore';
 import BoatRig from './BoatRig';
 import CameraRig from './CameraRig';
-import ChapterLetters from './ChapterLetters';
 import FloatPhysics from './FloatPhysics';
 import Gulls from './Gulls';
 import Islands from './Islands';
@@ -109,7 +108,6 @@ export default function Experience() {
           <CameraRig />
           <BoatRig />
           <MainWorldRenderer />
-          <ChapterLetters />
           <PhysicsErrorBoundary key={physicsRetryKey}>
             <FloatPhysics />
           </PhysicsErrorBoundary>

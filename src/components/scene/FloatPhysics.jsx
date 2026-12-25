@@ -322,29 +322,43 @@ function buildLayouts(items, chapterIdx, playArea, vw, vh) {
       anchors.push(toHud(picked.x, picked.y));
     }
   } else if (chapterIdx === 4) {
-    // 4 Certificate cards on an ellipse flanking the centred island
+    // 4 Certificate cards flanking left & right of the centred island with generous vertical gap
     const hw = (items[0]?.width || 224) * 0.5;
     const hh = (items[0]?.height || 138) * 0.5;
-    const rx = isMobile ? Math.min(paW * 0.28, 102) : Math.max(vw * ringRxFrac, 360);
-    const ry = isMobile ? Math.min(paH * 0.26, 130) : Math.min(paH * 0.42, 170);
-    const angles = isMobile
-      ? [-2.35, -0.78, 2.35, 0.78]
-      : [-2.42, -0.72, 2.48, 0.66];
-    items.forEach((_, idx) => {
-      const ang = angles[idx % 4];
-      let px = islCx + Math.cos(ang) * rx;
-      let py = islCy + Math.sin(ang) * ry;
-      if (hitsBoat(px, py, hw, hh) && boatRect) {
-        py = Math.min(py, boatRect.top - hh - 16);
-      }
-      const [cx, cy] = clampAnchor(px, py, hw, hh);
-      anchors.push(toHud(cx, cy));
-    });
+    const rx = isMobile ? Math.min(paW * 0.28, 102) : Math.max(vw * ringRxFrac, 385);
+    const ry = isMobile ? Math.min(paH * 0.26, 130) : Math.min(paH * 0.45, 200);
+    if (isMobile) {
+      const angles = [-2.35, -0.78, 2.35, 0.78];
+      items.forEach((_, idx) => {
+        const ang = angles[idx % 4];
+        const [cx, cy] = clampAnchor(islCx + Math.cos(ang) * rx, islCy + Math.sin(ang) * ry, hw, hh);
+        anchors.push(toHud(cx, cy));
+      });
+    } else {
+      // Explicit clean 2-left / 2-right layout guaranteed clear of Download PDF buttons & boat
+      const leftX = Math.max(playArea.left + hw + 12, islCx - rx);
+      const rightX = Math.min(playArea.right - hw - 12, islCx + rx);
+      const topLeftY = Math.max(playArea.top + hh - 6, 195);
+      const botLeftY = Math.max(topLeftY + hh * 2 + 26, Math.min(boatRect ? boatRect.top - hh - 4 : 365, 365));
+      const topRightY = Math.max(playArea.top + hh + 6, islCy - ry * 0.72);
+      const botRightY = Math.min(playArea.bottom - hh - 12, Math.max(topRightY + hh * 2 + 28, islCy + ry * 0.62));
+      const slots = [
+        [leftX - 18, topLeftY],
+        [rightX, topRightY],
+        [leftX + 12, botLeftY],
+        [rightX + 12, botRightY],
+      ];
+      items.forEach((_, idx) => {
+        const [sx, sy] = slots[idx % 4];
+        const [cx, cy] = clampAnchor(sx, sy, hw, hh);
+        anchors.push(toHud(cx, cy));
+      });
+    }
   } else if (chapterIdx === 5) {
-    // 11 Contact badges on a crisp ellipse around the centred island
-    const rx = isMobile ? vw * 0.34 : Math.max(vw * ringRxFrac, 365);
-    const ry = isMobile ? vh * 0.24 : Math.min(paH * 0.43, 210);
-    const used = [];
+    // 11 Contact badges on a crisp ellipse around the centred island (clear of bottle top & front letters)
+    const rx = isMobile ? vw * 0.34 : Math.max(vw * ringRxFrac, 385);
+    const ry = isMobile ? vh * 0.25 : Math.min(paH * 0.44, 215);
+    const placed = [];
     const total = items.length;
     for (let i = 0; i < total; i += 1) {
       const ang = -Math.PI * 0.85 + (i / total) * Math.PI * 2;
@@ -352,29 +366,42 @@ function buildLayouts(items, chapterIdx, playArea, vw, vh) {
       let py = islCy + Math.sin(ang) * ry;
       const hw = (items[i]?.width || 72) * 0.5;
       const hh = (items[i]?.height || 72) * 0.5;
+      // Keep top-center clear so the message-in-a-bottle cork & rope read unobstructed
+      if (Math.sin(ang) < -0.68 && Math.abs(Math.cos(ang)) < 0.42) {
+        px += Math.cos(ang) >= 0 ? 115 : -115;
+      }
       if (Math.sin(ang) > 0.58 && Math.abs(Math.cos(ang)) < 0.62) {
-        py = Math.max(py, islCy + Math.min(paH * 0.45, 195));
-        px += Math.cos(ang) >= 0 ? 155 : -155;
+        py = Math.max(py, islCy + Math.min(paH * 0.45, 200));
+        px += Math.cos(ang) >= 0 ? 160 : -160;
       }
       if (hitsBoat(px, py, hw, hh) && boatRect) {
         px += 130;
       }
-      let [cx, cy] = clampAnchor(px, py, hw, hh);
-      // Push gently away if colliding with an already placed badge
-      for (const u of used) {
-        const dx = cx - u.x;
-        const dy = cy - u.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = hw + u.hw + 14;
-        if (dist < minDist) {
-          const push = (minDist - dist) + 6;
-          const a = dist > 1 ? Math.atan2(dy, dx) : i * 0.8;
-          [cx, cy] = clampAnchor(cx + Math.cos(a) * push, cy + Math.sin(a) * push, hw, hh);
+      const [cx, cy] = clampAnchor(px, py, hw, hh);
+      placed.push({ x: cx, y: cy, hw, hh });
+    }
+    // 4-pass pairwise repulsion so zero badges ever kiss or overlap
+    for (let pass = 0; pass < 4; pass += 1) {
+      for (let i = 0; i < placed.length; i += 1) {
+        for (let j = i + 1; j < placed.length; j += 1) {
+          const a = placed[i];
+          const b = placed[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = Math.max(a.hw, b.hw) + Math.max(a.hh, b.hh) + 22;
+          if (dist < minDist) {
+            const push = (minDist - dist) * 0.52;
+            const ang = dist > 0.5 ? Math.atan2(dy, dx) : i * 0.7;
+            const ox = Math.cos(ang) * push;
+            const oy = Math.sin(ang) * push;
+            [a.x, a.y] = clampAnchor(a.x - ox, a.y - oy, a.hw, a.hh);
+            [b.x, b.y] = clampAnchor(b.x + ox, b.y + oy, b.hw, b.hh);
+          }
         }
       }
-      used.push({ x: cx, y: cy, hw, hh });
-      anchors.push(toHud(cx, cy));
     }
+    placed.forEach((p) => anchors.push(toHud(p.x, p.y)));
   }
 
   return anchors;
