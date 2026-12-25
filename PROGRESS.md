@@ -186,10 +186,20 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
 | Phase | Status | Verify Result | Commit |
 | --- | --- | --- | --- |
 | Phase 0 — Fixes (0a/0b/0c) | done | `verify:fast` 17/17 PASS (0 FAIL) | `phase 0` |
-| Phase 1 — Reference Look | done (1 minor safe-zone note) | `verify:fast` 16/17 PASS (`ch2`/`ch4` boat-timeline overlap queued for Phase 3) | `phase 1 look` |
-| Phase 2 — Blender Assets | pending | pending | — |
-| Phase 3 — Islands & Layout | pending | pending | — |
+| Phase 1 — Reference Look | done (1 minor safe-zone note) | `verify:fast` 16/17 PASS (`ch2`/`ch4` boat-timeline overlap queued for Phase 2) | `phase 1 look` |
+| Phase 1.5 — Projects Wheel Stalls | done | Real headed Chrome `verify-wheel-real.mjs` 5/5 PASS (0 FAIL) | `phase 1.5` |
+| Phase 2 — Islands & Layout (Placeholders) | in_progress | pending | — |
+| Phase 3 — Blender Assets via MCP | pending | pending | — |
 | Phase 4 — Final Finish | pending | pending | — |
+
+### Phase 1.5 Notes
+- **3-line cause:**
+  1. `carousel.maxCardsPerGesture` defaulted to `3`, silently dropping further card steps inside any continuous gesture.
+  2. Reaching card `0` or `6` set `projGestureCanExit = false` and only re-enabled exiting on a *new* gesture (`>= 180 ms` pause), blocking continuous exit scrolling.
+  3. On Windows 125% DPI displays, a single wheel notch delivers `±125 px`; carrying the `25 px` remainder caused drift jumps after 3–4 notches.
+- **Fix:** Default `maxCardsPerGesture = 7`, added `carousel.minStepMs = 110` queued step player (0.5s `power3.out`, no fresh-gesture/pointer-move requirement), discrete-notch drift clamp (`absDelta >= pxPerCard * 0.9 && enqueued === 1`), end-card `exit.lockMs = 400` swallow window, then rolling `900 ms` `exit.pxToExit = 300` window filtering `|deltaY| >= 8` and decaying tails. Added new knobs to `tuneConfig.js` / `TunePanel`.
+- **Verified (real input):** `scripts/verify-wheel-real.mjs` in headed Google Chrome (`channel: "chrome"`, real GPU, `page.mouse.wheel`) — `(a)–(e)` **5/5 PASS** (`a`: `825 ms`, `d`: `idx=3` on `337 px` delivered sum).
+
 
 ### Phase 1 Notes
 - Added shared ink-material factory (`src/lib/inkMaterial.js`): 3-step toon ramp (`NearestFilter`), screen-space shadow halftone on Medium/High (`cellPx=5.5`, `#1B2B3A`, alpha `0.35`), plain toon on Low, and inverted-hull outlines (`0.035u`, `#0E1116`) for islands, boat, and the 3 largest prop types (`structure-roof`, `structure`, `tower-complete-large`).

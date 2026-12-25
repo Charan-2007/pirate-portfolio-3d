@@ -18,11 +18,13 @@ export const DEFAULT_TUNE = {
   },
   carousel: {
     pxPerCard: 100,
-    maxCardsPerGesture: 3,
+    maxCardsPerGesture: 7,
+    minStepMs: 110,
   },
   exit: {
+    lockMs: 400,
     restMs: 250,
-    pxToExit: 200,
+    pxToExit: 300,
   },
   cam: {
     pitchDeg: 40,
@@ -38,7 +40,9 @@ export const TUNE_FIELDS = [
   { path: 'wheel.cooldownMs', label: 'Wheel Cooldown (ms)', min: 200, max: 1500, step: 25 },
   { path: 'wheel.cooldownProgress', label: 'Wheel Progress Gate', min: 0.1, max: 1.0, step: 0.05 },
   { path: 'carousel.pxPerCard', label: 'Carousel px / Card', min: 40, max: 220, step: 5 },
-  { path: 'carousel.maxCardsPerGesture', label: 'Carousel Max / Gesture', min: 1, max: 6, step: 1 },
+  { path: 'carousel.maxCardsPerGesture', label: 'Carousel Max / Gesture', min: 1, max: 10, step: 1 },
+  { path: 'carousel.minStepMs', label: 'Carousel Step Interval (ms)', min: 40, max: 300, step: 10 },
+  { path: 'exit.lockMs', label: 'End-Card Lock (ms)', min: 100, max: 1000, step: 25 },
   { path: 'exit.restMs', label: 'Exit Rest (ms)', min: 50, max: 1000, step: 25 },
   { path: 'exit.pxToExit', label: 'Exit px Threshold', min: 80, max: 600, step: 10 },
   { path: 'cam.pitchDeg', label: 'Sea Cam Pitch (deg)', min: 15, max: 60, step: 0.5 },

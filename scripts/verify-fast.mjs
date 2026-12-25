@@ -351,19 +351,29 @@ async function runViewportChecks(browser, vp, results) {
       projIssues.push(`2 notches up + early exit from card3 got ch=${stArr.target},idx=${stArr.carousel.index}`);
     }
 
-    // Resting 300ms on card 1 then 2 fresh notches up -> previous chapter (2)
-    await sleep(320);
-    await dispatchWheel(page, [{ dy: -100, waitMs: 0 }, { dy: -100, waitMs: 60 }], vp);
+    // Resting 450ms on card 1 then 4 notches up -> previous chapter (2)
+    await sleep(450);
+    await dispatchWheel(page, [
+      { dy: -100, waitMs: 0 },
+      { dy: -100, waitMs: 100 },
+      { dy: -100, waitMs: 100 },
+      { dy: -100, waitMs: 100 },
+    ], vp);
     await waitSettled(page, 2);
 
-    // Return to Projects, go to card 7 (index 6), rest 300ms, 2 fresh notches down -> ch4
+    // Return to Projects, go to card 7 (index 6), rest 450ms, 4 notches down -> ch4
     await jumpTo(page, 3);
     for (let i = 0; i < 6; i += 1) {
       await page.keyboard.press('ArrowRight');
       await sleep(30);
     }
-    await sleep(340);
-    await dispatchWheel(page, [{ dy: 100, waitMs: 0 }, { dy: 100, waitMs: 60 }], vp);
+    await sleep(450);
+    await dispatchWheel(page, [
+      { dy: 100, waitMs: 0 },
+      { dy: 100, waitMs: 100 },
+      { dy: 100, waitMs: 100 },
+      { dy: 100, waitMs: 100 },
+    ], vp);
     await waitSettled(page, 4);
 
     // Pills & ArrowUp/Down in Projects

@@ -27,15 +27,15 @@ export function attachInputController(stageEl) {
   let chapterTailCount = 0;
   let waitingFreshAfterStep = false;
 
-  // Projects carousel (chapter 3) wheel gesture state
+  // Projects carousel (chapter 3) wheel gesture & queue state
   let projLastObservedIdx = -1;
-  let projEndRestSince = performance.now();
-  let projGestureStartIdx = 0;
-  let projGestureCanExit = false;
-  let projGestureExitDir = 0;
-  let projGestureExitAcc = 0;
+  let projEndLockUntil = 0;
   let projGestureStepAcc = 0;
   let projGestureStepsTaken = 0;
+  let projStepQueue = [];
+  let projLastStepPlayedAt = 0;
+  let projQueueTimer = null;
+  let projExitEvents = [];
   let projPrevAbs = 0;
   let projPeakAbs = 0;
   let projTailCount = 0;
@@ -55,19 +55,64 @@ export function attachInputController(stageEl) {
     chapterTailCount = 0;
   };
 
-  const resetProjGesture = (curIdx, now, restMs) => {
-    projGestureStartIdx = curIdx;
+  const clearProjQueue = () => {
+    projStepQueue = [];
+    if (projQueueTimer !== null) {
+      clearTimeout(projQueueTimer);
+      projQueueTimer = null;
+    }
+  };
+
+  const resetProjGesture = () => {
     projGestureStepAcc = 0;
-    projGestureExitAcc = 0;
     projGestureStepsTaken = 0;
     projPrevAbs = 0;
     projPeakAbs = 0;
     projTailCount = 0;
     projInTail = false;
-    const atEnd = curIdx === 0 || curIdx === 6;
-    const restBase = projEndRestSince !== null ? projEndRestSince : worldMotion.carousel.lastIndexChangeAt || 0;
-    projGestureCanExit = atEnd && now - restBase >= restMs;
-    projGestureExitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
+  };
+
+  const flushProjQueue = () => {
+    if (projQueueTimer !== null) {
+      clearTimeout(projQueueTimer);
+      projQueueTimer = null;
+    }
+    const store = useWorldStore.getState();
+    if (!(store.chapter === 3 && store.target === 3 && !store.locked)) {
+      clearProjQueue();
+      return;
+    }
+    if (projStepQueue.length === 0) return;
+
+    const tune = getTune();
+    const minStepMs = Math.max(0, tune.carousel.minStepMs ?? 110);
+    const now = performance.now();
+    const wait = projLastStepPlayedAt + minStepMs - now;
+    if (wait > 0) {
+      projQueueTimer = setTimeout(flushProjQueue, wait);
+      return;
+    }
+
+    const stepDir = projStepQueue.shift();
+    const curIdx = store.carouselIndex ?? 0;
+    const nextIdx = Math.max(0, Math.min(6, curIdx + stepDir));
+    if (nextIdx !== curIdx) {
+      projLastStepPlayedAt = now;
+      store.setCarouselIndex(nextIdx);
+      projLastObservedIdx = nextIdx;
+      if (nextIdx === 0 || nextIdx === 6) {
+        // Reaching an end card locks wheel input for exit.lockMs (no accumulation during lock)
+        projEndLockUntil = now + Math.max(0, tune.exit.lockMs ?? 400);
+        clearProjQueue();
+        projGestureStepAcc = 0;
+        projExitEvents = [];
+        return;
+      }
+    }
+
+    if (projStepQueue.length > 0) {
+      projQueueTimer = setTimeout(flushProjQueue, minStepMs);
+    }
   };
 
   const formatTarget = (target) => {
@@ -137,7 +182,7 @@ export function attachInputController(stageEl) {
     const gapSinceLast = lastRawWheelAt === 0 ? Infinity : now - lastRawWheelAt;
     lastRawWheelAt = now;
 
-    // Chapter 3 (Projects): completely independent of chapter gate, tripProgress, or pointer movement
+    // Chapter 3 (Projects): continuous queued card steps (minStepMs) + end-card lockMs then rolling 900ms exit
     if (onProjects) {
       const rawDelta = Math.abs(rawDx) > Math.abs(rawDy) ? rawDx : rawDy;
       if (Math.abs(rawDelta) < 1) {
@@ -145,19 +190,21 @@ export function attachInputController(stageEl) {
         return;
       }
 
+      const lockMs = Math.max(0, tune.exit.lockMs ?? 400);
       const curIdx = store.carouselIndex ?? 0;
       if (curIdx !== projLastObservedIdx) {
         projLastObservedIdx = curIdx;
-        projEndRestSince =
-          curIdx === 0 || curIdx === 6
-            ? worldMotion.carousel.lastIndexChangeAt || now
-            : null;
+        projExitEvents = [];
+        if (curIdx === 0 || curIdx === 6) {
+          const base = worldMotion.carousel.lastIndexChangeAt || now;
+          projEndLockUntil = Math.max(projEndLockUntil, base + lockMs);
+        }
       }
 
       const isNewProjGesture =
         projLastActiveWheelAt === 0 || now - projLastActiveWheelAt >= GESTURE_GAP_MS;
       if (isNewProjGesture) {
-        resetProjGesture(curIdx, now, tune.exit.restMs);
+        resetProjGesture();
       }
       projLastActiveWheelAt = now;
       worldMotion.carousel.lastWheelAt = now;
@@ -170,69 +217,105 @@ export function attachInputController(stageEl) {
         if (projTailCount >= 3) projInTail = true;
       } else if (absDelta > projPrevAbs + 0.5) {
         projTailCount = 0;
+        projInTail = false;
       }
       projPeakAbs = Math.max(projPeakAbs, absDelta);
       projPrevAbs = absDelta;
 
-      // Inward movement between cards (never exits)
-      if ((dir > 0 && curIdx < 6) || (dir < 0 && curIdx > 0)) {
-        projGestureExitAcc = 0;
+      // Predict effective index including already-queued steps
+      let queuedOffset = 0;
+      for (let i = 0; i < projStepQueue.length; i += 1) queuedOffset += projStepQueue[i];
+      const projectedIdx = Math.max(0, Math.min(6, curIdx + queuedOffset));
+
+      // If scrolling inward relative to projected index (or reversing queue), enqueue card steps
+      if ((dir > 0 && projectedIdx < 6) || (dir < 0 && projectedIdx > 0)) {
+        projExitEvents = [];
         worldMotion.carousel.rubberBand = 0;
+
+        if (absDelta < 8) {
+          logWheel(event, false, 'proj-tail-tiny');
+          return;
+        }
+
         projGestureStepAcc += rawDelta;
-
         const pxPerCard = Math.max(40, tune.carousel.pxPerCard || 100);
-        const maxCards = Math.max(1, tune.carousel.maxCardsPerGesture || 3);
+        const maxCards = Math.max(1, tune.carousel.maxCardsPerGesture ?? 7);
+        let enqueued = 0;
+        let simIdx = projectedIdx;
 
-        let moved = 0;
         while (Math.abs(projGestureStepAcc) >= pxPerCard - 0.5) {
-          if (projGestureStepsTaken >= maxCards) {
+          const stepDir = projGestureStepAcc > 0 ? 1 : -1;
+          if ((stepDir > 0 && simIdx >= 6) || (stepDir < 0 && simIdx <= 0)) {
             projGestureStepAcc = 0;
             break;
           }
-          const stepDir = projGestureStepAcc > 0 ? 1 : -1;
-          const liveIdx = useWorldStore.getState().carouselIndex ?? 0;
-          const nextIdx = Math.max(0, Math.min(6, liveIdx + stepDir));
-          if (nextIdx === liveIdx) {
+          if (projGestureStepsTaken >= maxCards) {
             projGestureStepAcc = 0;
             break;
           }
           projGestureStepAcc -= stepDir * pxPerCard;
           projGestureStepsTaken += 1;
-          moved += 1;
-          store.setCarouselIndex(nextIdx);
-          projLastObservedIdx = nextIdx;
-          if (nextIdx === 0 || nextIdx === 6) {
-            projEndRestSince = now;
-            projGestureCanExit = false;
-            projGestureStepAcc = 0;
-            break;
-          }
+          projStepQueue.push(stepDir);
+          simIdx += stepDir;
+          enqueued += 1;
         }
-        logWheel(event, moved > 0, moved > 0 ? `proj-step-${moved}` : 'proj-accumulating');
+
+        if (enqueued > 0) {
+          // Discrete wheel notches (e.g. 125px at 125% Windows DPI) step 1 card without carrying drift
+          if (absDelta >= pxPerCard * 0.9 && enqueued === 1) {
+            projGestureStepAcc = 0;
+          }
+          flushProjQueue();
+          logWheel(event, true, `proj-queue-${enqueued}`);
+        } else {
+          logWheel(event, false, 'proj-accumulating');
+        }
         return;
       }
 
-      // At end card pushing outward -> small rubber-band feedback
-      worldMotion.carousel.rubberBand =
-        dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, (absDelta / Math.max(80, tune.exit.pxToExit)) * 0.25));
-
-      if (!projGestureCanExit || projInTail || dir !== projGestureExitDir) {
-        logWheel(
-          event,
-          false,
-          !projGestureCanExit ? 'proj-end-rest' : projInTail ? 'proj-tail' : 'proj-wrong-dir'
-        );
+      // If queued steps are still animating toward the end card, swallow overshoot cleanly
+      if (projStepQueue.length > 0) {
+        logWheel(event, false, 'proj-queue-draining');
         return;
       }
 
-      projGestureExitAcc += absDelta;
-      worldMotion.carousel.rubberBand =
-        dir * Math.min(0.25, (projGestureExitAcc / Math.max(80, tune.exit.pxToExit)) * 0.25);
+      // At end card (0 or 6) pushing outward
+      const exitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
+      if (dir !== exitDir) {
+        logWheel(event, false, 'proj-wrong-dir');
+        return;
+      }
 
-      if (projGestureExitAcc >= tune.exit.pxToExit - 0.5) {
-        projGestureCanExit = false;
-        projGestureExitAcc = 0;
+      // Small rubber-band visual feedback
+      const pxToExit = Math.max(80, tune.exit.pxToExit ?? 300);
+      worldMotion.carousel.rubberBand =
+        dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, (absDelta / pxToExit) * 0.25));
+
+      // End-card lock period: swallow wheel input completely (no accumulation)
+      if (now < projEndLockUntil) {
+        projExitEvents = [];
+        logWheel(event, false, `proj-end-lock-${Math.round(projEndLockUntil - now)}ms`);
+        return;
+      }
+
+      // After lock: count only events with |deltaY| >= 8 that are not part of a decaying tail
+      if (absDelta < 8 || projInTail) {
+        logWheel(event, false, absDelta < 8 ? 'proj-exit-tiny' : 'proj-exit-tail');
+        return;
+      }
+
+      // Rolling 900ms exit accumulation window (works even inside the same continuous gesture)
+      projExitEvents = projExitEvents.filter((ev) => now - ev.t <= 900 && ev.dir === dir);
+      projExitEvents.push({ t: now, delta: absDelta, dir });
+      const exitSum = projExitEvents.reduce((sum, ev) => sum + ev.delta, 0);
+
+      worldMotion.carousel.rubberBand =
+        dir * Math.min(0.25, (exitSum / pxToExit) * 0.25);
+
+      if (exitSum >= pxToExit - 0.5) {
+        projExitEvents = [];
         projLastActiveWheelAt = 0;
+        clearProjQueue();
         worldMotion.carousel.rubberBand = 0;
         wheelCooldownUntil = now + tune.wheel.cooldownMs;
         waitingFreshAfterStep = true;
@@ -242,10 +325,13 @@ export function attachInputController(stageEl) {
         if (dir > 0) store.next();
         else store.prev();
       } else {
-        logWheel(event, false, 'proj-exit-accum');
+        logWheel(event, false, `proj-exit-accum-${Math.round(exitSum)}`);
       }
       return;
     }
+
+    clearProjQueue();
+    projExitEvents = [];
 
     // Track fresh gap (>=150ms silence) after a chapter wheel step (non-Projects only)
     if (waitingFreshAfterStep && gapSinceLast >= FRESH_GAP_MS) {
@@ -439,6 +525,7 @@ export function attachInputController(stageEl) {
   window.addEventListener('hashchange', handleHashChange);
 
   return () => {
+    clearProjQueue();
     window.removeEventListener('wheel', handleWheel);
     stageEl.removeEventListener('touchstart', handleTouchStart);
     stageEl.removeEventListener('touchmove', handleTouchMove);
