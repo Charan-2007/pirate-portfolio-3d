@@ -5,6 +5,7 @@ import BoatRig from './BoatRig';
 import CameraRig from './CameraRig';
 import FloatPhysics from './FloatPhysics';
 import Gulls from './Gulls';
+import HeroTitle3D from './HeroTitle3D';
 import Islands from './Islands';
 import Lighting from './Lighting';
 import { ModelCacheProvider } from './ModelCache';
@@ -104,6 +105,7 @@ export default function Experience() {
       <Suspense fallback={null}>
         <ModelCacheProvider>
           <Islands />
+          <HeroTitle3D />
           <ProjectsCarousel />
           <CameraRig />
           <BoatRig />

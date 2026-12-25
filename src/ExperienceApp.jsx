@@ -6,7 +6,6 @@ import { useWorldStore } from './lib/worldStore';
 import A11yList from './components/A11yList';
 import CertificatesPopover from './components/CertificatesPopover';
 import ChapterCard from './components/ChapterCard';
-import HeroTitle from './components/HeroTitle';
 import LoadingScreen from './components/LoadingScreen';
 import ProjectsUI from './components/ProjectsUI';
 import SeaHeader from './components/SeaHeader';
@@ -64,7 +63,6 @@ export default function ExperienceApp() {
         />
 
         <TopBar />
-        <HeroTitle />
         <SeaHeader />
         <StaticFloatFallback />
         <ChapterCard />

@@ -51,7 +51,7 @@ async function main() {
         ch,
         { timeout: 10000 }
       );
-      await sleep(ch === 2 || ch === 4 || ch === 5 ? 900 : 400);
+      await sleep(ch === 0 ? 1900 : ch === 2 || ch === 4 || ch === 5 ? 900 : 400);
       await page.screenshot({ path: path.join(OUT_DIR, `island-high-${ch}-${NAMES[ch]}.png`) });
       console.log(`Captured island-high-${ch}-${NAMES[ch]}.png`);
     }
