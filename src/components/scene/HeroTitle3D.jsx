@@ -8,26 +8,26 @@ const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 function makeTightWordTexture(text, color = '#14204F') {
   const fontSize = 240;
-  const font = `800 ${fontSize}px "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const font = `900 ${fontSize}px "Inter Tight", "Inter", "Arial Black", system-ui, -apple-system, "Segoe UI", sans-serif`;
   const cvs = document.createElement('canvas');
   const ctx = cvs.getContext('2d');
   ctx.font = font;
-  // Tight tracking to match Inter Tight display style
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';
+  // Tight display tracking matching mingshendu.com
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-13px';
   const metrics = ctx.measureText(text);
-  const padX = 16;
-  const padY = 20;
+  const padX = 8;
+  const padY = 16;
   const w = Math.ceil(metrics.width + padX * 2);
-  const h = Math.ceil(fontSize * 1.15 + padY * 2);
+  const h = Math.ceil(fontSize * 1.12 + padY * 2);
   cvs.width = w;
   cvs.height = h;
 
   ctx.clearRect(0, 0, w, h);
   ctx.font = font;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-13px';
   ctx.fillStyle = color;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(text, padX, padY + fontSize * 0.90);
+  ctx.fillText(text, padX, padY + fontSize * 0.88);
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -63,7 +63,7 @@ export default function HeroTitle3D() {
   const clockRef = useRef({ elapsed: 0, opacity: 0, wasActive: false });
 
   const words = useMemo(() => {
-    const a = makeTightWordTexture('This is ');
+    const a = makeTightWordTexture('This is');
     const b = makeTightWordTexture("Charan's");
     const c = makeTightWordTexture('portfolio.');
     return { a, b, c };
@@ -131,21 +131,22 @@ export default function HeroTitle3D() {
     const h1 = targetRow1W / natRow1Aspect;
     const wA = h1 * words.a.aspect;
     const wB = h1 * words.b.aspect;
+    const wordGap = h1 * 0.14;
 
     const h2 = h1 * 1.04;
     const wC = h2 * words.c.aspect;
 
-    const [row1Left, row1Top] = toLocal(0.024, 0.11);
+    const [row1Left, row1Top] = toLocal(0.024, 0.105);
     const row1Cy = row1Top - h1 * 0.5;
 
-    const [row2Left, row2Top] = toLocal(0.10, 0.255);
+    const [row2Left, row2Top] = toLocal(0.10, 0.222);
     const row2Cy = row2Top - h2 * 0.5;
 
     return {
       position: [origin.x, origin.y, origin.z],
       quaternion: quat,
       a: { w: wA, h: h1, x: row1Left + wA * 0.5, y: row1Cy },
-      b: { w: wB, h: h1, x: row1Left + wA + wB * 0.5, y: row1Cy },
+      b: { w: wB, h: h1, x: row1Left + wA + wordGap + wB * 0.5, y: row1Cy },
       c: { w: wC, h: h2, x: row2Left + wC * 0.5, y: row2Cy },
     };
   }, [isPortrait, size.width, size.height, words]);
@@ -183,9 +184,10 @@ export default function HeroTitle3D() {
       grp.rotation.x = flipAngleAt(tNorm);
       const mesh = grp.children[0];
       if (mesh?.material) {
-        const localFade = Math.min(1, 0.12 + tNorm * 5.0);
+        // Strictly opacity 0 until this word's animation actually begins (no ghosted flipped word)
+        const localFade = tNorm <= 0 ? 0 : Math.min(1, tNorm * 4.5);
         mesh.material.opacity = st.opacity * localFade;
-        mesh.visible = mesh.material.opacity > 0.01;
+        mesh.visible = tNorm > 0 && mesh.material.opacity > 0.01;
       }
     };
 
