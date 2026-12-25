@@ -1,29 +1,33 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getCameraPoseAtU, STOP_U } from '../../data/world';
+import { ISLAND_DEFS, STOP_U, getCameraPoseAtU } from '../../data/world';
 import { useWorldStore } from '../../lib/worldStore';
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
-function makeWordTexture(text, fontSize = 190, color = '#141E3A') {
+function makeTightWordTexture(text, color = '#14204F') {
+  const fontSize = 240;
+  const font = `800 ${fontSize}px "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
   const cvs = document.createElement('canvas');
   const ctx = cvs.getContext('2d');
-  const font = `800 ${fontSize}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
   ctx.font = font;
+  // Tight tracking to match Inter Tight display style
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';
   const metrics = ctx.measureText(text);
-  const padX = 24;
-  const padY = 30;
+  const padX = 16;
+  const padY = 20;
   const w = Math.ceil(metrics.width + padX * 2);
-  const h = Math.ceil(fontSize * 1.18 + padY * 2);
+  const h = Math.ceil(fontSize * 1.15 + padY * 2);
   cvs.width = w;
   cvs.height = h;
 
   ctx.clearRect(0, 0, w, h);
   ctx.font = font;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';
   ctx.fillStyle = color;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, padX, h * 0.5);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, padX, padY + fontSize * 0.90);
 
   const tex = new THREE.CanvasTexture(cvs);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -33,14 +37,13 @@ function makeWordTexture(text, fontSize = 190, color = '#141E3A') {
   return { tex, aspect: w / h };
 }
 
-// Damped overshoot curve: starts rotated >90deg (1.98 rad ≈ 113deg), swings past 0 to negative overshoot, settles at 0
+// Damped overshoot spring: starts tilted past 90deg (-118deg = -2.06 rad), swings past 0deg, settles cleanly at 0deg
 function flipAngleAt(t) {
-  if (t <= 0) return -1.98;
+  if (t <= 0) return -2.06;
   if (t >= 1) return 0;
-  // Critically-underdamped spring response feel
-  const decay = Math.exp(-5.2 * t);
-  const osc = Math.cos(t * Math.PI * 2.15);
-  return -1.98 * decay * osc;
+  const decay = Math.exp(-5.0 * t);
+  const osc = Math.cos(t * Math.PI * 2.25);
+  return -2.06 * decay * osc;
 }
 
 export default function HeroTitle3D() {
@@ -60,9 +63,9 @@ export default function HeroTitle3D() {
   const clockRef = useRef({ elapsed: 0, opacity: 0, wasActive: false });
 
   const words = useMemo(() => {
-    const a = makeWordTexture('This is ');
-    const b = makeWordTexture("Charan's");
-    const c = makeWordTexture('portfolio.');
+    const a = makeTightWordTexture('This is ');
+    const b = makeTightWordTexture("Charan's");
+    const c = makeTightWordTexture('portfolio.');
     return { a, b, c };
   }, []);
 
@@ -72,34 +75,80 @@ export default function HeroTitle3D() {
     words.c.tex.dispose();
   }, [words]);
 
-  // Compute exact 3D placement strictly BEHIND the Hi island (island center is [-4, 0, -36]),
-  // facing straight at the settled Hi camera pose so true 3D depth occlusion hides lower letters behind the hut/island.
-  const pose = useMemo(() => {
+  // Exact frustum-calibrated placement directly behind the Hi island hut & palms,
+  // matching mingshendu.com screen coordinates (Line 1: x=2.4%..60%, y=13%; Line 2: x=18%..57%, tucked behind hut/palms).
+  const layout = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
+    const fovDeg = isPortrait ? 55 : 45;
     const { camPos, lookTarget } = getCameraPoseAtU(STOP_U[0], isPortrait, aspect);
     const fwd = new THREE.Vector3().subVectors(lookTarget, camPos).normalize();
     const right = new THREE.Vector3().crossVectors(fwd, WORLD_UP).normalize();
     const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
 
-    // Place behind the Hi island (~82u from camera vs island at ~70u), raised clear of water plane
-    const dist = isPortrait ? 105 : 88;
-    const center = new THREE.Vector3()
-      .copy(camPos)
-      .addScaledVector(fwd, dist)
-      .addScaledVector(right, isPortrait ? 0 : -11.0)
-      .addScaledVector(up, isPortrait ? 18 : 16.2);
+    const hiIsl = ISLAND_DEFS[0];
+    const islCenter = new THREE.Vector3(hiIsl.center[0], 0, hiIsl.center[2]);
+    // Distance along camera forward ray to the Hi island center, then place strictly behind the island/hut/palms (+10u)
+    const islDepth = new THREE.Vector3().subVectors(islCenter, camPos).dot(fwd);
+    const dist = islDepth + (isPortrait ? 12 : 10);
 
+    const halfH = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5)) * dist;
+    const halfW = halfH * aspect;
+    const planeW = halfW * 2;
+    const planeH = halfH * 2;
+
+    // Helper: screen normalized (0..1 left->right, 0..1 top->bottom) -> local (x, y) on the plane
+    const toLocal = (sx, sy) => [
+      (sx - 0.5) * planeW,
+      (0.5 - sy) * planeH,
+    ];
+
+    const origin = new THREE.Vector3().copy(camPos).addScaledVector(fwd, dist);
     const back = fwd.clone().negate();
     const mat = new THREE.Matrix4().makeBasis(right, up, back);
     const quat = new THREE.Quaternion().setFromRotationMatrix(mat);
-    return { position: [center.x, center.y, center.z], quaternion: quat };
-  }, [isPortrait, size.width, size.height]);
 
-  const wordH = isPortrait ? 11.5 : 10.6;
-  const wA = wordH * words.a.aspect;
-  const wB = wordH * words.b.aspect;
-  const wC = wordH * words.c.aspect;
-  const row1Total = wA + wB;
+    if (isPortrait) {
+      const h1 = planeH * 0.088;
+      const wA = h1 * words.a.aspect;
+      const wB = h1 * words.b.aspect;
+      const h2 = planeH * 0.088;
+      const wC = h2 * words.c.aspect;
+      const [l1x, l1y] = toLocal(0.5, 0.19);
+      const [l2x, l2y] = toLocal(0.5, 0.285);
+      const row1W = wA + wB;
+      return {
+        position: [origin.x, origin.y, origin.z],
+        quaternion: quat,
+        a: { w: wA, h: h1, x: l1x - row1W * 0.5 + wA * 0.5, y: l1y },
+        b: { w: wB, h: h1, x: l1x - row1W * 0.5 + wA + wB * 0.5, y: l1y },
+        c: { w: wC, h: h2, x: l2x, y: l2y },
+      };
+    }
+
+    // Desktop exact mingshendu.com ratios (clears distant ABOUT island while tucking cleanly behind Hi hut/palms):
+    const targetRow1W = planeW * 0.49;
+    const natRow1Aspect = words.a.aspect + words.b.aspect;
+    const h1 = targetRow1W / natRow1Aspect;
+    const wA = h1 * words.a.aspect;
+    const wB = h1 * words.b.aspect;
+
+    const h2 = h1 * 1.04;
+    const wC = h2 * words.c.aspect;
+
+    const [row1Left, row1Top] = toLocal(0.024, 0.11);
+    const row1Cy = row1Top - h1 * 0.5;
+
+    const [row2Left, row2Top] = toLocal(0.10, 0.255);
+    const row2Cy = row2Top - h2 * 0.5;
+
+    return {
+      position: [origin.x, origin.y, origin.z],
+      quaternion: quat,
+      a: { w: wA, h: h1, x: row1Left + wA * 0.5, y: row1Cy },
+      b: { w: wB, h: h1, x: row1Left + wA + wB * 0.5, y: row1Cy },
+      c: { w: wC, h: h2, x: row2Left + wC * 0.5, y: row2Cy },
+    };
+  }, [isPortrait, size.width, size.height, words]);
 
   useFrame((_, delta) => {
     const dt = Math.min(0.05, Math.max(0.001, delta));
@@ -114,19 +163,19 @@ export default function HeroTitle3D() {
 
     if (active) {
       st.elapsed += dt;
-      st.opacity = Math.min(1, st.opacity + dt * 4.5);
+      st.opacity = Math.min(1, st.opacity + dt * 5.0);
     } else {
-      st.opacity = Math.max(0, st.opacity - dt * 5.0);
+      st.opacity = Math.max(0, st.opacity - dt * 6.0);
     }
 
-    // 3 chained overlapping animations (overshoot >90deg, swing back):
-    // Part 1: "This is "   [0.00s -> 0.56s]
-    // Part 2: "Charan's"   [0.42s -> 0.98s]  (starts near end of 1st!)
-    // Part 3: "portfolio." [0.84s -> 1.40s]  (starts near end of 2nd!)
-    const dur = 0.56;
+    // 3 chained overlapping animations:
+    // Part 1: "This is "   [0.00s -> 0.58s]
+    // Part 2: "Charan's"   [0.46s -> 1.04s]  (starts near end of 1st!)
+    // Part 3: "portfolio." [0.92s -> 1.50s]  (starts near end of 2nd!)
+    const dur = 0.58;
     const t1 = reducedMotion ? 1 : Math.max(0, Math.min(1, (st.elapsed - 0.0) / dur));
-    const t2 = reducedMotion ? 1 : Math.max(0, Math.min(1, (st.elapsed - 0.42) / dur));
-    const t3 = reducedMotion ? 1 : Math.max(0, Math.min(1, (st.elapsed - 0.84) / dur));
+    const t2 = reducedMotion ? 1 : Math.max(0, Math.min(1, (st.elapsed - 0.46) / dur));
+    const t3 = reducedMotion ? 1 : Math.max(0, Math.min(1, (st.elapsed - 0.92) / dur));
 
     const apply = (ref, tNorm) => {
       const grp = ref.current;
@@ -134,7 +183,7 @@ export default function HeroTitle3D() {
       grp.rotation.x = flipAngleAt(tNorm);
       const mesh = grp.children[0];
       if (mesh?.material) {
-        const localFade = Math.min(1, 0.15 + tNorm * 4.0);
+        const localFade = Math.min(1, 0.12 + tNorm * 5.0);
         mesh.material.opacity = st.opacity * localFade;
         mesh.visible = mesh.material.opacity > 0.01;
       }
@@ -146,18 +195,15 @@ export default function HeroTitle3D() {
   });
 
   return (
-    <group position={pose.position} quaternion={pose.quaternion} name="hero-title-3d">
-      {/* Row 1: "This is " (left) */}
-      <group
-        ref={w1Ref}
-        position={[-row1Total * 0.5 + wA * 0.5, wordH * 0.48, 0]}
-      >
+    <group position={layout.position} quaternion={layout.quaternion} name="hero-title-3d">
+      <group ref={w1Ref} position={[layout.a.x, layout.a.y, 0]}>
         <mesh renderOrder={1}>
-          <planeGeometry args={[wA, wordH]} />
+          <planeGeometry args={[layout.a.w, layout.a.h]} />
           <meshBasicMaterial
             map={words.a.tex}
             transparent
             opacity={0}
+            depthTest
             depthWrite={false}
             side={THREE.DoubleSide}
             toneMapped={false}
@@ -165,17 +211,14 @@ export default function HeroTitle3D() {
         </mesh>
       </group>
 
-      {/* Row 1: "Charan's" (right) */}
-      <group
-        ref={w2Ref}
-        position={[-row1Total * 0.5 + wA + wB * 0.5, wordH * 0.48, 0]}
-      >
+      <group ref={w2Ref} position={[layout.b.x, layout.b.y, 0]}>
         <mesh renderOrder={1}>
-          <planeGeometry args={[wB, wordH]} />
+          <planeGeometry args={[layout.b.w, layout.b.h]} />
           <meshBasicMaterial
             map={words.b.tex}
             transparent
             opacity={0}
+            depthTest
             depthWrite={false}
             side={THREE.DoubleSide}
             toneMapped={false}
@@ -183,17 +226,14 @@ export default function HeroTitle3D() {
         </mesh>
       </group>
 
-      {/* Row 2: "portfolio." (lower, occluded behind the Hi island & hut!) */}
-      <group
-        ref={w3Ref}
-        position={[wC * 0.08, -wordH * 0.42, 0]}
-      >
+      <group ref={w3Ref} position={[layout.c.x, layout.c.y, 0]}>
         <mesh renderOrder={1}>
-          <planeGeometry args={[wC, wordH]} />
+          <planeGeometry args={[layout.c.w, layout.c.h]} />
           <meshBasicMaterial
             map={words.c.tex}
             transparent
             opacity={0}
+            depthTest
             depthWrite={false}
             side={THREE.DoubleSide}
             toneMapped={false}
