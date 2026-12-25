@@ -112,6 +112,7 @@ export default function ProjectsUI() {
       {/* Bottom-left numbered index (01-07) expanding on hover/active */}
       <nav
         data-testid="projects-list"
+        data-wheel-allow="true"
         aria-label="Projects directory"
         className="no-nav fixed inset-x-4 bottom-[74px] z-20 flex items-center gap-1.5 overflow-x-auto pb-1 sm:inset-x-auto sm:bottom-[76px] sm:left-6 sm:flex-col sm:items-start sm:gap-1 sm:overflow-visible sm:pb-0 lg:left-10"
       >
@@ -162,7 +163,10 @@ export default function ProjectsUI() {
       </nav>
 
       {/* Always-visible chapter navigation pills in Projects */}
-      <div className="no-nav fixed left-1/2 top-[128px] z-20 flex -translate-x-1/2 items-center gap-2 sm:top-[142px]">
+      <div
+        data-wheel-allow="true"
+        className="no-nav fixed left-1/2 top-[128px] z-20 flex -translate-x-1/2 items-center gap-2 sm:top-[142px]"
+      >
         <button
           type="button"
           data-testid="projects-prev-pill"

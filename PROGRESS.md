@@ -180,3 +180,22 @@ Inspected visually via PDF render + OCR. None contained DOB, home address, phone
   1. `1280x720` `ch2-stack`: `stack-3-python-basic- rot=13.7deg (>12)` & `stack-9-mongodb rot=14.7deg (>12)` — strengthen `uprightK` (`26 → 55`), `uprightC` (`8 → 14`), and trim `idle.rotAmpDeg` (`6 → 5`) in `src/data/floatConfig.js`.
   2. `1280x720` `Dev-mode smoke (fresh .vite)`: `page.goto` hit `30000ms` timeout during cold Vite dep-optimization under CPU load (re-verify cleanly after #1).
 - **Viewed (6/6 budget):** `verify/compare-s4-hover.png`, `verify/compare-s5-return.png`, `verify/1280x720-stack-settled.png`, `verify/1280x720-projects-settled.png`, `verify/390x844-projects-settled.png`, `verify/390x844-certs-settled.png`. All visually clean with zero overlap/clipping.
+
+## World 3D v2 — Big Run (branch `world-3d-v2`, base `bf5a8af`)
+
+| Phase | Status | Verify Result | Commit |
+| --- | --- | --- | --- |
+| Phase 0 — Fixes (0a/0b/0c) | done | `verify:fast` 17/17 PASS (0 FAIL) | `phase 0` |
+| Phase 1 — Reference Look | in_progress | pending | — |
+| Phase 2 — Blender Assets | pending | pending | — |
+| Phase 3 — Islands & Layout | pending | pending | — |
+| Phase 4 — Final Finish | pending | pending | — |
+
+### Phase 0 Notes
+- **0a (retarget teleport):** Confirmed `CameraRig` ran *after* `BoatRig` (projecting boat against stale previous-frame camera) and applied `camDelay = 0.1s` even on mid-trip retargets (stalling camera while boat jumped onto new eased curve). Moved `<CameraRig />` before `<BoatRig />` in `Experience.jsx` and set `camDelay = 0` when retargeting mid-trip.
+- **0b (Projects wheel ignored until pointer moves) — 3-line cause:**
+  1. `attachInputController` bound `wheel` to `stageEl`, while `ProjectsUI` renders the list rows and nav pills as sibling DOM nodes outside `stageEl`, so wheel events over them never reached `handleWheel`.
+  2. `isIgnoredTarget` also dropped any wheel event inside `.no-nav` (including `projects-list` and chapter pills).
+  3. Fix: bound `wheel` on `window`, added DEV `?debug=input` HUD (`InputDebugHUD.jsx`) logging the last 8 wheel events, marked Projects overlays `data-wheel-allow="true"`, and kept Projects carousel wheel strictly independent of chapter cooldown/progress/pointer state.
+- **0c (new HARD test):** Added 10-position parked-pointer wheel test (`6×700ms` per position on `document.elementFromPoint`) in `scripts/verify-fast.mjs` — `10/10` clean on both `1280x720` and `390x844`.
+

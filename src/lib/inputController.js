@@ -70,6 +70,44 @@ export function attachInputController(stageEl) {
     projGestureExitDir = curIdx === 0 ? -1 : curIdx === 6 ? 1 : 0;
   };
 
+  const formatTarget = (target) => {
+    if (!(target instanceof Element)) return String(target?.nodeName || 'unknown');
+    const tag = target.tagName.toLowerCase();
+    const tid = target.getAttribute('data-testid');
+    const cls =
+      typeof target.className === 'string' && target.className.trim()
+        ? `.${target.className.trim().split(/\s+/).slice(0, 2).join('.')}`
+        : '';
+    return tid ? `${tag}[${tid}]` : `${tag}${cls}`;
+  };
+
+  const logWheel = (event, handled, reason) => {
+    const log = worldMotion.debugWheelLog;
+    if (!Array.isArray(log)) return;
+    log.push({
+      time: Math.round(performance.now()),
+      deltaY: Math.round(event.deltaY ?? 0),
+      target: formatTarget(event.target),
+      handled,
+      reason,
+    });
+    if (log.length > 8) log.splice(0, log.length - 8);
+  };
+
+  const isWheelIgnoredTarget = (target, onProjects) => {
+    if (!(target instanceof Element)) return false;
+    const tag = target.tagName.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return 'form-control';
+    if (target.closest('[role="dialog"], [data-testid="project-detail"], [data-testid="ai-popover"], [data-testid="tune-panel"]')) {
+      return 'modal-overlay';
+    }
+    if (onProjects && target.closest('[data-wheel-allow="true"]')) {
+      return false;
+    }
+    if (target.closest('.no-nav')) return 'no-nav';
+    return false;
+  };
+
   const isIgnoredTarget = (target) => {
     if (!(target instanceof Element)) return false;
     if (target.closest('.no-nav')) return true;
@@ -79,10 +117,18 @@ export function attachInputController(stageEl) {
 
   const handleWheel = (event) => {
     const store = useWorldStore.getState();
-    if (isIgnoredTarget(event.target)) return;
+    const onProjects = store.chapter === 3 && store.target === 3 && !store.locked;
+    const ignoreReason = isWheelIgnoredTarget(event.target, onProjects);
+    if (ignoreReason) {
+      logWheel(event, false, ignoreReason);
+      return;
+    }
 
     event.preventDefault();
-    if (store.selectedProjectId || store.aiPopoverOpen) return;
+    if (store.selectedProjectId || store.aiPopoverOpen) {
+      logWheel(event, false, store.selectedProjectId ? 'project-detail-open' : 'ai-popover-open');
+      return;
+    }
 
     const now = performance.now();
     const tune = getTune();
@@ -91,15 +137,13 @@ export function attachInputController(stageEl) {
     const gapSinceLast = lastRawWheelAt === 0 ? Infinity : now - lastRawWheelAt;
     lastRawWheelAt = now;
 
-    // Track fresh gap (>=150ms silence) after a chapter wheel step
-    if (waitingFreshAfterStep && gapSinceLast >= FRESH_GAP_MS) {
-      waitingFreshAfterStep = false;
-    }
-
-    // Chapter 3 (Projects): deterministic 100px = 1 card, fresh-gesture exit after restMs
-    if (store.chapter === 3 && store.target === 3 && !store.locked) {
+    // Chapter 3 (Projects): completely independent of chapter gate, tripProgress, or pointer movement
+    if (onProjects) {
       const rawDelta = Math.abs(rawDx) > Math.abs(rawDy) ? rawDx : rawDy;
-      if (Math.abs(rawDelta) < 1) return;
+      if (Math.abs(rawDelta) < 1) {
+        logWheel(event, false, 'proj-delta-tiny');
+        return;
+      }
 
       const curIdx = store.carouselIndex ?? 0;
       if (curIdx !== projLastObservedIdx) {
@@ -139,6 +183,7 @@ export function attachInputController(stageEl) {
         const pxPerCard = Math.max(40, tune.carousel.pxPerCard || 100);
         const maxCards = Math.max(1, tune.carousel.maxCardsPerGesture || 3);
 
+        let moved = 0;
         while (Math.abs(projGestureStepAcc) >= pxPerCard - 0.5) {
           if (projGestureStepsTaken >= maxCards) {
             projGestureStepAcc = 0;
@@ -153,16 +198,17 @@ export function attachInputController(stageEl) {
           }
           projGestureStepAcc -= stepDir * pxPerCard;
           projGestureStepsTaken += 1;
+          moved += 1;
           store.setCarouselIndex(nextIdx);
           projLastObservedIdx = nextIdx;
           if (nextIdx === 0 || nextIdx === 6) {
-            // Arrived at end card during this gesture -> forbid exiting in the same gesture
             projEndRestSince = now;
             projGestureCanExit = false;
             projGestureStepAcc = 0;
             break;
           }
         }
+        logWheel(event, moved > 0, moved > 0 ? `proj-step-${moved}` : 'proj-accumulating');
         return;
       }
 
@@ -171,10 +217,14 @@ export function attachInputController(stageEl) {
         dir * Math.min(0.25, Math.max(worldMotion.carousel.rubberBand * dir, (absDelta / Math.max(80, tune.exit.pxToExit)) * 0.25));
 
       if (!projGestureCanExit || projInTail || dir !== projGestureExitDir) {
+        logWheel(
+          event,
+          false,
+          !projGestureCanExit ? 'proj-end-rest' : projInTail ? 'proj-tail' : 'proj-wrong-dir'
+        );
         return;
       }
 
-      // Check exit cooldown & rest gate
       projGestureExitAcc += absDelta;
       worldMotion.carousel.rubberBand =
         dir * Math.min(0.25, (projGestureExitAcc / Math.max(80, tune.exit.pxToExit)) * 0.25);
@@ -188,10 +238,18 @@ export function attachInputController(stageEl) {
         waitingFreshAfterStep = true;
         resetChapterGesture();
         chapterGestureStepped = true;
+        logWheel(event, true, dir > 0 ? 'proj-exit-next' : 'proj-exit-prev');
         if (dir > 0) store.next();
         else store.prev();
+      } else {
+        logWheel(event, false, 'proj-exit-accum');
       }
       return;
+    }
+
+    // Track fresh gap (>=150ms silence) after a chapter wheel step (non-Projects only)
+    if (waitingFreshAfterStep && gapSinceLast >= FRESH_GAP_MS) {
+      waitingFreshAfterStep = false;
     }
 
     projLastObservedIdx = -1;
@@ -200,6 +258,11 @@ export function attachInputController(stageEl) {
     // Gate non-Projects chapter wheel: require cooldownMs AND cooldownProgress AND fresh gap
     const progressOk = !store.moving || worldMotion.tripProgress >= tune.wheel.cooldownProgress;
     if (now < wheelCooldownUntil || !progressOk || waitingFreshAfterStep) {
+      logWheel(
+        event,
+        false,
+        now < wheelCooldownUntil ? 'ch-cooldown' : !progressOk ? 'ch-progress-gate' : 'ch-wait-fresh'
+      );
       return;
     }
 
@@ -218,6 +281,7 @@ export function attachInputController(stageEl) {
     chapterPrevAbs = absDy;
 
     if (chapterGestureStepped || chapterInTail) {
+      logWheel(event, false, chapterGestureStepped ? 'ch-already-stepped' : 'ch-tail');
       return;
     }
 
@@ -228,8 +292,11 @@ export function attachInputController(stageEl) {
       chapterGestureStepped = true;
       waitingFreshAfterStep = true;
       wheelCooldownUntil = now + tune.wheel.cooldownMs;
+      logWheel(event, true, dir > 0 ? 'ch-next' : 'ch-prev');
       if (dir > 0) store.next();
       else store.prev();
+    } else {
+      logWheel(event, false, 'ch-accum');
     }
   };
 
@@ -363,7 +430,7 @@ export function attachInputController(stageEl) {
     useWorldStore.getState().goTo(idx);
   };
 
-  stageEl.addEventListener('wheel', handleWheel, { passive: false });
+  window.addEventListener('wheel', handleWheel, { passive: false });
   stageEl.addEventListener('touchstart', handleTouchStart, { passive: true });
   stageEl.addEventListener('touchmove', handleTouchMove, { passive: true });
   stageEl.addEventListener('touchend', handleTouchEnd, { passive: true });
@@ -372,7 +439,7 @@ export function attachInputController(stageEl) {
   window.addEventListener('hashchange', handleHashChange);
 
   return () => {
-    stageEl.removeEventListener('wheel', handleWheel);
+    window.removeEventListener('wheel', handleWheel);
     stageEl.removeEventListener('touchstart', handleTouchStart);
     stageEl.removeEventListener('touchmove', handleTouchMove);
     stageEl.removeEventListener('touchend', handleTouchEnd);

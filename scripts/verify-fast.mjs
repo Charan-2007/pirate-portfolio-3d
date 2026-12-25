@@ -381,6 +381,66 @@ async function runViewportChecks(browser, vp, results) {
     await waitSettled(page, 2);
     add('Projects deterministic carousel, exit gates, pills & keys', projIssues.length === 0, projIssues.join(' | ') || 'clean');
 
+    // 5b. Parked-pointer 10-position wheel test (Phase 0c HARD)
+    const parkedIssues = [];
+    await jumpTo(page, 3);
+    await sleep(300);
+    await page.evaluate(() => window.__app?.state && null);
+    const positions = await page.evaluate(() => {
+      const s = window.__app.state();
+      const items = s.items || [];
+      const center = items.find((i) => i.active) || items[0];
+      const byX = [...items].sort((a, b) => a.screen.x - b.screen.x);
+      const rows = Array.from(document.querySelectorAll('[data-testid="projects-list"] [data-project-row]')).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+      });
+      const pill = document.querySelector('[data-testid="projects-prev-pill"]')?.getBoundingClientRect();
+      const boat = s.boat?.box;
+      const pts = [];
+      if (center) pts.push({ name: 'centre-card', x: Math.round(center.screen.x), y: Math.round(center.screen.y) });
+      if (byX[0]) pts.push({ name: 'left-card', x: Math.round(byX[0].screen.x + 12), y: Math.round(byX[0].screen.y) });
+      if (byX[byX.length - 1]) pts.push({ name: 'right-card', x: Math.round(byX[byX.length - 1].screen.x - 12), y: Math.round(byX[byX.length - 1].screen.y) });
+      rows.slice(0, 3).forEach((r, idx) => pts.push({ name: `list-row-${idx + 1}`, x: r.x, y: r.y }));
+      if (pill) pts.push({ name: 'pill', x: Math.round(pill.left + pill.width / 2), y: Math.round(pill.top + pill.height / 2) });
+      if (center) pts.push({ name: 'view-label', x: Math.round(center.screen.x + 16), y: Math.round(center.screen.y + 16) });
+      pts.push({ name: 'empty-sea', x: Math.round(window.innerWidth * 0.5), y: Math.round(window.innerHeight * 0.25) });
+      if (boat) pts.push({ name: 'boat-zone', x: Math.round((boat.left + boat.right) / 2), y: Math.round((boat.top + boat.bottom) / 2) });
+      return pts;
+    });
+    for (const pos of positions) {
+      let cur = await page.evaluate(() => window.__app.state().carousel.index);
+      while (cur > 0) {
+        await page.keyboard.press('ArrowLeft');
+        await sleep(30);
+        cur = await page.evaluate(() => window.__app.state().carousel.index);
+      }
+      const chCheck = await page.evaluate(() => window.__app.state().chapter);
+      if (chCheck !== 3) {
+        await jumpTo(page, 3);
+      }
+      // Dispatch 6 notches 700ms apart (without moving mouse) to document.elementFromPoint(x, y)
+      for (let n = 0; n < 6; n += 1) {
+        const expected = n + 1;
+        await page.evaluate(
+          ({ px, py, dy }) => {
+            const target = document.elementFromPoint(px, py) || document.body;
+            target.dispatchEvent(
+              new WheelEvent('wheel', { deltaY: dy, deltaX: 0, deltaMode: 0, clientX: px, clientY: py, bubbles: true, cancelable: true })
+            );
+          },
+          { px: pos.x, py: pos.y, dy: 100 }
+        );
+        await sleep(700);
+        const got = await page.evaluate(() => window.__app.state().carousel.index);
+        if (got !== expected) {
+          parkedIssues.push(`${pos.name} notch ${n + 1}: got ${got} != ${expected}`);
+          break;
+        }
+      }
+    }
+    add('Projects parked-pointer 10-position wheel (6x700ms)', parkedIssues.length === 0, parkedIssues.join(' | ') || `${positions.length} positions clean`);
+
     // 6. Teleport & heading check on 2->3 and 3->2 (boat safe-zone switch)
     const moveIssues = [];
     for (const [from, to] of [[2, 3], [3, 2], [0, 1], [1, 0]]) {

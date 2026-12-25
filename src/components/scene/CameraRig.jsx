@@ -110,7 +110,8 @@ export default function CameraRig() {
       tune.trip.maxSeconds,
       tune.trip.baseSeconds + tune.trip.perExtraJump * (approxJumps - 1)
     );
-    const camDelay = 0.1;
+    const isRetarget = Boolean(tripMetaRef.current.active);
+    const camDelay = isRetarget ? 0 : 0.1;
     const camDuration = Math.max(0.5, totalDuration - camDelay);
 
     tripMetaRef.current = {
@@ -290,13 +291,16 @@ export default function CameraRig() {
     camPos.y += worldMotion.pullback * 0.72;
     camPos.z += worldMotion.pullback * 0.7;
 
-    camera.position.copy(camPos);
+    const camPosX = camPos.x;
+    const camPosY = camPos.y;
+    const camPosZ = camPos.z;
+    camera.position.set(camPosX, camPosY, camPosZ);
     camera.lookAt(lookTarget);
     camera.updateMatrixWorld();
 
-    worldMotion.camera.x = camPos.x;
-    worldMotion.camera.y = camPos.y;
-    worldMotion.camera.z = camPos.z;
+    worldMotion.camera.x = camPosX;
+    worldMotion.camera.y = camPosY;
+    worldMotion.camera.z = camPosZ;
     worldMotion.camera.progress = worldMotion.camU;
 
     worldMotion.drawCalls = gl.info.render.calls;

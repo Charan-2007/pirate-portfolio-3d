@@ -105,8 +105,8 @@ export default function Experience() {
         <ModelCacheProvider>
           <Islands />
           <ProjectsCarousel />
-          <BoatRig />
           <CameraRig />
+          <BoatRig />
           <MainWorldRenderer />
           <PhysicsErrorBoundary key={physicsRetryKey}>
             <FloatPhysics />

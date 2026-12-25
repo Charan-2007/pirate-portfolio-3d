@@ -17,6 +17,9 @@ import Experience from './components/scene/Experience';
 const TunePanel = import.meta.env.DEV
   ? lazy(() => import('./components/TunePanel'))
   : null;
+const InputDebugHUD = import.meta.env.DEV
+  ? lazy(() => import('./components/InputDebugHUD'))
+  : null;
 
 export default function ExperienceApp() {
   const stageRef = useRef(null);
@@ -71,6 +74,11 @@ export default function ExperienceApp() {
         {TunePanel && (
           <Suspense fallback={null}>
             <TunePanel />
+          </Suspense>
+        )}
+        {InputDebugHUD && (
+          <Suspense fallback={null}>
+            <InputDebugHUD />
           </Suspense>
         )}
       </main>
