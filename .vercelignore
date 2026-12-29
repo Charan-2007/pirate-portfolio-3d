@@ -1,0 +1,13 @@
+node_modules
+dist
+verify
+docs
+assets-source
+3d
+Certificates
+.code-review-graph
+.git
+*.blend
+*.blend1
+.env
+.env.*
