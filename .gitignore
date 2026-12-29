@@ -6,3 +6,6 @@ docs/reference-frames/
 .env.*
 /3d/
 /Certificates/
+.code-review-graph/
+*.blend
+*.blend1
